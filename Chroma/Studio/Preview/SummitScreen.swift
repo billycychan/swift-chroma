@@ -103,6 +103,30 @@ struct SummitSession {
         }
     }
 
+    /// Show a representative state for inspection without changing the interactive session.
+    func revealing(_ token: Token, on screen: SummitScreen) -> Self {
+        var sample = self
+        switch screen {
+        case .list:
+            sample.query = ""
+            sample.favoritesOnly = false
+            sample.revealed = nil
+            if token == .actionDestructive {
+                let example = Trail.routes.first { favorites.contains($0.id) } ?? Trail.cascade
+                sample.favorites.insert(example.id)
+                sample.revealed = example.id
+            }
+        case .detail:
+            if let example = Trail.routes.first(where: { $0.state == token }), route.state != token {
+                sample.route = example
+                sample.tracking = false
+            }
+        case .settings:
+            if token == .textPlaceholder { sample.name = "" }
+        }
+        return sample
+    }
+
     mutating func favorite(_ trail: Trail) {
         favorites.formSymmetricDifference([trail.id])
         revealed = nil

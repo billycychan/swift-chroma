@@ -7,3 +7,5 @@ The manifest declares Swift tools 6.0, iOS and iPadOS 17, and macOS 14. Package 
 Use `./Scripts/build-design-package.sh` to exercise the exporter and compile a separate client, including the generated preview, for Mac and generic iOS with phone and tablet targeting. This build-only check never launches an app or test bundle. Verify real materials, tint handling, control states, resolution of dynamic assets, and increased contrast on the intended device before shipping.
 
 The earlier snippets and individual catalog exports remain under Export Snippet (⇧⌘E). They carry either the five source swatches or the five-role light/dark sample. System references there are flattened illustrations.
+
+The exported contrast table includes each component relationship, appearance, minimum threshold, measured ratio and verdict. “Verify on device” means a dynamic system reference is involved. The report excludes illustration pixels, translucent composites, material backgrounds and type scaling.

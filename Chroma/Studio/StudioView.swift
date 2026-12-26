@@ -58,9 +58,7 @@ struct StudioView: View {
             case .palette:
                 PaletteSheet(model: model)
             case .contrast:
-                ContrastSheet(
-                    palette: model.palette, selection: model.selection, theme: model.theme,
-                    apply: model.applyComparison)
+                AccessibilityReport(model: model)
             case .library:
                 LibrarySheet(library: library, model: model)
             case .save(let entry):
@@ -122,7 +120,7 @@ struct StudioView: View {
             Button("Contrast", systemImage: "circle.lefthalf.filled") {
                 model.cancel()
                 sheet = .contrast
-            }.help("Compare and apply colors").keyboardShortcut("k", modifiers: [.command, .shift])
+            }.help("Review contrast and open Pair Lab").keyboardShortcut("k", modifiers: [.command, .shift])
             Button("Extract from Image", systemImage: "photo") { choosingImage = true }
                 .keyboardShortcut("i").help("Extract colors from an image")
             Button("Export Snippet", systemImage: "square.and.arrow.up") { sheet = .export }

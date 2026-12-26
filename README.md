@@ -10,7 +10,7 @@ Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a famil
 2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, use, platform name, hex, “system” or “pinned” in the current appearance. In narrow windows search opens a popover. ⌥⌘F hides the panels. Click a component to bring them back.
 3. Select an appearance, then choose a tone or **Edit**. System samples illustrate adaptive values. Real platform colors resolve in the receiving app. Click a Swift path to copy it. **Reset** restores that appearance’s automatic value.
 4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. The palette editor also retains the original five-role comparison and its six sample AA checks.
-5. Open **Contrast Lab** with ⇧⌘K to experiment with a scratch pair. **Apply Colors** changes four roles in the destination appearance and keeps its background.
+5. Open **Contrast report** with ⇧⌘K to inspect failures, compare a text or surface adjustment, or review automatic fixes. Apply the reviewed changes as one undoable edit. **Pair Lab** lets you experiment with a scratch pair. **Apply Colors** changes four roles in the destination appearance and keeps its background.
 
 Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate and image import start a fresh theme. Use Undo to restore the previous workspace or save a snapshot before exploring.
 

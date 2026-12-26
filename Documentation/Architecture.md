@@ -87,3 +87,11 @@ The token browser, canvas, inspector, palette editor and package export read one
 ## Preview
 
 Summit shares an ephemeral session across both canvases and reads the active DesignSystem on every edit. The three screens share semantic components and have distinct desktop and phone layouts. A screen inventory drives inspector links and includes conditional content. In inspect mode separate hit areas expose ink and fill. In interaction mode the controls update the example session only. Native AppKit references are resolved with the requested NSAppearance. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
+
+## Contrast evaluation
+
+Inspecting a report row prefers a screen using both roles. While highlighting a conditional control, Summit uses a temporary example with the relevant badge, placeholder or swipe action exposed. Hiding highlights restores the interactive session, including filters, saved trails and typed text.
+
+The inspector, report, imported drafts and generated Markdown consume the same ordered role pairs in every appearance. Compare opaque sRGB bytes at full precision. A pair with a native reference has no numeric verdict. Test glyphs and normal text at their respective thresholds. Artwork, blends and actual system states still require device review.
+
+The repair search moves in both directions at 1/512 lightness intervals, gamut mapping before quantization. Candidates must pass on their final bytes, keep every passing pair passing and avoid worsening existing failures. Repeated foreground-first repairs stop at a fixed point. This bounded search can leave conflicts requiring manual edits. Each review lists pins, affected screens and changed ratios. Applying is one undoable change.

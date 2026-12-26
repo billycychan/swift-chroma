@@ -9,7 +9,10 @@ struct DevicePreview: View {
         dark ? (model.increasedContrast ? .darkHigh : .dark) : (model.increasedContrast ? .lightHigh : .light)
     }
     var desktop: Bool { model.desktop }
-    var session: SummitSession { model.summit }
+    var session: SummitSession {
+        guard model.highlighting && !model.interacting else { return model.summit }
+        return model.summit.revealing(model.inspectedToken, on: model.screen)
+    }
     var route: Trail { session.route }
 
     func color(_ token: Token) -> Color {
@@ -51,9 +54,12 @@ struct DevicePreview: View {
             .contentShape(.rect)
             .overlay {
                 if highlighted {
-                    RoundedRectangle(cornerRadius: 6).strokeBorder(.white, lineWidth: 4)
-                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.indigo, lineWidth: 2) }
-                        .allowsHitTesting(false)
+                    GeometryReader { bounds in
+                        let short = min(bounds.size.width, bounds.size.height) < 36
+                        RoundedRectangle(cornerRadius: 6).strokeBorder(.white, lineWidth: 4)
+                            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.indigo, lineWidth: 2) }
+                            .padding(short ? -4 : 0)
+                    }.allowsHitTesting(false)
                 }
             }
         if model.interacting {

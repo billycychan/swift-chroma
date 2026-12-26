@@ -15,6 +15,7 @@ extension Appearance {
 struct TokenInspector: View {
     let model: StudioModel
     @State private var editing = false
+    @State private var reporting = false
     @State private var family: BrandFamily = .primary
     private var token: Token { model.inspectedToken }
     private var mode: Appearance { model.appearance }
@@ -68,10 +69,25 @@ struct TokenInspector: View {
                         .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
                 }
                 Divider()
+                let checks = system.contrastChecks.filter {
+                    $0.appearance == mode && ($0.foreground == token || $0.background == token)
+                }
+                if !checks.isEmpty {
+                    let failures = checks.count { $0.passes == false }
+                    let pending = checks.count { $0.passes == nil }
+                    Button {
+                        reporting = true
+                    } label: {
+                        Label(
+                            "\(failures) failed · \(pending) to verify · \(checks.count) total",
+                            systemImage: failures > 0 ? "exclamationmark.triangle" : "circle.lefthalf.filled")
+                    }.buttonStyle(.link).help("Review contrast checks for this token")
+                }
                 usage
                 tones
             }.padding(17).frame(maxWidth: .infinity, alignment: .leading)
         }.scrollBounceBehavior(.basedOnSize)
+            .sheet(isPresented: $reporting) { AccessibilityReport(model: model, selected: true) }
             .sheet(isPresented: $editing) {
                 ColorEditor(color: sample) { model.setToken(.color($0), for: token, in: mode) }
             }

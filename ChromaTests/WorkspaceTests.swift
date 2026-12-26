@@ -1,5 +1,6 @@
 import ChromaCore
 import ChromaIntelligence
+import Foundation
 import Testing
 
 @testable import Chroma
@@ -50,5 +51,78 @@ struct SummitTests {
         }
         #expect(SummitScreen.detail.tokens(desktop: false).contains(.actionOnPrimary))
         #expect(SummitScreen.settings.tokens(desktop: false).contains(.actionDestructive))
+    }
+}
+
+@Test @MainActor func contrastChangesAreReviewedAndUndoneTogether() {
+    let model = StudioModel(provider: ApplePaletteProvider())
+    for mode in Appearance.allCases {
+        model.setToken(.color(.white), for: .actionPrimary, in: mode)
+        model.setToken(.color(.white), for: .actionOnPrimary, in: mode)
+    }
+    let before = model.system
+    let proposed = before.repairingContrast()
+    let changed = SystemChange.between(before, proposed)
+    #expect(Set(changed.map(\.token)) == [.actionOnPrimary])
+    #expect(changed.count == 4)
+    #expect(model.system == before)
+    let undo = UndoManager()
+    undo.groupsByEvent = false
+    model.undoManager = undo
+    undo.beginUndoGrouping()
+    model.updateSystem(proposed, action: "Repair Contrast")
+    undo.endUndoGrouping()
+    #expect(!model.system.contrastChecks.contains { $0.passes == false })
+    undo.undo()
+    #expect(model.system == before)
+}
+
+@MainActor
+struct ContrastInspectionTests {
+    @Test func conditionalElementsRevealWithoutChangingSession() throws {
+        let model = StudioModel(provider: ApplePaletteProvider())
+        model.summit.favorites.removeAll()
+        model.summit.query = "No match"
+        model.interacting = true
+        let check = try #require(
+            model.system.contrastChecks.first {
+                $0.foreground == .actionDestructive && $0.background == .backgroundPrimary
+                    && $0.appearance == .darkHigh
+            })
+        model.reveal(check)
+        #expect(model.screen == .list && model.highlighting && !model.interacting)
+        #expect(model.appearance == .darkHigh)
+        let preview = DevicePreview(model: model, dark: true)
+        let sample = preview.session
+        #expect(sample.favorites.contains(try #require(sample.revealed)))
+        #expect(!sample.filtered.isEmpty)
+        #expect(model.summit.filtered.isEmpty && model.summit.favorites.isEmpty)
+        model.screen = .detail
+        model.inspectedToken = .statusError
+        #expect(preview.route.state == .statusError)
+        #expect(model.summit.route.id == Trail.cascade.id)
+        model.screen = .settings
+        model.inspectedToken = .textPlaceholder
+        #expect(preview.session.name.isEmpty && model.summit.name == "Alex")
+        model.highlighting = false
+        #expect(preview.session.name == "Alex")
+    }
+
+    @Test func editsPropagateAcrossScreensAndDevicesWithoutCrossingAppearances() {
+        let model = StudioModel(provider: ApplePaletteProvider())
+        let chosen = RGB(red: 1, green: 22, blue: 33)
+        model.inspect(.textPrimary, in: .darkHigh)
+        model.setToken(.color(chosen), for: .textPrimary, in: model.appearance)
+        for screen in SummitScreen.allCases {
+            model.screen = screen
+            for desktop in [false, true] {
+                model.desktop = desktop
+                let preview = DevicePreview(model: model, dark: true)
+                #expect(preview.mode == .darkHigh)
+                #expect(preview.color(.textPrimary) == chosen.display)
+            }
+        }
+        #expect(model.system[.textPrimary, .lightHigh] == .system)
+        #expect(model.system[.textPrimary, .dark] == .system)
     }
 }

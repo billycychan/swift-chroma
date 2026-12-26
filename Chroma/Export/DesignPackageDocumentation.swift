@@ -75,31 +75,25 @@ extension DesignPackage {
 
     var contrastReport: String {
         var report = """
-            # Normal text contrast
+            # Component contrast
 
-            AA requires at least 4.5 to 1. Decisions use the unrounded ratio for each opaque sRGB pair.
-            Verify system colors, control states, artwork and translucent surfaces in the actual app.
-            These checks alone cannot establish accessibility for a whole interface.
+            Use 4.5 to 1 for normal text and 3 to 1 for essential graphics and control boundaries.
+            Ratios use unrounded sRGB calculations before display rounding. The screen samples
+            cannot predict system colors, materials or overlaid artwork. Verify these on each device.
+            Passing these checks alone cannot establish accessibility for a whole interface.
 
-            | Foreground | Background | Light | Dark | Light increased | Dark increased |
-            | --- | --- | --- | --- | --- | --- |
+            | Foreground | Background | Appearance | Minimum | Result |
+            | --- | --- | --- | --- | --- |
 
             """
-        let pairs: [(Token, Token)] = [
-            (.actionOnPrimary, .actionPrimary), (.actionOnSecondary, .actionSecondary),
-            (.textPrimary, .backgroundPrimary), (.textPrimary, .surfaceCard),
-            (.textSecondary, .surfaceCard), (.selectionForeground, .selectionBackground),
-        ]
-        for (ink, base) in pairs {
-            let results = Appearance.allCases.map { mode -> String in
-                guard case .color(let text) = system[ink, mode],
-                    case .color(let fill) = system[base, mode]
-                else { return "Verify on device" }
-                let contrast = TextContrast(text, on: fill)
-                let ratio = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), contrast.ratio)
-                return "\(ratio)∶1 \(contrast.normalAA ? "Pass" : "Fail")"
+        for check in system.contrastChecks {
+            var result = "Verify on device"
+            if let value = check.ratio {
+                let ratio = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value)
+                result = "\(ratio)∶1 \(check.passes == true ? "Pass" : "Fail")"
             }
-            report += "| \(ink.rawValue) | \(base.rawValue) | \(results.joined(separator: " | ")) |\n"
+            report +=
+                "| \(check.foreground.rawValue) | \(check.background.rawValue) | \(check.appearance.rawValue) | \(check.minimum) | \(result) |\n"
         }
         return report
     }
