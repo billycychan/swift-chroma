@@ -4,6 +4,8 @@ import SwiftUI
 
 struct StudioView: View {
     @Environment(\.scenePhase) private var phase
+    @Environment(\.undoManager) private var undoManager
+    @State private var editing = false
     @State private var model: StudioModel
     @State private var showingScale = false
 
@@ -16,11 +18,24 @@ struct StudioView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             PromptBar(model: model)
+            HStack {
+                Text(model.title).font(.title2.weight(.semibold)).lineLimit(1)
+                Spacer()
+                if !model.locked.isEmpty {
+                    Text("\(model.locked.count) locked").foregroundStyle(.secondary)
+                }
+                ControlGroup {
+                    Button("Move left", systemImage: "arrow.left") { model.move(model.selection, by: -1) }
+                        .disabled(model.selection == 0).help("Move selected color left")
+                    Button("Move right", systemImage: "arrow.right") { model.move(model.selection, by: 1) }
+                        .disabled(model.selection == colors.count - 1).help("Move selected color right")
+                }.labelsHidden()
+                Button("Edit", systemImage: "slider.horizontal.3", action: edit)
+                    .keyboardShortcut("e")
+            }
             HStack(spacing: 8) {
                 ForEach(colors.indices, id: \.self) { index in
-                    Swatch(color: colors[index], number: index + 1, selected: index == model.selection) {
-                        model.selection = index
-                    }
+                    Swatch(color: colors[index], index: index, model: model, edit: edit)
                 }
             }
             .frame(minHeight: 210)
@@ -33,48 +48,22 @@ struct StudioView: View {
         .onChange(of: phase) {
             if phase == .active { model.refreshAvailability() }
         }
+        .onAppear { model.undoManager = undoManager }
+        .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
         .onDisappear { model.cancel() }
         .toolbar {
             Button(action: model.generate) {
                 Label("Generate", systemImage: "shuffle")
             }
             .labelStyle(.titleAndIcon)
-            .help("Generate a new palette without AI")
+            .disabled(model.allLocked)
+            .help(model.allLocked ? "Unlock a color first" : "Generate a new palette without AI")
             .keyboardShortcut("g", modifiers: .command)
         }
     }
-}
-
-private struct Swatch: View {
-    let color: RGB
-    let number: Int
-    let selected: Bool
-    let select: () -> Void
-
-    var body: some View {
-        Button(action: select) {
-            VStack(alignment: .leading) {
-                HStack {
-                    Text("0\(number)").font(.body.monospacedDigit())
-                    Spacer()
-                    if selected {
-                        Image(systemName: "checkmark.circle.fill").font(.title2)
-                    }
-                }
-                Spacer()
-                Text(color.hex).font(.system(.body, design: .monospaced, weight: .medium))
-            }
-            .padding(14)
-            .foregroundStyle(color.ink)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(color.display, in: .rect(cornerRadius: 14))
-            .contentShape(.rect(cornerRadius: 14))
-        }
-        .buttonStyle(.plain)
-        .keyboardShortcut(KeyEquivalent(Character(String(number))), modifiers: .command)
-        .help("Select color \(number) (⌘\(number))")
-        .accessibilityLabel("Color \(number), \(color.hex)")
-        .accessibilityAddTraits(selected ? .isSelected : [])
+    private func edit() {
+        model.cancel()
+        editing = true
     }
 }
 

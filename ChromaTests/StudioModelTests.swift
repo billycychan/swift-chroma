@@ -1,5 +1,6 @@
 import ChromaCore
 import ChromaIntelligence
+import Foundation
 import Testing
 
 @testable import Chroma
@@ -104,5 +105,46 @@ struct StudioModelTests {
         #expect(model.selection == 3)
         #expect(model.failure == failure)
         #expect(!model.isGenerating)
+    }
+}
+
+extension StudioModelTests {
+    @Test
+    func editsFollowReorderingAndLocksSurviveGeneration() throws {
+        let model = StudioModel(provider: ControlledProvider())
+        let edited = try #require(RGB(hex: "BE1234"))
+        model.edit(edited)
+        model.toggleLock(0)
+        model.move(0, by: 1)
+        #expect(model.selected == edited)
+        #expect(model.locked == [1])
+        model.generate()
+        #expect(model.palette.colors[1] == edited)
+        for index in [0, 2, 3, 4] { model.toggleLock(index) }
+        let before = model.palette
+        model.generate()
+        model.prompt = "A bright afternoon"
+        #expect(!model.canSubmit)
+        #expect(model.palette == before)
+        #expect(Palette(colors: []) == nil)
+    }
+
+    @Test
+    func undoRestoresSelectionAndLock() {
+        let model = StudioModel(provider: ControlledProvider())
+        model.toggleLock(0)
+        let manager = UndoManager()
+        model.undoManager = manager
+        manager.groupsByEvent = false
+        manager.beginUndoGrouping()
+        model.move(0, by: 1)
+        manager.endUndoGrouping()
+        manager.undo()
+        #expect(model.palette == .sample)
+        #expect(model.selection == 0)
+        #expect(model.locked == [0])
+        manager.redo()
+        #expect(model.selection == 1)
+        #expect(model.locked == [1])
     }
 }

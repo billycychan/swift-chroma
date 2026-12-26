@@ -35,3 +35,7 @@ The inspector derives OKLCH from the selected sRGB bytes. Core shares the WCAG d
 Strict conversion returns nil outside sRGB with a 1e-6 tolerance for matrix residue. For each scale stop, reduce chroma at fixed lightness and hue by bisection, stopping at a 1e-6 interval or 24 iterations. This can mute saturated colors. It makes no claim of browser gamut mapping parity. Round once when encoding bytes.
 
 Keep the exact source as close to the middle as possible and step lightness by 0.15. Moving the source near the ends avoids repeated black or white. Selection, harmony generation and pending prompts are independent of the popover.
+
+## Editing
+
+The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, title, selection and locks together. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.

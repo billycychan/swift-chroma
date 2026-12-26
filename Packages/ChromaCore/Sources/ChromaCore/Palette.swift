@@ -31,6 +31,12 @@ public struct Palette: Equatable, Sendable {
         }
     }
 
+    /// Edited, imported and saved palettes have the same five positions as generated palettes.
+    public init?(colors: [RGB]) {
+        guard colors.count == 5 else { return nil }
+        self.colors = colors
+    }
+
     private init(sample: [RGB]) {
         colors = sample
     }

@@ -7,6 +7,11 @@ import Observation
 final class StudioModel {
     private(set) var palette = Palette.sample
     var selection = 0
+    private(set) var title = "Coastal Drift"
+    private(set) var locked: Set<Int> = []
+    @ObservationIgnored weak var undoManager: UndoManager?
+    var allLocked: Bool { locked.count == palette.colors.count }
+    var selected: RGB { palette.colors[selection] }
     var prompt = ""
     private(set) var availability: IntelligenceAvailability
     private(set) var failure: IntentError?
@@ -22,7 +27,8 @@ final class StudioModel {
 
     var isGenerating: Bool { task != nil }
     var canSubmit: Bool {
-        availability == .available && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !allLocked && availability == .available
+            && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     func refreshAvailability() {
@@ -32,8 +38,67 @@ final class StudioModel {
     func generate() {
         cancel()
         failure = nil
-        palette = sequence.next(after: palette)
-        selection = 0
+        guard !allLocked else { return }
+        let next = sequence.next(after: palette)
+        applyGenerated(next, title: "Generated palette")
+    }
+
+    private func applyGenerated(_ next: Palette, title: String) {
+        var colors = next.colors
+        for index in locked { colors[index] = palette.colors[index] }
+        guard let merged = Palette(colors: colors) else { return }
+        apply(merged, selection: 0, locked: locked, title: title, action: "Generate Palette")
+    }
+
+    func toggleLock(_ index: Int) {
+        guard palette.colors.indices.contains(index) else { return }
+        var pins = locked
+        pins.formSymmetricDifference([index])
+        cancel()
+        apply(palette, selection: selection, locked: pins, title: title, action: "Change Lock")
+    }
+
+    func edit(_ color: RGB) {
+        guard selected != color else { return }
+        var colors = palette.colors
+        colors[selection] = color
+        guard let edited = Palette(colors: colors) else { return }
+        cancel()
+        apply(edited, selection: selection, locked: locked, title: title, action: "Edit Color")
+    }
+
+    func move(_ index: Int, by offset: Int) {
+        let destination = index + offset
+        var colors = palette.colors
+        guard colors.indices.contains(index), colors.indices.contains(destination) else { return }
+        colors.swapAt(index, destination)
+        var pins = locked
+        if pins.contains(index) != pins.contains(destination) {
+            pins.formSymmetricDifference([index, destination])
+        }
+        guard let reordered = Palette(colors: colors) else { return }
+        cancel()
+        apply(reordered, selection: destination, locked: pins, title: title, action: "Move Color")
+    }
+
+    func load(_ palette: Palette, title: String) {
+        cancel()
+        apply(palette, selection: 0, locked: [], title: title, action: "Load Palette")
+    }
+
+    private func apply(
+        _ next: Palette, selection index: Int, locked pins: Set<Int>, title name: String, action: String
+    ) {
+        undoManager?.registerUndo(withTarget: self) { [palette, selection, locked, title] model in
+            model.cancel()
+            model.apply(palette, selection: selection, locked: locked, title: title, action: action)
+        }
+        undoManager?.setActionName(action)
+        failure = nil
+        palette = next
+        selection = index
+        locked = pins
+        title = name
     }
 
     func cancel() {
@@ -63,8 +128,7 @@ final class StudioModel {
                 try Task.checkCancellation()
                 let intent = try await provider.generateIntent(for: text)
                 guard let self, self.requestID == id, !Task.isCancelled else { return }
-                self.palette = Palette(intent: intent)
-                self.selection = 0
+                self.applyGenerated(Palette(intent: intent), title: "On-device palette")
             } catch {
                 guard let self, self.requestID == id, !Task.isCancelled, !(error is CancellationError) else {
                     return

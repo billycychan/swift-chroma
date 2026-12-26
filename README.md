@@ -4,6 +4,8 @@
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 
+Use the arrows to move the selected color. Lock a swatch to keep it during generation. Unlock at least one swatch to generate again.
+
 ## Run locally
 
 Use macOS 26 or later and full Xcode with a macOS 26+ SDK and Swift 6.2+ toolchain. Development builds use local ad hoc signing. No external package, API key, signing team or network service is required.
@@ -19,6 +21,8 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | --- | --- |
 | Select a swatch | ⌘1 through ⌘5 |
 | Copy the selected hex value | ⇧⌘C |
+| Edit the selected hex or RGB channels | ⌘E |
+| Undo or redo a palette change | ⌘Z or ⇧⌘Z |
 | Generate without AI | ⌘G |
 | Submit a description | Return in the prompt field |
 | Cancel a pending request | Escape |
