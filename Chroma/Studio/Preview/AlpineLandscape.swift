@@ -33,7 +33,9 @@ struct AlpineLandscape: View {
                 }
             }
             for radius: CGFloat in [42, 31, 22] {
-                let disc = CGRect(x: 208 - radius, y: 53 - radius, width: radius * 2, height: radius * 2)
+                let horizontal = radius * (size.height / 180) / max(size.width / 300, 0.001)
+                let disc = CGRect(
+                    x: 208 - horizontal, y: 53 - radius, width: horizontal * 2, height: radius * 2)
                 context.fill(Path(ellipseIn: disc), with: .color(.white.opacity(radius == 22 ? 0.9 : 0.12)))
             }
             func layer(_ points: [(CGFloat, CGFloat)], _ color: Color) {

@@ -96,3 +96,9 @@ For a local ad hoc archive use `./Scripts/archive.sh`. See the [release checklis
 - `ChromaTests` covers the app. Each package owns its tests.
 
 Read the [product brief](Documentation/Product.md), [architecture](Documentation/Architecture.md) and [roadmap](Documentation/Roadmap.md).
+
+## Explore Summit
+
+Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Press Play to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The **Used in Summit** links reveal usages on other screens. **Show Everywhere** (Space) outlines matching elements as you switch screens. Some controls appear only in specific states, such as a closed trail or an empty display name.
+
+The iPhone illustration uses representative system swatches. The desktop canvas resolves AppKit references in a matching appearance. Layouts are rendered locally in SwiftUI. Check real materials, device settings and accessibility behavior in the destination app.

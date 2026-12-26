@@ -68,6 +68,7 @@ struct TokenInspector: View {
                         .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
                 }
                 Divider()
+                usage
                 tones
             }.padding(17).frame(maxWidth: .infinity, alignment: .leading)
         }.scrollBounceBehavior(.basedOnSize)
@@ -102,6 +103,35 @@ struct TokenInspector: View {
                 model.appearance = variant
                 model.setToken(.color(parsed), for: token, in: variant)
             }
+    }
+
+    private var usage: some View {
+        let screens = SummitScreen.allCases.filter { $0.tokens(desktop: model.desktop).contains(token) }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Used in Summit").font(.headline)
+            if screens.isEmpty {
+                Text("Available in the package. No usage on this device.").font(.callout).foregroundStyle(
+                    .secondary)
+            } else {
+                HStack {
+                    ForEach(screens, id: \.self) { screen in
+                        Button(screen.rawValue) {
+                            model.screen = screen
+                            model.interacting = false
+                            model.highlighting = true
+                        }
+                    }
+                }
+                Button(model.highlighting ? "Hide Highlights" : "Show Everywhere", systemImage: "scope") {
+                    model.interacting = false
+                    model.highlighting.toggle()
+                    if model.highlighting, !screens.contains(model.screen), let first = screens.first {
+                        model.screen = first
+                    }
+                }.keyboardShortcut(.space, modifiers: []).buttonStyle(.link)
+            }
+            Divider()
+        }
     }
 
     private var tones: some View {

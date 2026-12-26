@@ -12,6 +12,11 @@ final class StudioModel {
     var increasedContrast = false
     var comparing = false
     var focusedCanvas = false
+    var screen = SummitScreen.detail
+    var desktop = false
+    var highlighting = false
+    var interacting = false
+    var summit = SummitSession()
     var inspectedToken: Token = .actionPrimary
     var appearance: Appearance {
         get {
@@ -24,6 +29,7 @@ final class StudioModel {
     }
 
     func inspect(_ token: Token, in appearance: Appearance) {
+        if inspectedToken != token { highlighting = false }
         inspectedToken = token
         self.appearance = appearance
         focusedCanvas = false

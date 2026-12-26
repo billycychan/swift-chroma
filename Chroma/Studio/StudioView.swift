@@ -12,7 +12,6 @@ struct StudioView: View {
     @State private var imageError: String?
     @State private var model: StudioModel
     @State private var compact = false
-    @State private var settings = false
     @State private var searchRequest = 0
     @State private var browsing = false
 
@@ -28,7 +27,7 @@ struct StudioView: View {
                 Divider()
             }
             VStack(spacing: 0) {
-                PreviewPanel(model: model, settings: $settings)
+                PreviewPanel(model: model)
                 if !model.focusedCanvas {
                     Divider()
                     SourceStrip(model: model) { sheet = .palette }
@@ -132,10 +131,13 @@ struct StudioView: View {
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
-            Button("Export Design System", systemImage: "shippingbox") { sheet = .package }
-                .labelStyle(.titleAndIcon)
-                .buttonStyle(.borderedProminent)
-                .help("Create a Swift package").keyboardShortcut("e", modifiers: [.command, .option])
+            Button(compact ? "Export" : "Export Design System", systemImage: "shippingbox") {
+                sheet = .package
+            }
+            .accessibilityLabel("Export Design System")
+            .labelStyle(.titleAndIcon)
+            .buttonStyle(.borderedProminent)
+            .help("Create a Swift package").keyboardShortcut("e", modifiers: [.command, .option])
         }
     }
 }

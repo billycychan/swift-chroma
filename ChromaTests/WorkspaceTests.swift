@@ -31,3 +31,24 @@ struct WorkspaceTests {
         #expect(model.system == original)
     }
 }
+
+@MainActor
+struct SummitTests {
+    @Test func sharedSessionAndUsage() {
+        var session = SummitSession()
+        session.query = "CASCADES"
+        #expect(session.filtered.map(\.id) == [Trail.cascade.id])
+        session.favoritesOnly = true
+        session.favorite(.cascade)
+        #expect(session.filtered.isEmpty)
+        session.metric = false
+        #expect(session.distance(.cascade).hasSuffix(" mi"))
+        for screen in SummitScreen.allCases {
+            #expect(screen.tokens(desktop: true).contains(.selectionForeground))
+            #expect(!screen.tokens(desktop: false).contains(.selectionForeground))
+            #expect(screen.tokens(desktop: false).contains(.textPrimary))
+        }
+        #expect(SummitScreen.detail.tokens(desktop: false).contains(.actionOnPrimary))
+        #expect(SummitScreen.settings.tokens(desktop: false).contains(.actionDestructive))
+    }
+}
