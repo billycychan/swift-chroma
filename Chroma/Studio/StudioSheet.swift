@@ -1,12 +1,13 @@
 import Foundation
 
 enum StudioSheet: Identifiable {
-    case edit, contrast, library, export, preview
+    case package, edit, contrast, library, export, preview
     case save(SavedPalette)
     case image(URL)
 
     var id: String {
         switch self {
+        case .package: "package"
         case .edit: "edit"
         case .contrast: "contrast"
         case .library: "library"

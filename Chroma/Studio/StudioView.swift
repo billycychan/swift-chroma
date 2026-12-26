@@ -67,6 +67,8 @@ struct StudioView: View {
                 SavePaletteSheet(library: library, entry: entry) { name in
                     if model.palette == entry.palette && model.theme == entry.theme { model.rename(name) }
                 }
+            case .package:
+                DesignExportSheet(system: model.system)
             case .export:
                 ExportSheet(palette: model.palette, theme: model.theme)
             case .image(let url):
@@ -112,7 +114,9 @@ struct StudioView: View {
             }.help("Compare and apply colors").keyboardShortcut("k", modifiers: [.command, .shift])
             Button("Extract from Image", systemImage: "photo") { choosingImage = true }
                 .keyboardShortcut("i").help("Extract colors from an image")
-            Button("Export", systemImage: "square.and.arrow.up") { sheet = .export }
+            Button("Export Design System", systemImage: "shippingbox") { sheet = .package }
+                .help("Create a Swift package").keyboardShortcut("e", modifiers: [.command, .option])
+            Button("Export Snippet", systemImage: "square.and.arrow.up") { sheet = .export }
                 .help("Export palette or interface colors").keyboardShortcut(
                     "e", modifiers: [.command, .shift])
         }

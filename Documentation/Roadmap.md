@@ -26,7 +26,7 @@ The paired theme editor, contrast suggestions, screen sampler and two example sc
 
 - [x] **M9 · Foundations** (M1, M2). Enter a single hex locally, derive six named brand families, inspect and copy eleven OKLCH tones. Verify deterministic output, fixed identities, exact source preservation, strict lightness order at gamut extremes and undo.
 - [x] **M10 · Semantic engine** (M9). Resolve named tokens for both appearances at standard and increased contrast. Check explicit system, generated and custom assignments, including overrides matching a default, dependent rebasing and undo.
-- [ ] **M11 · Production export** (M10). Generate an independent Swift package with adaptive assets, SwiftUI, UIKit and AppKit access, usage guidance, preview and contrast report. Verify resource lookup and compile disposable iOS, iPadOS and macOS consumers with Xcode. Preserve legacy formats.
+- [x] **M11 · Production export** (M10). Generate an independent Swift package with adaptive assets, SwiftUI, UIKit and AppKit access, usage guidance, preview and contrast report. Verify resource lookup and compile disposable iOS, iPadOS and macOS consumers with Xcode. Preserve legacy formats.
 - [ ] **M12 · Workspace** (M10, M11). Make the canvas central with searchable navigation, inspector, source controls and focused mode. Inspect keyboard access, direct selection, compact layout, undo and the path to export.
 - [ ] **M13 · Preview** (M12). Build Summit List, Detail and Settings for phone and desktop with comparison, increased contrast, token inspection and usage highlighting. Render all six layouts, check shared edits and keep simulated platform differences explicit.
 - [ ] **M14 · Accessibility** (M10, M13). Measure meaningful component pairs and mark runtime-dependent pairs for review. Verify threshold edges, alternative repairs, related failures, change review, undo and exported reports against encoded bytes.
@@ -41,3 +41,5 @@ Each milestone gets a dedicated Conventional Commit, including tests and updated
 **M9 verification** — Strict lint, all build targets and 54 tests passed. The scale suite covers all six families over a 216-color sample of the sRGB cube.
 
 **M10 verification** — All targets compiled and 61 tests passed, including matching overrides, dependency propagation, native references and undo.
+
+**M11 verification** — Strict lint, all targets and 66 tests passed. A disposable package consumer compiled for macOS and generic iOS with iPhone and iPad device families.

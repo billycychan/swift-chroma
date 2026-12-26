@@ -24,6 +24,8 @@ Save a named copy with an optional collection. The Library stores the five swatc
 
 ## Use a theme in Xcode
 
+Choose **Export Design System** (⌥⌘E) to create a dependency-free Swift package with four appearances, platform colors, SwiftUI previews and developer documentation. See [package export](Documentation/Export.md).
+
 Open **Export → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy SwiftUI** gives you the matching named colors for the app bundle. With the default prefix, use them like this.
 
 ```swift
