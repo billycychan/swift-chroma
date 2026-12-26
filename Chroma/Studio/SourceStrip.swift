@@ -4,13 +4,12 @@ import SwiftUI
 struct SourceStrip: View {
     let model: StudioModel
     let open: () -> Void
-    @State private var branding = false
+    let openBrand: () -> Void
     @State private var proposal: DirectionProposal?
 
     var body: some View {
         HStack(spacing: 10) {
-            Button("Brand") { branding = true }.fixedSize()
-                .keyboardShortcut("b").popover(isPresented: $branding) { BrandEditor(model: model) }
+            Button("Brand", action: openBrand).fixedSize().keyboardShortcut("b")
             Spacer(minLength: 0)
             HStack(spacing: 5) {
                 ForEach(model.palette.colors.indices, id: \.self) { index in
@@ -57,6 +56,7 @@ struct SourceStrip: View {
 
 struct PaletteSheet: View {
     let model: StudioModel
+    @State private var branding = false
     @State private var editing = false
     @State private var proposal: DirectionProposal?
     @State private var exporting = false
@@ -66,7 +66,7 @@ struct PaletteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 PromptBar(model: model) { proposal = $0 }
-                PaletteBoard(model: model) { editing = true }
+                PaletteBoard(model: model, edit: { editing = true }, openBrand: { branding = true })
                 ThemeTable(model: model) { exporting = true }
             }.padding(24)
         }
@@ -84,6 +84,7 @@ struct PaletteSheet: View {
             DirectionReview(model: model, proposal: candidate)
         }
         .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
+        .sheet(isPresented: $branding) { BrandEditor(model: model) }
         .sheet(isPresented: $exporting) { ExportSheet(palette: model.palette, theme: model.theme) }
     }
 }

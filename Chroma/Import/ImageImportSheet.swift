@@ -57,7 +57,7 @@ struct ImageImportSheet: View {
             }
         }.padding(24).frame(width: 490)
             .sheet(item: $proposal) { candidate in
-                DirectionReview(model: model, proposal: candidate) { dismiss() }
+                DirectionReview(model: model, proposal: candidate, applied: { dismiss() })
             }
             .task {
                 do {

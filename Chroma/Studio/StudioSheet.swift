@@ -1,7 +1,7 @@
 import Foundation
 
 enum StudioSheet: Identifiable {
-    case package, palette, contrast, library, export
+    case package, palette, brand, contrast, library, export
     case save(SavedPalette)
     case image(URL)
     case catalog(URL)
@@ -10,6 +10,7 @@ enum StudioSheet: Identifiable {
         switch self {
         case .package: "package"
         case .palette: "palette"
+        case .brand: "brand"
         case .contrast: "contrast"
         case .library: "library"
         case .export: "export"

@@ -4,15 +4,20 @@ import SwiftUI
 struct DirectionReview: View {
     let model: StudioModel
     let proposal: DirectionProposal
+    let back: (() -> Void)?
     let applied: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var direction: CreativeDirection?
     @State private var keepLocks = true
     @State private var keepPins = true
 
-    init(model: StudioModel, proposal: DirectionProposal, applied: @escaping () -> Void = {}) {
+    init(
+        model: StudioModel, proposal: DirectionProposal, back: (() -> Void)? = nil,
+        applied: @escaping () -> Void = {}
+    ) {
         self.model = model
         self.proposal = proposal
+        self.back = back
         self.applied = applied
         _direction = State(initialValue: proposal.recommended)
     }
@@ -61,7 +66,9 @@ struct DirectionReview: View {
             HStack {
                 Text("One undo restores the previous system.").font(.callout).foregroundStyle(.secondary)
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(back == nil ? "Cancel" : "Back") {
+                    if let back { back() } else { dismiss() }
+                }.keyboardShortcut(.cancelAction)
                 Button("Apply Direction") {
                     model.accept(proposal, direction: direction, keepLocks: keepLocks, keepPins: keepPins)
                     dismiss()

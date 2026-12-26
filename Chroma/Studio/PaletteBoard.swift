@@ -4,7 +4,7 @@ import SwiftUI
 struct PaletteBoard: View {
     let model: StudioModel
     let edit: () -> Void
-    @State private var branding = false
+    let openBrand: () -> Void
 
     var body: some View {
         VStack(spacing: 14) {
@@ -17,9 +17,8 @@ struct PaletteBoard: View {
                     Label("\(model.locked.count) locked", systemImage: "lock.fill")
                         .font(.callout).foregroundStyle(.secondary)
                 }
-                Button("Brand", systemImage: "swatchpalette") { branding = true }
+                Button("Brand", systemImage: "swatchpalette", action: openBrand)
                     .keyboardShortcut("b")
-                    .popover(isPresented: $branding) { BrandEditor(model: model) }
                 ControlGroup {
                     Button("Move left", systemImage: "arrow.left") { model.move(model.selection, by: -1) }
                         .disabled(model.selection == 0).help("Move selected color left")

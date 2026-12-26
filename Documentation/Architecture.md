@@ -96,6 +96,8 @@ The repair search moves in both directions at 1/512 lightness intervals, gamut m
 
 ## Creative review
 
+Brand editing and direction review share a window sheet. Going back from the review preserves the entered seed and selected family.
+
 The proposal carries a seed, an optional ordered source palette and optional harmony and treatment recommendations. Brand, image, shuffle and prompt workflows share one resolution path. The Original option keeps sample ordering. A direction makes the seed primary, derives OKLCH companions and applies locked positions before resolving pinned semantic roles. The UI compares the resulting system against the current one. The studio commits a reviewed draft in a single undo group. Late or canceled provider results cannot present proposals.
 
 ## Importing asset catalogs

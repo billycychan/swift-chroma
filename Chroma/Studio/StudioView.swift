@@ -34,7 +34,7 @@ struct StudioView: View {
                 PreviewPanel(model: model)
                 if !model.focusedCanvas {
                     Divider()
-                    SourceStrip(model: model) { sheet = .palette }
+                    SourceStrip(model: model, open: { sheet = .palette }, openBrand: { sheet = .brand })
                 }
             }.frame(maxWidth: .infinity)
             if !model.focusedCanvas {
@@ -61,6 +61,8 @@ struct StudioView: View {
             switch route {
             case .palette:
                 PaletteSheet(model: model)
+            case .brand:
+                BrandEditor(model: model)
             case .contrast:
                 AccessibilityReport(model: model)
             case .library:

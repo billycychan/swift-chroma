@@ -9,10 +9,21 @@ struct BrandEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        Group {
+            if let reviewing {
+                DirectionReview(model: model, proposal: reviewing, back: { self.reviewing = nil })
+            } else {
+                editor
+            }
+        }
+        .onAppear { hex = model.selected.hex }
+    }
+
+    private var editor: some View {
         let seed = RGB(hex: hex)
         let proposal = BrandFoundations(primary: seed ?? model.selected)
         let scale = proposal.scale(family)
-        VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 14) {
             Text("Build from a brand color").font(.title2.bold())
             HStack {
                 TextField("Primary hex", text: $hex)
@@ -73,9 +84,5 @@ struct BrandEditor: View {
             }
         }
         .padding(22).frame(width: 574)
-        .onAppear { hex = model.selected.hex }
-        .sheet(item: $reviewing) { proposal in
-            DirectionReview(model: model, proposal: proposal) { dismiss() }
-        }
     }
 }
