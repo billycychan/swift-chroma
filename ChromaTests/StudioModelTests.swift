@@ -1,0 +1,108 @@
+import ChromaCore
+import ChromaIntelligence
+import Testing
+
+@testable import Chroma
+
+/// Deliberately ignores cancellation so the test controls the order of all completions.
+private struct ControlledProvider: PaletteIntentProvider {
+    typealias Response = CheckedContinuation<PaletteIntent, any Error>
+    let availability: IntelligenceAvailability
+    let requests = AsyncStream.makeStream(of: Response.self)
+
+    init(_ availability: IntelligenceAvailability = .available) {
+        self.availability = availability
+    }
+
+    func generateIntent(for prompt: String) async throws -> PaletteIntent {
+        try await withCheckedThrowingContinuation { continuation in
+            requests.continuation.yield(continuation)
+        }
+    }
+}
+
+@MainActor
+struct StudioModelTests {
+    private let intent = PaletteIntent(base: HSL(Palette.sample.colors[1]), harmony: .triadic)
+
+    @Test
+    func manualGenerationDoesNotRequireIntelligence() {
+        let provider = ControlledProvider(.unavailable(.disabled))
+        let a = StudioModel(provider: provider)
+        let b = StudioModel(provider: provider)
+        a.prompt = "Winter"
+        #expect(a.submit() == nil)
+        #expect(a.palette == .sample)
+        for _ in 0...360 {
+            let previous = a.palette
+            a.selection = 4
+            a.generate()
+            b.generate()
+            #expect(a.palette != previous)
+            #expect(a.palette == b.palette)
+            #expect(a.selection == 0)
+        }
+    }
+
+    @Test
+    func newerRequestOwnsTheProgressAndSelection() async throws {
+        let provider = ControlledProvider()
+        var requests = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        model.prompt = "  \n"
+        #expect(model.submit() == nil)
+        model.prompt = "Peach"
+        model.selection = 4
+        let first = try #require(model.submit())
+        let a = try #require(await requests.next())
+        model.prompt = "Ocean"
+        let second = try #require(model.submit())
+        let b = try #require(await requests.next())
+        a.resume(throwing: IntentError.refused)
+        await first.value
+        #expect(first.isCancelled)
+        #expect(model.failure == nil)
+        #expect(model.isGenerating)
+        #expect(model.selection == 4)
+        b.resume(returning: intent)
+        await second.value
+        #expect(model.palette == Palette(intent: intent))
+        #expect(model.selection == 0)
+        #expect(!model.isGenerating)
+    }
+
+    @Test(arguments: [true, false])
+    func lateSuccessAfterCancellationIsIgnored(manual: Bool) async throws {
+        let provider = ControlledProvider()
+        var requests = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        model.prompt = "Dusk"
+        let task = try #require(model.submit())
+        let response = try #require(await requests.next())
+        if manual { model.generate() } else { model.cancel() }
+        let expected = model.palette
+        response.resume(returning: intent)
+        await task.value
+        #expect(task.isCancelled)
+        #expect(model.palette == expected)
+        #expect(!model.isGenerating)
+        #expect(model.failure == nil)
+    }
+
+    @Test(arguments: [IntentError.refused, .invalidResponse, .generationFailed])
+    func failurePreservesPreviousWork(_ failure: IntentError) async throws {
+        let provider = ControlledProvider()
+        var requests = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        model.prompt = "Autumn"
+        model.selection = 3
+        let task = try #require(model.submit())
+        let response = try #require(await requests.next())
+        response.resume(throwing: failure)
+        await task.value
+        #expect(model.palette == .sample)
+        #expect(model.selection == 3)
+        #expect(model.failure == failure)
+        #expect(!model.isGenerating)
+    }
+}

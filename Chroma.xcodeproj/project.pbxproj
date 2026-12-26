@@ -1,0 +1,288 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		C4A08A00B5F8407293010001 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				TargetAttributes = {
+					C4A08A00B5F8407293010010 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					C4A08A00B5F8407293010020 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = C4A08A00B5F8407293010010;
+					};
+				};
+			};
+			buildConfigurationList = C4A08A00B5F8407293010060;
+			compatibilityVersion = "Xcode 16.0";
+			developmentRegion = en;
+			knownRegions = (en, Base, );
+			mainGroup = C4A08A00B5F8407293010002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (C4A08A00B5F8407293010040, C4A08A00B5F8407293010041, );
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C4A08A00B5F8407293010003;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (C4A08A00B5F8407293010010, C4A08A00B5F8407293010020, );
+		};
+		C4A08A00B5F8407293010002 = {
+			isa = PBXGroup;
+			children = (C4A08A00B5F8407293010011, C4A08A00B5F8407293010021, C4A08A00B5F8407293010003, );
+			sourceTree = "<group>";
+		};
+		C4A08A00B5F8407293010003 = {
+			isa = PBXGroup;
+			children = (C4A08A00B5F8407293010012, C4A08A00B5F8407293010022, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C4A08A00B5F8407293010060 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (C4A08A00B5F8407293010061, C4A08A00B5F8407293010062, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C4A08A00B5F8407293010061 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = "macosx";
+				MACOSX_DEPLOYMENT_TARGET = "26.0";
+				SWIFT_VERSION = "6.0";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_STRICT_CONCURRENCY = "complete";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ONLY_ACTIVE_ARCH = "YES";
+				ENABLE_TESTABILITY = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+			};
+			name = Debug;
+		};
+		C4A08A00B5F8407293010062 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = "macosx";
+				MACOSX_DEPLOYMENT_TARGET = "26.0";
+				SWIFT_VERSION = "6.0";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_STRICT_CONCURRENCY = "complete";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		C4A08A00B5F8407293010040 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ChromaCore;
+		};
+		C4A08A00B5F8407293010041 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ChromaIntelligence;
+		};
+		C4A08A00B5F8407293010010 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4A08A00B5F8407293010070;
+			buildPhases = (C4A08A00B5F8407293010013, C4A08A00B5F8407293010014, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (C4A08A00B5F8407293010011, );
+			name = Chroma;
+			packageProductDependencies = (C4A08A00B5F8407293010015, C4A08A00B5F8407293010016, );
+			productName = Chroma;
+			productReference = C4A08A00B5F8407293010012;
+			productType = "com.apple.product-type.application";
+		};
+		C4A08A00B5F8407293010011 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Chroma;
+			sourceTree = "<group>";
+		};
+		C4A08A00B5F8407293010012 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Chroma.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C4A08A00B5F8407293010013 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4A08A00B5F8407293010014 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (C4A08A00B5F8407293010017, C4A08A00B5F8407293010018, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4A08A00B5F8407293010015 = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4A08A00B5F8407293010040;
+			productName = ChromaCore;
+		};
+		C4A08A00B5F8407293010017 = {
+			isa = PBXBuildFile;
+			productRef = C4A08A00B5F8407293010015;
+		};
+		C4A08A00B5F8407293010016 = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4A08A00B5F8407293010041;
+			productName = ChromaIntelligence;
+		};
+		C4A08A00B5F8407293010018 = {
+			isa = PBXBuildFile;
+			productRef = C4A08A00B5F8407293010016;
+		};
+		C4A08A00B5F8407293010070 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (C4A08A00B5F8407293010071, C4A08A00B5F8407293010072, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C4A08A00B5F8407293010071 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.chroma.Chroma";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				ENABLE_APP_SANDBOX = "YES";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+			};
+			name = Debug;
+		};
+		C4A08A00B5F8407293010072 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.chroma.Chroma";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				ENABLE_APP_SANDBOX = "YES";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				MARKETING_VERSION = "0.1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+			};
+			name = Release;
+		};
+		C4A08A00B5F8407293010020 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4A08A00B5F8407293010080;
+			buildPhases = (C4A08A00B5F8407293010023, C4A08A00B5F8407293010024, );
+			buildRules = ();
+			dependencies = (C4A08A00B5F8407293010050, );
+			fileSystemSynchronizedGroups = (C4A08A00B5F8407293010021, );
+			name = ChromaTests;
+			packageProductDependencies = (C4A08A00B5F8407293010025, C4A08A00B5F8407293010026, );
+			productName = ChromaTests;
+			productReference = C4A08A00B5F8407293010022;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C4A08A00B5F8407293010021 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ChromaTests;
+			sourceTree = "<group>";
+		};
+		C4A08A00B5F8407293010022 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ChromaTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C4A08A00B5F8407293010023 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4A08A00B5F8407293010024 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (C4A08A00B5F8407293010027, C4A08A00B5F8407293010028, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4A08A00B5F8407293010025 = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4A08A00B5F8407293010040;
+			productName = ChromaCore;
+		};
+		C4A08A00B5F8407293010027 = {
+			isa = PBXBuildFile;
+			productRef = C4A08A00B5F8407293010025;
+		};
+		C4A08A00B5F8407293010026 = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4A08A00B5F8407293010041;
+			productName = ChromaIntelligence;
+		};
+		C4A08A00B5F8407293010028 = {
+			isa = PBXBuildFile;
+			productRef = C4A08A00B5F8407293010026;
+		};
+		C4A08A00B5F8407293010080 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (C4A08A00B5F8407293010081, C4A08A00B5F8407293010082, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C4A08A00B5F8407293010081 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.chroma.ChromaTests";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chroma.app/Contents/MacOS/Chroma";
+			};
+			name = Debug;
+		};
+		C4A08A00B5F8407293010082 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "local.chroma.ChromaTests";
+				GENERATE_INFOPLIST_FILE = "YES";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = "Manual";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chroma.app/Contents/MacOS/Chroma";
+			};
+			name = Release;
+		};
+		C4A08A00B5F8407293010050 = {
+			isa = PBXTargetDependency;
+			target = C4A08A00B5F8407293010010;
+			targetProxy = C4A08A00B5F8407293010051;
+		};
+		C4A08A00B5F8407293010051 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C4A08A00B5F8407293010001;
+			proxyType = 1;
+			remoteGlobalIDString = C4A08A00B5F8407293010010;
+			remoteInfo = Chroma;
+		};
+	};
+	rootObject = C4A08A00B5F8407293010001;
+}

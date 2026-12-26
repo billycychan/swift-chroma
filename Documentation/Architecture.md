@@ -1,0 +1,29 @@
+# Architecture
+
+The SwiftUI app imports both local packages. ChromaIntelligence imports ChromaCore. Core can be built and distributed independently, with no UI, persistence, networking or model SDK dependency.
+
+## Color contract
+
+- `RGB` stores three opaque, gamma-encoded sRGB bytes from 0 through 255. An initializer rejects any hex input other than six ASCII hex digits, optionally prefixed by one `#`. Output is uppercase `#RRGGBB`.
+- `HSL` uses finite Double values over encoded sRGB. Hue wraps into [0, 360) degrees. Achromatic RGB gets hue zero. Saturation and lightness must be in [0, 1]. Convert to bytes by rounding to nearest, with ties away from zero. HSL lightness and saturation are not perceptual measurements. Keep future OKLCH units in a separate type.
+- For [WCAG 2.2 relative luminance](https://www.w3.org/TR/WCAG22/relative-luminance.html), normalize and linearize each channel at the 0.04045 breakpoint. Contrast is (lighter + 0.05) / (darker + 0.05). Preserve precision until display.
+
+## From intent to colors
+
+`PaletteIntent` holds an HSL base and one harmony. The engine returns five ordered swatches. The middle color is the base. Monochromatic keeps the hue fixed, analogous steps by 24°, complementary alternates by 180° and triadic uses offsets of ±120°. Vary lightness toward black and white. Extreme inputs can produce repeated colors, so the studio selects by position.
+
+Manual generation advances hue by 137° per step and rotates harmony over a 360-step cycle. It skips a palette equal to the one currently displayed. Prompt generation does not advance this sequence.
+
+## Optional intelligence
+
+The app injects one `PaletteIntentProvider` at startup. Availability and errors cross the boundary as domain values. A fresh on-device session interprets each description. Only the Apple adapter uses Foundation Models and its guided schema. It validates integer degrees from 0 through 359 and percentages from 0 through 100 before converting to HSL. Given the same intent, both workflows return identical colors. Repeating a prompt can produce a different intent.
+
+The main-actor observable studio model owns the palette, selection, prompt and pending task. Check availability at launch, activation and submission. Superseding a request, generating manually, closing the window or pressing Cancel invalidates the request ID and cancels the task. Late completions cannot change the palette, failure or progress state. A failure preserves the current selection.
+
+Keep prompts local. Do not log them or route them to a fallback. A remote provider would require separate consent, credential handling and a privacy review before integration.
+
+## Verification
+
+Use Swift Testing for channel boundaries, malformed hex, color round trips, WCAG references, palette invariants and provider mapping. App tests use controlled continuations to complete requests out of order. No test should depend on inference quality or readiness.
+
+For manual review, verify keyboard and mouse selection, copy and paste, resizing, focus, VoiceOver labels and appearance. Check the manual path with intelligence unavailable. On an eligible device try a prompt, then replace or cancel it. Report the OS version and distinguish real inference from deterministic checks. Building with a 26.0 deployment target alone cannot establish runtime compatibility on macOS 26.
