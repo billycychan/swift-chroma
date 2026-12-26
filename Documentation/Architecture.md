@@ -43,3 +43,7 @@ The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks 
 ## Contrast
 
 Compare opaque text, surface and accent roles against [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum). The selected surface drives all four AA and AAA text checks. The opposite black or white surface shows how the text and accent behave across appearances. Ratios are rounded only when displayed. Each accent gets the higher-contrast black or white label. The previews do not change the palette or certify an entire interface.
+
+## Local library
+
+Save creates a snapshot of the five hex values with a UUID, name, optional collection and favorite flag. The library lives in Chroma/Palettes.json under the sandbox’s Application Support directory. A versioned JSON file and atomic replacement suit small collections. Reconsider SwiftData if the size or query workload grows. A decode or validation failure blocks writes until a successful reload. Restoring a snapshot clears locks. The library never stores prompts, source images or AI sessions.

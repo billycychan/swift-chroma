@@ -10,11 +10,12 @@
 
 **M3 · Contrast** — Assign preview roles, compare surfaces and check WCAG AA and AAA text thresholds.
 
+**M4 · Library** — Save named snapshots locally, organize by collection, search and favorite palettes.
+
 ## Planned
 
 | Milestone | Outcome |
 | --- | --- |
-| M4 | Save and organize local collections. Evaluate SwiftData here. |
 | M5 | Improve natural language generation with qualitative evaluations. |
 | M6 | Export SwiftUI, CSS, JSON tokens and Xcode asset catalogs. |
 | M7 | Extract colors from images. |

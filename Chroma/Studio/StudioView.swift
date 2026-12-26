@@ -6,6 +6,9 @@ struct StudioView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.undoManager) private var undoManager
     @State private var checkingContrast = false
+    @State private var library = PaletteLibrary()
+    @State private var saving: SavedPalette?
+    @State private var browsing = false
     @State private var editing = false
     @State private var model: StudioModel
     @State private var showingScale = false
@@ -49,14 +52,28 @@ struct StudioView: View {
         .onChange(of: phase) {
             if phase == .active { model.refreshAvailability() }
         }
-        .onAppear { model.undoManager = undoManager }
+        .onAppear {
+            model.undoManager = undoManager
+            library.read()
+        }
         .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
         .sheet(isPresented: $checkingContrast) {
             ContrastSheet(palette: model.palette, selection: model.selection)
                 .id(model.palette.colors)
         }
+        .sheet(isPresented: $browsing) { LibrarySheet(library: library, model: model) }
+        .sheet(item: $saving) { entry in
+            SavePaletteSheet(library: library, entry: entry) { name in
+                if model.palette == entry.palette { model.rename(name) }
+            }
+        }
         .onDisappear { model.cancel() }
         .toolbar {
+            Button("Library", systemImage: "books.vertical") { browsing = true }
+                .keyboardShortcut("l").help("Open saved palettes")
+            Button("Save", systemImage: "bookmark") {
+                saving = SavedPalette(name: model.title, palette: model.palette)
+            }.keyboardShortcut("s").help("Save a copy to the library")
             Button("Contrast", systemImage: "circle.lefthalf.filled") {
                 checkingContrast = true
             }.help("Contrast and interface previews").keyboardShortcut("k", modifiers: [.command, .shift])

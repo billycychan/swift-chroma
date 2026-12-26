@@ -21,6 +21,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | --- | --- |
 | Select a swatch | ⌘1 through ⌘5 |
 | Copy the selected hex value | ⇧⌘C |
+| Save a named snapshot or open the library | ⌘S or ⌘L |
 | Edit the selected hex or RGB channels | ⌘E |
 | Undo or redo a palette change | ⌘Z or ⇧⌘Z |
 | Check contrast and preview text, surface and accent colors | ⇧⌘K |

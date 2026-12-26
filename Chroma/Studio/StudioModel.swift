@@ -81,6 +81,8 @@ final class StudioModel {
         apply(reordered, selection: destination, locked: pins, title: title, action: "Move Color")
     }
 
+    func rename(_ name: String) { title = name }
+
     func load(_ palette: Palette, title: String) {
         cancel()
         apply(palette, selection: 0, locked: [], title: title, action: "Load Palette")
