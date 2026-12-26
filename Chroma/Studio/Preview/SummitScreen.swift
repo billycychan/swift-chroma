@@ -35,14 +35,12 @@ enum SummitScreen: String, CaseIterable {
             result.formUnion([
                 .backgroundPrimary, .fillTertiary, .textPlaceholder, .statusSuccess,
                 .statusWarning, .statusInformation, .statusError, .actionDestructive,
-                .brandPrimary, .brandSecondary, .brandTertiary, .brandAccent, .brandComplementary,
             ])
         case .detail:
             result.formUnion([
                 .backgroundPrimary, .surfaceCard, .borderSubtle, .statusError, .statusWarning,
                 .statusInformation, .actionPrimary,
                 .actionOnPrimary, .actionSecondary, .actionOnSecondary, .statusSuccess,
-                .brandPrimary, .brandSecondary, .brandTertiary, .brandAccent, .brandComplementary,
             ])
         case .settings:
             result.formUnion([
@@ -145,8 +143,7 @@ extension Token {
         case .actionSecondary, .actionOnSecondary: "Save trail button"
         case .actionTint: "Navigation, elevation chart and controls"
         case .actionDestructive: "Remove and clear bookmarks"
-        case .brandSecondary: "Trail illustrations and profile icon"
-        case .brandPrimary, .brandTertiary, .brandAccent, .brandComplementary: "Trail illustrations"
+        case .brandSecondary: "Profile icon"
         case .surfaceCard, .borderSubtle: "Metrics and elevation cards"
         case .backgroundPrimary: "Trails and overview backgrounds"
         case .backgroundGrouped, .backgroundGroupedSecondary: "Settings and form groups"

@@ -1,37 +1,22 @@
 import ChromaCore
 import SwiftUI
 
-/// A small vector illustration printed with the current palette, with a 300 × 180 artboard.
+/// Fixed Summit artwork on a 300 × 180 artboard.
 struct AlpineLandscape: View {
-    let palette: Palette
-    let dark: Bool
-
     var body: some View {
         Canvas { context, size in
             context.scaleBy(x: size.width / 300, y: size.height / 180)
-            let colors = palette.colors.map(\.display)
-            let ink = colors[0]
-            let pine = colors[1]
-            let mist = colors[2]
-            let gold = colors[3]
-            let coral = colors[4]
-            let sky: [Color] = dark ? [ink, pine, mist] : [coral, gold, mist]
+            let ink = RGB(red: 25, green: 56, blue: 89).display
+            let pine = RGB(red: 39, green: 125, blue: 135).display
+            let mist = RGB(red: 134, green: 197, blue: 178).display
+            let gold = RGB(red: 249, green: 206, blue: 130).display
+            let coral = RGB(red: 231, green: 117, blue: 86).display
             let canvas = CGRect(x: 0, y: 0, width: 300, height: 180)
             context.fill(
                 Path(canvas),
                 with: .linearGradient(
-                    Gradient(colors: sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: 124)))
-            if dark {
-                context.fill(Path(canvas), with: .color(.black.opacity(0.34)))
-                for index in 0..<32 {
-                    let x = (index * 83 + 27) % 300
-                    let y = (index * 31 + 14) % 74
-                    let d: CGFloat = index.isMultiple(of: 4) ? 1.7 : 0.9
-                    context.fill(
-                        Path(ellipseIn: CGRect(x: CGFloat(x), y: CGFloat(y), width: d, height: d)),
-                        with: .color(.white.opacity(0.8)))
-                }
-            }
+                    Gradient(colors: [coral, gold, mist]), startPoint: .zero, endPoint: CGPoint(x: 0, y: 124))
+            )
             for radius: CGFloat in [42, 31, 22] {
                 let horizontal = radius * (size.height / 180) / max(size.width / 300, 0.001)
                 let disc = CGRect(
@@ -86,7 +71,6 @@ struct AlpineLandscape: View {
                     (110, 122), (0, 121),
                 ], ink.opacity(0.83))
             layer([(300, 81), (253, 99), (214, 104), (300, 110)], ink.opacity(0.76))
-            if dark { context.fill(Path(canvas), with: .color(.black.opacity(0.22))) }
             layer([(0, 103), (43, 116), (72, 132), (146, 149), (82, 154), (146, 180), (0, 180)], pine)
             layer([(300, 110), (252, 127), (208, 146), (135, 160), (92, 180), (300, 180)], ink)
             layer([(0, 122), (112, 162), (195, 180), (0, 180)], ink)
@@ -112,12 +96,10 @@ struct AlpineLandscape: View {
             ] {
                 tree(CGFloat(x), 173, CGFloat(h), ink)
             }
-            if !dark {
-                for (x, y) in [(139, 32), (151, 26), (157, 35)] {
-                    let a = CGFloat(x)
-                    let b = CGFloat(y)
-                    layer([(a - 5, b), (a, b + 1.5), (a + 5, b - 1), (a, b + 3)], ink)
-                }
+            for (x, y) in [(139, 32), (151, 26), (157, 35)] {
+                let a = CGFloat(x)
+                let b = CGFloat(y)
+                layer([(a - 5, b), (a, b + 1.5), (a + 5, b - 1), (a, b + 3)], ink)
             }
         }
         .accessibilityHidden(true)

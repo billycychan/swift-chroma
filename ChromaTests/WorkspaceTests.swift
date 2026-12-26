@@ -46,6 +46,19 @@ struct WorkspaceTests {
 
 @MainActor
 struct SummitTests {
+    @Test func trailArtworkIsExcludedFromTheTokenInventory() {
+        let brandColors: Set<Token> = [
+            .brandPrimary, .brandSecondary, .brandTertiary, .brandAccent, .brandComplementary,
+        ]
+        for desktop in [false, true] {
+            #expect(SummitScreen.list.tokens(desktop: desktop).isDisjoint(with: brandColors))
+            #expect(SummitScreen.detail.tokens(desktop: desktop).isDisjoint(with: brandColors))
+            #expect(
+                SummitScreen.settings.tokens(desktop: desktop).intersection(brandColors) == [.brandSecondary])
+        }
+        #expect(Token.brandSecondary.componentUsage == "Profile icon")
+    }
+
     @Test func sharedSessionAndUsage() {
         var session = SummitSession()
         session.query = "CASCADES"

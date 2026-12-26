@@ -81,23 +81,10 @@ struct DevicePreview: View {
     }
 
     func landscape(_ index: Int = 0) -> some View {
-        let tokens: [Token] = [
-            .brandPrimary, .brandSecondary, .brandTertiary, .brandAccent, .brandComplementary,
-        ]
-        let colors = tokens.map { token in
-            let color = model.system.preview(token, mode)
-            guard dark, token == .brandPrimary || token == .brandSecondary else { return color }
-            // Favor the shadow end of each adaptive brand ramp for the night silhouette.
-            return TonalScale(color).colors[token == .brandPrimary ? 9 : 7]
-        }
-        let palette = Palette(colors: colors) ?? model.palette
-        return element(.brandPrimary, related: Set(tokens)) {
-            AlpineLandscape(palette: palette, dark: dark)
-                .scaleEffect(index.isMultiple(of: 2) ? 1 : 1.35)
-                .scaleEffect(x: index.isMultiple(of: 2) ? 1 : -1, y: 1)
-                .clipped()
-                .accessibilityLabel("Brand illustration")
-        }
+        AlpineLandscape()
+            .scaleEffect(index.isMultiple(of: 2) ? 1 : 1.35)
+            .scaleEffect(x: index.isMultiple(of: 2) ? 1 : -1, y: 1)
+            .clipped()
     }
 
     @ViewBuilder private var page: some View {

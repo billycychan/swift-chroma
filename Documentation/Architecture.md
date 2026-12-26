@@ -84,6 +84,8 @@ Selecting a row or submitting a search in Colors keeps the list in place. Inspec
 
 ## Preview
 
+Summit uses the same daylight illustration and thumbnail crops in every palette and appearance. The artwork is independent of semantic tokens. Interface controls, surfaces and text still resolve through the active design system.
+
 Summit shares an ephemeral session across both canvases and reads the active DesignSystem on every edit. The three screens share semantic components and have distinct desktop and phone layouts. A screen inventory drives inspector links and includes conditional content. In inspect mode separate hit areas expose ink and fill. In interaction mode the controls update the example session only. Native AppKit references are resolved with the requested NSAppearance. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
 
 ## Contrast evaluation
