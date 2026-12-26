@@ -32,6 +32,7 @@ func roundTripsAcrossSectors() {
                 let color = RGB(red: red, green: green, blue: blue)
                 let hsl = HSL(color)
                 #expect(hsl.rgb == color)
+                #expect(OKLCH(color).rgb == color)
                 if red == green && green == blue {
                     #expect(hsl.hue == 0 && hsl.saturation == 0)
                 }
@@ -74,4 +75,11 @@ func skipsTheCurrentPaletteWhenResumingManualGeneration() {
     let second = sequence.next(after: first)
     #expect(first != second)
     #expect(other.next(after: first) == second)
+}
+
+@Test
+func preservesM0TriadicPalette() throws {
+    let red = try #require(HSL(hue: 0, saturation: 1, lightness: 0.5))
+    let palette = Palette(intent: PaletteIntent(base: red, harmony: .triadic))
+    #expect(palette.colors.map(\.hex) == ["#00007A", "#00BD00", "#FF0000", "#5757FF", "#ADFFAD"])
 }

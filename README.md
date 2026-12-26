@@ -2,6 +2,8 @@
 
 **Color, in your own words.** Chroma is a native macOS palette studio. Start with five swatches, select any color to inspect its sRGB bytes, and copy its hex value. Generate cycles through a repeatable set of palettes. On supported Macs, Apple Intelligence can interpret a description on device.
 
+Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
+
 ## Run locally
 
 Use macOS 26 or later and full Xcode with a macOS 26+ SDK and Swift 6.2+ toolchain. Development builds use local ad hoc signing. No external package, API key, signing team or network service is required.

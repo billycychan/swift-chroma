@@ -1,4 +1,8 @@
-import Foundation
+func wrappedDegrees(_ value: Double) -> Double {
+    let remainder = value.truncatingRemainder(dividingBy: 360)
+    let positive = remainder < 0 ? remainder + 360 : remainder
+    return positive == 360 ? 0 : positive
+}
 
 /// HSL over encoded sRGB. Lightness is not perceptually uniform.
 public struct HSL: Equatable, Sendable {
@@ -8,15 +12,9 @@ public struct HSL: Equatable, Sendable {
 
     public init?(hue: Double, saturation: Double, lightness: Double) {
         guard hue.isFinite, (0...1).contains(saturation), (0...1).contains(lightness) else { return nil }
-        self.hue = Self.degrees(hue)
+        self.hue = wrappedDegrees(hue)
         self.saturation = saturation
         self.lightness = lightness
-    }
-
-    private static func degrees(_ value: Double) -> Double {
-        let remainder = value.truncatingRemainder(dividingBy: 360)
-        let positive = remainder < 0 ? remainder + 360 : remainder
-        return positive == 360 ? 0 : positive
     }
 
     public init(_ color: RGB) {
@@ -41,7 +39,7 @@ public struct HSL: Equatable, Sendable {
         } else {
             sector = (r - g) / delta + 4
         }
-        hue = Self.degrees(60 * sector)
+        hue = wrappedDegrees(60 * sector)
     }
 
     public var rgb: RGB {
@@ -68,7 +66,7 @@ public struct HSL: Equatable, Sendable {
         var result = self
         // Scale toward black or white so even very dark or light bases retain variation.
         result.lightness = step < 0 ? lightness * (1 + step) : lightness + step * (1 - lightness)
-        result.hue = Self.degrees(hue + offset)
+        result.hue = wrappedDegrees(hue + offset)
         return result
     }
 }
@@ -76,11 +74,8 @@ public struct HSL: Equatable, Sendable {
 extension RGB {
     /// WCAG 2.2 relative luminance uses linear sRGB, not HSL lightness.
     public var relativeLuminance: Double {
-        func linear(_ byte: UInt8) -> Double {
-            let value = Double(byte) / 255
-            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
-        }
-        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        let linear = LinearSRGB(self)
+        return 0.2126 * linear.red + 0.7152 * linear.green + 0.0722 * linear.blue
     }
 
     public func contrastRatio(with other: RGB) -> Double {

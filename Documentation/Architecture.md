@@ -27,3 +27,11 @@ Keep prompts local. Do not log them or route them to a fallback. A remote provid
 Use Swift Testing for channel boundaries, malformed hex, color round trips, WCAG references, palette invariants and provider mapping. App tests use controlled continuations to complete requests out of order. No test should depend on inference quality or readiness.
 
 For manual review, verify keyboard and mouse selection, copy and paste, resizing, focus, VoiceOver labels and appearance. Check the manual path with intelligence unavailable. On an eligible device try a prompt, then replace or cancel it. Report the OS version and distinguish real inference from deterministic checks. Building with a 26.0 deployment target alone cannot establish runtime compatibility on macOS 26.
+
+## Perceptual scales
+
+The inspector derives OKLCH from the selected sRGB bytes. Core shares the WCAG decoder, uses [Ottosson's D65 matrices](https://bottosson.github.io/posts/oklab/) in Double precision, and keeps raw linear channels until encoding. Lightness is in 0…1, chroma is absolute and nonnegative, and hue wraps in degrees. A neutral has no hue at or below the [0.000004 conversion threshold](https://www.w3.org/TR/css-color-4/#color-conversion-code).
+
+Strict conversion returns nil outside sRGB with a 1e-6 tolerance for matrix residue. For each scale stop, reduce chroma at fixed lightness and hue by bisection, stopping at a 1e-6 interval or 24 iterations. This can mute saturated colors. It makes no claim of browser gamut mapping parity. Round once when encoding bytes.
+
+Keep the exact source as close to the middle as possible and step lightness by 0.15. Moving the source near the ends avoids repeated black or white. Selection, harmony generation and pending prompts are independent of the popover.

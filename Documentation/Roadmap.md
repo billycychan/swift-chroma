@@ -4,11 +4,12 @@
 
 **M0 · Foundation** — Native five-swatch studio, copy and inspection, deterministic sRGB/HSL generation, contrast math, optional on-device intent generation and local validation scripts.
 
+**M1 · Perceptual scales** — Inspect OKLCH and copy any of five gamut-mapped sRGB shades.
+
 ## Planned
 
 | Milestone | Outcome |
 | --- | --- |
-| M1 | Add OKLCH and perceptual scales with explicit sRGB gamut handling. |
 | M2 | Edit palettes interactively. |
 | M3 | Evaluate contrast, semantic roles and light and dark interface previews. |
 | M4 | Save and organize local collections. Evaluate SwiftData here. |

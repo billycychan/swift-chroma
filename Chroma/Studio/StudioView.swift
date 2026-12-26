@@ -1,4 +1,3 @@
-import AppKit
 import ChromaCore
 import ChromaIntelligence
 import SwiftUI
@@ -6,6 +5,7 @@ import SwiftUI
 struct StudioView: View {
     @Environment(\.scenePhase) private var phase
     @State private var model: StudioModel
+    @State private var showingScale = false
 
     init(provider: any PaletteIntentProvider) {
         _model = State(initialValue: StudioModel(provider: provider))
@@ -24,7 +24,9 @@ struct StudioView: View {
                 }
             }
             .frame(minHeight: 210)
-            Inspector(color: colors[model.selection])
+            Inspector(color: colors[model.selection], showingScale: $showingScale)
+                .onChange(of: model.selection) { showingScale = false }
+                .onChange(of: model.palette) { showingScale = false }
         }
         .padding(24)
         .frame(minWidth: 680, minHeight: 400)
@@ -63,7 +65,7 @@ private struct Swatch: View {
                 Text(color.hex).font(.system(.body, design: .monospaced, weight: .medium))
             }
             .padding(14)
-            .foregroundStyle(color.relativeLuminance > 0.179 ? Color.black : Color.white)
+            .foregroundStyle(color.ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(color.display, in: .rect(cornerRadius: 14))
             .contentShape(.rect(cornerRadius: 14))
@@ -78,10 +80,10 @@ private struct Swatch: View {
 
 private struct Inspector: View {
     let color: RGB
-    @State private var copyStatus: String?
+    @Binding var showingScale: Bool
 
     var body: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 12)
                 .fill(color.display)
                 .frame(width: 50, height: 50)
@@ -96,25 +98,14 @@ private struct Inspector: View {
             channel("Green", color.green)
             channel("Blue", color.blue)
             Spacer()
-            Button {
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                copyStatus = pasteboard.setString(color.hex, forType: .string) ? "Copied" : "Copy failed"
-            } label: {
-                Label(
-                    copyStatus ?? "Copy Hex", systemImage: copyStatus == "Copied" ? "checkmark" : "doc.on.doc"
-                )
+            Button("Scale", systemImage: "swatchpalette") { showingScale.toggle() }
+                .controlSize(.large)
+                .popover(isPresented: $showingScale) { ScalePopover(color: color) }
+            CopyButton(value: color.hex) { status in
+                Label(status ?? "Copy Hex", systemImage: status == "Copied" ? "checkmark" : "doc.on.doc")
             }
             .keyboardShortcut("c", modifiers: [.command, .shift])
             .controlSize(.large)
-            .onChange(of: color) { copyStatus = nil }
-            .task(id: copyStatus) {
-                guard copyStatus != nil else { return }
-                do {
-                    try await Task.sleep(for: .seconds(1.5))
-                    copyStatus = nil
-                } catch { return }
-            }
         }
     }
 
@@ -129,7 +120,9 @@ private struct Inspector: View {
 }
 
 extension RGB {
-    fileprivate var display: Color {
+    var ink: Color { relativeLuminance > 0.179 ? .black : .white }
+
+    var display: Color {
         Color(.sRGB, red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255)
     }
 }
