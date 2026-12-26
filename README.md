@@ -23,6 +23,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Copy the selected hex value | ⇧⌘C |
 | Save a named snapshot or open the library | ⌘S or ⌘L |
 | Export CSS, SwiftUI, JSON tokens or a new Xcode asset catalog | ⇧⌘E |
+| Extract a palette from a local image | ⌘I |
 | Edit the selected hex or RGB channels | ⌘E |
 | Undo or redo a palette change | ⌘Z or ⇧⌘Z |
 | Check contrast and preview text, surface and accent colors | ⇧⌘K |

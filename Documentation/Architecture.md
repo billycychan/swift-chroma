@@ -57,3 +57,7 @@ For qualitative review on an eligible Mac, try each example three times. Record 
 ## Export
 
 Export uses the final five sRGB byte triples. Prefixes begin with an ASCII letter and contain at most 40 letters or digits. CSS hex remains uppercase. SwiftUI uses numeric fractions, and JSON uses [design token color values](https://www.designtokens.org/tr/2025.10/color/) with normalized components. Each [Xcode color set](https://developer.apple.com/library/archive/documentation/Xcode/Reference/xcode_ref-Asset_Catalog_Format/Named_Color.html) has one universal opaque sRGB value. Stage the new catalog beside its destination and move it into place without replacing existing work. The sandbox grants read and write access to user-selected locations only.
+
+## Image sampling
+
+Decode the first frame on a background executor using Image I/O. Limit the thumbnail to 160 pixels on its longest side and draw it into sRGB. Ignore alpha below 128 and unpremultiply the rest. In Core, group pixels by four bits per channel and choose the largest bucket first. Weight remaining buckets by population and squared distance from the nearest selected OKLab color. Keep a stable tie order and exclude very similar candidates. If fewer than five remain, mark supplemental shades generated from the dominant color. Discard the image and URL on dismissal.

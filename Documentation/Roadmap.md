@@ -16,9 +16,10 @@
 
 **M6 · Developer export** — Preview and copy code or save CSS, SwiftUI, JSON tokens and Xcode color assets.
 
+**M7 · Image palettes** — Sample local image thumbnails, review the colors and identify generated shades.
+
 ## Planned
 
 | Milestone | Outcome |
 | --- | --- |
-| M7 | Extract colors from images. |
 | M8 | Prepare distribution, signing, privacy review and monetization. |

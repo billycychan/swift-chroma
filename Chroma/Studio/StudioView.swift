@@ -1,6 +1,7 @@
 import ChromaCore
 import ChromaIntelligence
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct StudioView: View {
     @Environment(\.scenePhase) private var phase
@@ -9,6 +10,13 @@ struct StudioView: View {
     @State private var library = PaletteLibrary()
     @State private var saving: SavedPalette?
     @State private var browsing = false
+    @State private var choosingImage = false
+    @State private var image: ImageRequest?
+    @State private var imageError: String?
+    private struct ImageRequest: Identifiable {
+        let id = UUID()
+        let url: URL
+    }
     @State private var exporting = false
     @State private var editing = false
     @State private var model: StudioModel
@@ -69,6 +77,21 @@ struct StudioView: View {
             }
         }
         .sheet(isPresented: $exporting) { ExportSheet(palette: model.palette) }
+        .fileImporter(isPresented: $choosingImage, allowedContentTypes: [.image]) { result in
+            switch result {
+            case .success(let url): image = ImageRequest(url: url)
+            case .failure(let error): imageError = error.localizedDescription
+            }
+        }
+        .sheet(item: $image) { request in ImageImportSheet(url: request.url, model: model) }
+        .alert(
+            "Couldn’t open image",
+            isPresented: Binding(get: { imageError != nil }, set: { if !$0 { imageError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(imageError ?? "")
+        }
         .onDisappear { model.cancel() }
         .toolbar {
             Button("Library", systemImage: "books.vertical") { browsing = true }
@@ -79,6 +102,8 @@ struct StudioView: View {
             Button("Contrast", systemImage: "circle.lefthalf.filled") {
                 checkingContrast = true
             }.help("Contrast and interface previews").keyboardShortcut("k", modifiers: [.command, .shift])
+            Button("Extract from Image", systemImage: "photo") { choosingImage = true }
+                .keyboardShortcut("i").help("Extract colors from an image")
             Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
                 .help("Export palette").keyboardShortcut("e", modifiers: [.command, .shift])
             Button(action: model.generate) {
