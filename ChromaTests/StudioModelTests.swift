@@ -148,3 +148,25 @@ extension StudioModelTests {
         #expect(model.locked == [1])
     }
 }
+
+extension StudioModelTests {
+    @Test
+    func explicitPromptChoicesAreCapturedAtSubmission() async throws {
+        let provider = ControlledProvider()
+        var requests = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        model.prompt = "Sunset with #fda020, please"
+        model.harmony = .complementary
+        let pending = try #require(model.submit())
+        model.prompt = "Change the next request"
+        model.harmony = .monochromatic
+        let reply = try #require(await requests.next())
+        reply.resume(returning: intent)
+        await pending.value
+        let base = try #require(RGB(hex: "FDA020"))
+        #expect(model.palette == Palette(intent: PaletteIntent(base: HSL(base), harmony: .complementary)))
+        model.selection = 1
+        model.useSelectedBase = true
+        #expect(model.promptBase == model.selected)
+    }
+}

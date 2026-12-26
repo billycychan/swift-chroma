@@ -13,6 +13,14 @@ final class StudioModel {
     var allLocked: Bool { locked.count == palette.colors.count }
     var selected: RGB { palette.colors[selection] }
     var prompt = ""
+    var harmony: Harmony?
+    var useSelectedBase = false
+    var promptBase: RGB? {
+        if useSelectedBase { return selected }
+        return prompt.split(whereSeparator: { $0.isWhitespace || ",.;:()".contains($0) })
+            .first(where: { $0.hasPrefix("#") && RGB(hex: String($0)) != nil })
+            .flatMap { RGB(hex: String($0)) }
+    }
     private(set) var availability: IntelligenceAvailability
     private(set) var failure: IntentError?
     private let provider: any PaletteIntentProvider
@@ -118,6 +126,8 @@ final class StudioModel {
         let id = UUID()
         requestID = id
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        let base = promptBase
+        let requestedHarmony = harmony
         task = Task { [weak self, provider] in
             // A superseded provider may still finish. Only the current request owns the UI.
             defer {
@@ -130,7 +140,10 @@ final class StudioModel {
                 try Task.checkCancellation()
                 let intent = try await provider.generateIntent(for: text)
                 guard let self, self.requestID == id, !Task.isCancelled else { return }
-                self.applyGenerated(Palette(intent: intent), title: "On-device palette")
+                let resolved = PaletteIntent(
+                    base: base.map(HSL.init) ?? intent.base,
+                    harmony: requestedHarmony ?? intent.harmony)
+                self.applyGenerated(Palette(intent: resolved), title: resolved.harmony.name + " palette")
             } catch {
                 guard let self, self.requestID == id, !Task.isCancelled, !(error is CancellationError) else {
                     return

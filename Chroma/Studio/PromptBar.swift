@@ -9,11 +9,12 @@ struct PromptBar: View {
         case .available:
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    Image(systemName: "sparkles").foregroundStyle(.secondary)
+                    Image(systemName: "sparkles").foregroundStyle(.tint).accessibilityHidden(true)
                     TextField("Describe a palette, like a quiet ocean at dusk", text: $model.prompt)
                         .textFieldStyle(.plain)
                         .accessibilityLabel("Palette description")
                         .onSubmit { model.submit() }
+                    PromptOptions(model: model)
                     if model.isGenerating {
                         ProgressView().controlSize(.small).accessibilityLabel("Creating palette")
                         Button("Cancel", action: model.cancel)
@@ -28,6 +29,17 @@ struct PromptBar: View {
                 }
                 .padding(10)
                 .background(.quaternary, in: .rect(cornerRadius: 12))
+                if model.promptBase != nil || model.harmony != nil {
+                    HStack {
+                        if let color = model.promptBase {
+                            Circle().fill(color.display).stroke(.primary.opacity(0.1)).frame(
+                                width: 12, height: 12)
+                            Text("Base \(color.hex)")
+                            if model.locked.contains(2) { Text("Middle swatch locked") }
+                        }
+                        if let harmony = model.harmony { Text(harmony.name) }
+                    }.font(.caption).foregroundStyle(.secondary)
+                }
                 if let failure = model.failure {
                     Label(message(for: failure), systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.secondary)

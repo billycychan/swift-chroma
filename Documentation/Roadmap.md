@@ -12,11 +12,12 @@
 
 **M4 · Library** — Save named snapshots locally, organize by collection, search and favorite palettes.
 
+**M5 · Guided prompts** — Try examples, constrain the harmony and preserve a chosen base color.
+
 ## Planned
 
 | Milestone | Outcome |
 | --- | --- |
-| M5 | Improve natural language generation with qualitative evaluations. |
 | M6 | Export SwiftUI, CSS, JSON tokens and Xcode asset catalogs. |
 | M7 | Extract colors from images. |
 | M8 | Prepare distribution, signing, privacy review and monetization. |

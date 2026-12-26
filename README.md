@@ -52,3 +52,7 @@ Scripts locate the root from their own paths. The same full check can run on a f
 - `ChromaTests` covers the app. Each package owns its tests.
 
 Read the [product brief](Documentation/Product.md), [architecture](Documentation/Architecture.md) and [roadmap](Documentation/Roadmap.md).
+
+### Prompt controls
+
+Use the sliders menu in the prompt bar to try an example, set the harmony or use the selected swatch as the base. You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. A locked middle swatch stays locked. Options apply to the next submission.
