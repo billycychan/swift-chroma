@@ -86,3 +86,7 @@ struct ExportSheet: View {
         }
     }
 }
+
+#Preview("Export") {
+    ExportSheet(palette: .sample)
+}

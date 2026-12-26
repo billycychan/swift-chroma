@@ -61,3 +61,7 @@ Export uses the final five sRGB byte triples. Prefixes begin with an ASCII lette
 ## Image sampling
 
 Decode the first frame on a background executor using Image I/O. Limit the thumbnail to 160 pixels on its longest side and draw it into sRGB. Ignore alpha below 128 and unpremultiply the rest. In Core, group pixels by four bits per channel and choose the largest bucket first. Weight remaining buckets by population and squared distance from the nearest selected OKLab color. Keep a stable tie order and exclude very similar candidates. If fewer than five remain, mark supplemental shades generated from the dominant color. Discard the image and URL on dismissal.
+
+## Presentation and release
+
+The inspector derives shade names locally from OKLCH hue, chroma and lightness. These labels describe approximate color families. They never replace the exact hex value. The app uses a native toolbar and sheet presentations, with one work surface for five colors. Static Xcode previews cover the main window and secondary panels. See the [release checklist](Release.md) for privacy assumptions and local signing.

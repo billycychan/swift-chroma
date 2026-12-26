@@ -18,8 +18,4 @@
 
 **M7 · Image palettes** — Sample local image thumbnails, review the colors and identify generated shades.
 
-## Planned
-
-| Milestone | Outcome |
-| --- | --- |
-| M8 | Prepare distribution, signing, privacy review and monetization. |
+**M8 · Local release preparation** — App icon, bundled privacy manifest, archive script and [release checklist](Release.md). Team signing, pricing and publication remain owner decisions.

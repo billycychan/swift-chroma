@@ -1,13 +1,13 @@
 # Chroma
 
-Developers, designers and independent creators often begin with a mood and need a concrete set of colors they can use in code. Chroma keeps that exploration on the Mac.
+Developers, designers and independent creators often begin with a mood and need concrete, reusable colors. Chroma keeps exploration on the Mac.
 
-## Foundation workflow
+## From an idea to a working palette
 
-Open a five-color palette, generate another, select a swatch and copy a predictable sRGB value. If the on-device model is available, describe a mood to guide generation. Manual exploration always works independently.
+Generate five swatches manually, describe a mood to Apple Intelligence, or extract colors from a local image. Edit the exact sRGB bytes, lock favorites, compare text on two surfaces and copy a lighter or darker shade. Save snapshots locally and export them to a developer workflow.
 
-## Direction
+## Boundaries
 
-Future work includes perceptual scales, editing, contrast and interface previews, local collections, exports for developers and image-based extraction. See the [roadmap](Roadmap.md).
+Manual tools work without intelligence. No accounts, analytics, third-party models, cloud library or tracking are included. Perceptual scales preserve the source and target OKLCH lightness steps. They do not guarantee equal perceived differences. Contrast checks cover opaque pairs. They do not certify an entire interface.
 
-M0 excludes accounts, cloud sync, remote inference, analytics, sharing, payments, persistence, plugins, image processing, exports and companion apps. It does not promise perceptual uniformity, color-managed reproduction or accessibility certification.
+See [architecture](Architecture.md), the [roadmap](Roadmap.md) and [release checklist](Release.md).

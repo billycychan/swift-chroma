@@ -122,8 +122,16 @@ struct ContrastSheet: View {
     }
 
     private func mark(_ passes: Bool) -> some View {
-        Label(passes ? "Pass" : "Fail", systemImage: passes ? "checkmark.circle.fill" : "xmark.circle")
-            .font(.caption.weight(.medium))
-            .foregroundStyle(passes ? Color.green : Color.red)
+        Label {
+            Text(passes ? "Pass" : "Fail")
+        } icon: {
+            Image(systemName: passes ? "checkmark.circle.fill" : "xmark.circle")
+                .foregroundStyle(passes ? Color.green : Color.red)
+        }
+        .font(.caption.weight(.medium))
     }
+}
+
+#Preview("Contrast") {
+    ContrastSheet(palette: .sample, selection: 1)
 }

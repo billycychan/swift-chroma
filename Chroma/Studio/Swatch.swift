@@ -22,7 +22,9 @@ struct Swatch: View {
                     }
                     .font(.headline)
                     Spacer()
-                    Text(color.hex).font(.system(.body, design: .monospaced, weight: .semibold))
+                    Text(color.shadeName)
+                        .font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.74)
+                    Text(color.hex).font(.system(.body, design: .monospaced, weight: .medium))
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .padding(14)
@@ -31,7 +33,7 @@ struct Swatch: View {
             }
             .buttonStyle(.plain)
             .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
-            .accessibilityLabel("Color \(index + 1), \(color.hex)")
+            .accessibilityLabel("Color \(index + 1), \(color.shadeName), \(color.hex)")
             .accessibilityAddTraits(selected ? .isSelected : [])
             .contextMenu {
                 Button("Edit Color…", systemImage: "slider.horizontal.3") {

@@ -32,7 +32,8 @@ struct StudioView: View {
         VStack(alignment: .leading, spacing: 22) {
             PromptBar(model: model)
             HStack {
-                Text(model.title).font(.title2.weight(.semibold)).lineLimit(1)
+                Text(model.title).font(.system(.title, design: .rounded, weight: .bold)).lineLimit(1).help(
+                    model.title)
                 Spacer()
                 if !model.locked.isEmpty {
                     Text("\(model.locked.count) locked").foregroundStyle(.secondary)
@@ -94,25 +95,35 @@ struct StudioView: View {
         }
         .onDisappear { model.cancel() }
         .toolbar {
-            Button("Library", systemImage: "books.vertical") { browsing = true }
-                .keyboardShortcut("l").help("Open saved palettes")
-            Button("Save", systemImage: "bookmark") {
-                saving = SavedPalette(name: model.title, palette: model.palette)
-            }.keyboardShortcut("s").help("Save a copy to the library")
-            Button("Contrast", systemImage: "circle.lefthalf.filled") {
-                checkingContrast = true
-            }.help("Contrast and interface previews").keyboardShortcut("k", modifiers: [.command, .shift])
-            Button("Extract from Image", systemImage: "photo") { choosingImage = true }
-                .keyboardShortcut("i").help("Extract colors from an image")
-            Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
-                .help("Export palette").keyboardShortcut("e", modifiers: [.command, .shift])
-            Button(action: model.generate) {
-                Label("Generate", systemImage: "shuffle")
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Library", systemImage: "books.vertical") { browsing = true }
+                    .keyboardShortcut("l").help("Open saved palettes")
+                Button("Save", systemImage: "bookmark") {
+                    saving = SavedPalette(name: model.title, palette: model.palette)
+                }.keyboardShortcut("s").help("Save a copy to the library")
             }
-            .labelStyle(.titleAndIcon)
-            .disabled(model.allLocked)
-            .help(model.allLocked ? "Unlock a color first" : "Generate a new palette without AI")
-            .keyboardShortcut("g", modifiers: .command)
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Contrast", systemImage: "circle.lefthalf.filled") {
+                    checkingContrast = true
+                }.help("Contrast and interface previews").keyboardShortcut(
+                    "k", modifiers: [.command, .shift])
+                Button("Extract from Image", systemImage: "photo") { choosingImage = true }
+                    .keyboardShortcut("i").help("Extract colors from an image")
+                Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
+                    .help("Export palette").keyboardShortcut("e", modifiers: [.command, .shift])
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button(action: model.generate) {
+                    Label("Generate", systemImage: "shuffle")
+                }
+                .labelStyle(.titleAndIcon)
+                .buttonStyle(.borderedProminent)
+                .disabled(model.allLocked)
+                .help(model.allLocked ? "Unlock a color first" : "Generate a new palette without AI")
+                .keyboardShortcut("g", modifiers: .command)
+            }
         }
     }
     private func edit() {
@@ -141,14 +152,34 @@ private struct Inspector: View {
             channel("Green", color.green)
             channel("Blue", color.blue)
             Spacer()
-            Button("Scale", systemImage: "swatchpalette") { showingScale.toggle() }
-                .controlSize(.large)
-                .popover(isPresented: $showingScale) { ScalePopover(color: color) }
+            Button {
+                showingScale.toggle()
+            } label: {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        let scale = PerceptualScale(color)
+                        HStack(spacing: 0) {
+                            ForEach(scale.colors.indices, id: \.self) { index in
+                                scale.colors[index].display.frame(width: 13, height: 17)
+                            }
+                        }
+                        .clipShape(.rect(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(.primary.opacity(0.12)))
+                        Text("Scale")
+                    }.fixedSize()
+                    Label("Scale", systemImage: "swatchpalette")
+                }
+            }
+            .accessibilityLabel("Show perceptual scale")
+            .help("Inspect OKLCH and copy shades")
+            .controlSize(.large)
+            .popover(isPresented: $showingScale) { ScalePopover(color: color) }
             CopyButton(value: color.hex) { status in
                 Label(status ?? "Copy Hex", systemImage: status == "Copied" ? "checkmark" : "doc.on.doc")
             }
             .keyboardShortcut("c", modifiers: [.command, .shift])
             .controlSize(.large)
+            .help("Copy selected hex (⇧⌘C)")
         }
     }
 
@@ -162,10 +193,13 @@ private struct Inspector: View {
     }
 }
 
-extension RGB {
-    var ink: Color { contrastingInk.display }
+#Preview("Studio") {
+    StudioView(provider: ApplePaletteProvider())
+        .frame(width: 930, height: 530)
+}
 
-    var display: Color {
-        Color(.sRGB, red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255)
-    }
+#Preview("Compact dark studio") {
+    StudioView(provider: ApplePaletteProvider())
+        .frame(width: 680, height: 430)
+        .preferredColorScheme(.dark)
 }

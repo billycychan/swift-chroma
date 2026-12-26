@@ -9,7 +9,12 @@ struct PromptBar: View {
         case .available:
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    Image(systemName: "sparkles").foregroundStyle(.tint).accessibilityHidden(true)
+                    Image(systemName: "sparkles").font(.title3)
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [.indigo, .pink], startPoint: .bottomLeading, endPoint: .topTrailing)
+                        )
+                        .accessibilityHidden(true)
                     TextField("Describe a palette, like a quiet ocean at dusk", text: $model.prompt)
                         .textFieldStyle(.plain)
                         .accessibilityLabel("Palette description")
@@ -24,11 +29,14 @@ struct PromptBar: View {
                         model.submit()
                     }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                     .disabled(!model.canSubmit)
                     .help("Interpret the description on this Mac")
                 }
-                .padding(10)
-                .background(.quaternary, in: .rect(cornerRadius: 12))
+                .padding(12)
+                .background(.background.secondary, in: .rect(cornerRadius: 16))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16).stroke(.primary.opacity(0.11)).allowsHitTesting(false))
                 if model.promptBase != nil || model.harmony != nil {
                     HStack {
                         if let color = model.promptBase {

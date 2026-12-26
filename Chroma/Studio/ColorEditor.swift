@@ -88,3 +88,7 @@ struct ColorEditor: View {
         }
     }
 }
+
+#Preview("Color editor") {
+    ColorEditor(color: Palette.sample.colors[1]) { _ in }
+}

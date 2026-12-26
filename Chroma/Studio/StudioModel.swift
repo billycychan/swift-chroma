@@ -48,14 +48,14 @@ final class StudioModel {
         failure = nil
         guard !allLocked else { return }
         let next = sequence.next(after: palette)
-        applyGenerated(next, title: "Generated palette")
+        applyGenerated(next)
     }
 
-    private func applyGenerated(_ next: Palette, title: String) {
+    private func applyGenerated(_ next: Palette) {
         var colors = next.colors
         for index in locked { colors[index] = palette.colors[index] }
         guard let merged = Palette(colors: colors) else { return }
-        apply(merged, selection: 0, locked: locked, title: title, action: "Generate Palette")
+        apply(merged, selection: 0, locked: locked, title: merged.suggestedName, action: "Generate Palette")
     }
 
     func toggleLock(_ index: Int) {
@@ -143,7 +143,8 @@ final class StudioModel {
                 let resolved = PaletteIntent(
                     base: base.map(HSL.init) ?? intent.base,
                     harmony: requestedHarmony ?? intent.harmony)
-                self.applyGenerated(Palette(intent: resolved), title: resolved.harmony.name + " palette")
+                let generated = Palette(intent: resolved)
+                self.applyGenerated(generated)
             } catch {
                 guard let self, self.requestID == id, !Task.isCancelled, !(error is CancellationError) else {
                     return

@@ -59,3 +59,7 @@ struct ScalePopover: View {
         .frame(width: 456)
     }
 }
+
+#Preview("Scale") {
+    ScalePopover(color: Palette.sample.colors[1])
+}
