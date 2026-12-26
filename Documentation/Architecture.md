@@ -39,3 +39,7 @@ Keep the exact source as close to the middle as possible and step lightness by 0
 ## Editing
 
 The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, title, selection and locks together. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
+
+## Contrast
+
+Compare opaque text, surface and accent roles against [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum). The selected surface drives all four AA and AAA text checks. The opposite black or white surface shows how the text and accent behave across appearances. Ratios are rounded only when displayed. Each accent gets the higher-contrast black or white label. The previews do not change the palette or certify an entire interface.

@@ -23,6 +23,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Copy the selected hex value | ⇧⌘C |
 | Edit the selected hex or RGB channels | ⌘E |
 | Undo or redo a palette change | ⌘Z or ⇧⌘Z |
+| Check contrast and preview text, surface and accent colors | ⇧⌘K |
 | Generate without AI | ⌘G |
 | Submit a description | Return in the prompt field |
 | Cancel a pending request | Escape |

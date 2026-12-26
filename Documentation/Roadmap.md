@@ -8,11 +8,12 @@
 
 **M2 · Palette editing** — Edit hex and RGB, lock or move colors and undo changes.
 
+**M3 · Contrast** — Assign preview roles, compare surfaces and check WCAG AA and AAA text thresholds.
+
 ## Planned
 
 | Milestone | Outcome |
 | --- | --- |
-| M3 | Evaluate contrast, semantic roles and light and dark interface previews. |
 | M4 | Save and organize local collections. Evaluate SwiftData here. |
 | M5 | Improve natural language generation with qualitative evaluations. |
 | M6 | Export SwiftUI, CSS, JSON tokens and Xcode asset catalogs. |

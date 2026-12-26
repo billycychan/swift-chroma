@@ -5,6 +5,7 @@ import SwiftUI
 struct StudioView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.undoManager) private var undoManager
+    @State private var checkingContrast = false
     @State private var editing = false
     @State private var model: StudioModel
     @State private var showingScale = false
@@ -50,8 +51,15 @@ struct StudioView: View {
         }
         .onAppear { model.undoManager = undoManager }
         .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
+        .sheet(isPresented: $checkingContrast) {
+            ContrastSheet(palette: model.palette, selection: model.selection)
+                .id(model.palette.colors)
+        }
         .onDisappear { model.cancel() }
         .toolbar {
+            Button("Contrast", systemImage: "circle.lefthalf.filled") {
+                checkingContrast = true
+            }.help("Contrast and interface previews").keyboardShortcut("k", modifiers: [.command, .shift])
             Button(action: model.generate) {
                 Label("Generate", systemImage: "shuffle")
             }
@@ -109,7 +117,7 @@ private struct Inspector: View {
 }
 
 extension RGB {
-    var ink: Color { relativeLuminance > 0.179 ? .black : .white }
+    var ink: Color { contrastingInk.display }
 
     var display: Color {
         Color(.sRGB, red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255)
