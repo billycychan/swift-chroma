@@ -41,8 +41,19 @@ final class StudioModel {
     var allLocked: Bool { locked.count == palette.colors.count }
     var selected: RGB { palette.colors[selection] }
     var prompt = ""
-    var harmony: Harmony?
-    var useSelectedBase = false
+    var options = ProjectOptions()
+    var exportDirectory: URL?
+    var harmony: Harmony? {
+        get { options.harmony }
+        set { options.harmony = newValue }
+    }
+    var useSelectedBase: Bool {
+        get { options.useSelectedBase }
+        set { options.useSelectedBase = newValue }
+    }
+    var snapshot: SavedPalette {
+        SavedPalette(name: title, system: system, options: options, selection: selection, locked: locked)
+    }
     var promptBase: RGB? {
         if useSelectedBase { return selected }
         return prompt.split(whereSeparator: { $0.isWhitespace || ",.;:()".contains($0) })
@@ -178,16 +189,31 @@ final class StudioModel {
         apply(system, selection: 0, locked: [], title: title, action: "Load Palette")
     }
 
+    func open(_ entry: SavedPalette) {
+        guard entry.isValid, let saved = entry.system else { return }
+        cancel()
+        apply(
+            saved, selection: entry.project?.selection ?? 0, locked: Set(entry.project?.locks ?? []),
+            title: entry.name, action: "Open Project", project: entry.project?.options ?? ProjectOptions())
+    }
+
     private func apply(
         _ next: DesignSystem, selection index: Int, locked pins: Set<Int>,
-        title name: String, action: String
+        title name: String, action: String, project: ProjectOptions? = nil, directory: URL? = nil
     ) {
-        undoManager?.registerUndo(withTarget: self) { [system, selection, locked, title] model in
+        undoManager?.registerUndo(withTarget: self) {
+            [system, selection, locked, title, options, exportDirectory] model in
             model.cancel()
-            model.apply(system, selection: selection, locked: locked, title: title, action: action)
+            model.apply(
+                system, selection: selection, locked: locked, title: title, action: action,
+                project: project == nil ? nil : options, directory: exportDirectory)
         }
         undoManager?.setActionName(action)
         failure = nil
+        if let project {
+            options = project
+            exportDirectory = directory
+        }
         system = next
         selection = index
         locked = pins

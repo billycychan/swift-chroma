@@ -20,8 +20,11 @@ final class PaletteLibrary {
         do {
             let data = try Data(contentsOf: url)
             let file = try JSONDecoder().decode(LibraryFile.self, from: data)
-            guard (1...2).contains(file.version), Set(file.palettes.map(\.id)).count == file.palettes.count,
-                file.palettes.allSatisfy({ $0.isValid && !$0.name.isEmpty })
+            guard (1...3).contains(file.version), Set(file.palettes.map(\.id)).count == file.palettes.count,
+                file.palettes.allSatisfy({ entry in
+                    entry.isValid && !entry.name.isEmpty && (entry.project == nil || file.version == 3)
+                        && (!entry.hasTheme || file.version >= 2)
+                })
             else { throw CocoaError(.fileReadCorruptFile) }
             items = file.palettes
             loadError = nil
@@ -55,7 +58,8 @@ final class PaletteLibrary {
     private func write(_ entries: [SavedPalette]) throws {
         guard loadError == nil else { throw CocoaError(.fileReadCorruptFile) }
         // A v1 reader would strip appearance data the next time it wrote the file.
-        let version = entries.contains(where: \.hasTheme) ? 2 : 1
+        let version =
+            entries.contains { $0.project != nil } ? 3 : (entries.contains(where: \.hasTheme) ? 2 : 1)
         let data = try JSONEncoder().encode(LibraryFile(version: version, palettes: entries))
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

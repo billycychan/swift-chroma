@@ -9,3 +9,11 @@ Use `./Scripts/build-design-package.sh` to exercise the exporter and compile a s
 The earlier snippets and individual catalog exports remain under Export Snippet (⇧⌘E). They carry either the five source swatches or the five-role light/dark sample. System references there are flattened illustrations.
 
 The exported contrast table includes each component relationship, appearance, minimum threshold, measured ratio and verdict. “Verify on device” means a dynamic system reference is involved. The report excludes illustration pixels, translucent composites, material backgrounds and type scaling.
+
+## Regenerating
+
+Choose the destination parent once. The toolbar then updates that package in one click for this session. Right-click the button for **Export As**. Reopening a project keeps its module name and asks for the parent folder again, so Chroma never stores a permanent folder grant.
+
+Keep ChromaManifest.json in source control. It records the module, stable token paths and SHA-256 checksums of generated files. Re-export verifies ownership before writing, leaves identical output untouched and preserves unrelated files. Put custom code in separate Swift files. A missing or edited generated file, symlink on an owned path, unsupported manifest or unowned collision stops export. Packages made without a manifest require a fresh destination.
+
+Chroma stages replacement files, moves originals into a private backup, installs changed files and updates the manifest last. A failed install restores the originals. If rollback is interrupted, retain the reported backup folder, inspect its originals and restore them before retrying. Avoid concurrent external edits during export. A multi-file update does not provide crash-level atomicity.

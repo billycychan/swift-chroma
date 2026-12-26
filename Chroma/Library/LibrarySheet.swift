@@ -78,7 +78,7 @@ struct LibrarySheet: View {
         .sheet(item: $editing) { item in
             let creating = !library.items.contains { $0.id == item.id }
             SavePaletteSheet(library: library, entry: item) { name in
-                if creating, model.palette == item.palette, model.theme == item.theme {
+                if creating, model.system == item.system {
                     model.rename(name)
                 }
             }
@@ -88,11 +88,11 @@ struct LibrarySheet: View {
     private func saveCurrent() {
         search = ""
         favorites = false
-        editing = SavedPalette(name: model.title, palette: model.palette, theme: model.theme)
+        editing = model.snapshot
     }
 
     private func open(_ palette: Palette, item: SavedPalette) {
-        model.load(palette, title: item.name, theme: item.theme)
+        model.open(item)
         dismiss()
     }
 }

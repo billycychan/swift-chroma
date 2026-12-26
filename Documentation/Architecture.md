@@ -52,7 +52,8 @@ The SwiftUI preview illustrates color relationships using two original sample sc
 
 ## Local library
 
-Save creates a snapshot of five swatches and ten resolved role values with a UUID, name, optional collection and favorite flag. Version 1 entries derive a theme on load. A library containing any themed snapshot uses version 2 so older builds cannot silently strip its colors. Validate all role names and bytes on read. The library lives in Chroma/Palettes.json under the sandbox’s Application Support directory. A versioned JSON file and atomic replacement suit small collections. Reconsider SwiftData if the size or query workload grows. A decode or validation failure blocks writes until a successful reload. Restoring a snapshot clears locks. The library never stores prompts, source images or AI sessions.
+Saved projects use the version 3 library at Chroma/Palettes.json in Application Support. Store all five creative inputs, selection, locks, harmony constraints, module name, generator version and every resolved token/appearance with explicit pin flags. Restore pins before evaluating generated dependents. Freeze any saved result that the generator cannot reproduce. Version 1 swatches and version 2 paired themes remain readable. Invalid or duplicate keys, unsupported references or versions, malformed colors and invalid indices block writes. Replace the library atomically. Never save prompts, source files, AI sessions or destination permissions.
+
 
 ## Prompt evaluation
 

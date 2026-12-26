@@ -14,6 +14,9 @@ struct StudioView: View {
     @State private var compact = false
     @State private var searchRequest = 0
     @State private var browsing = false
+    @State private var exporting = false
+    @State private var exportError: String?
+    @State private var exported = false
 
     init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
         _model = State(initialValue: StudioModel(provider: provider, darkPreview: darkPreview))
@@ -63,10 +66,13 @@ struct StudioView: View {
                 LibrarySheet(library: library, model: model)
             case .save(let entry):
                 SavePaletteSheet(library: library, entry: entry) { name in
-                    if model.palette == entry.palette && model.theme == entry.theme { model.rename(name) }
+                    if model.system == entry.system { model.rename(name) }
                 }
             case .package:
-                DesignExportSheet(system: model.system)
+                DesignExportSheet(system: model.system, name: model.options.module) { name, directory in
+                    model.options.module = name
+                    model.exportDirectory = directory
+                }
             case .export:
                 ExportSheet(palette: model.palette, theme: model.theme)
             case .image(let url):
@@ -84,7 +90,37 @@ struct StudioView: View {
         } message: { error in
             Text(error)
         }
+        .alert("Couldn’t update package", item: $exportError) { _ in
+            Button("Choose Another Folder…") { sheet = .package }
+            Button("Cancel", role: .cancel) {}
+        } message: { message in
+            Text(message)
+        }
+        .task(id: exported) {
+            if exported {
+                try? await Task.sleep(for: .seconds(2))
+                exported = false
+            }
+        }
         .toolbar { actions }
+    }
+
+    private func export() {
+        guard let directory = model.exportDirectory else {
+            sheet = .package
+            return
+        }
+        guard !exporting else { return }
+        exporting = true
+        let package = DesignPackage(system: model.system, name: model.options.module)
+        Task {
+            defer { exporting = false }
+            do {
+                _ = try await Task.detached { try package.regenerate(in: directory) }.value
+                exported = true
+                AccessibilityNotification.Announcement("Package updated").post()
+            } catch { exportError = error.localizedDescription }
+        }
     }
 
     @ToolbarContentBuilder private var actions: some ToolbarContent {
@@ -111,9 +147,9 @@ struct StudioView: View {
             Button("Library", systemImage: "books.vertical") { sheet = .library }
                 .keyboardShortcut("l").help("Open saved palettes")
             Button("Save", systemImage: "bookmark") {
-                let entry = SavedPalette(name: model.title, palette: model.palette, theme: model.theme)
+                let entry = model.snapshot
                 sheet = .save(entry)
-            }.keyboardShortcut("s").help("Save palette and interface colors to the library")
+            }.keyboardShortcut("s").help("Save a project snapshot to the library")
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItemGroup(placement: .primaryAction) {
@@ -129,13 +165,26 @@ struct StudioView: View {
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
-            Button(compact ? "Export" : "Export Design System", systemImage: "shippingbox") {
-                sheet = .package
+            Button(
+                exported
+                    ? (compact ? "Updated" : "Package Updated")
+                    : (compact ? "Export" : "Export Design System"),
+                systemImage: exported ? "checkmark" : "shippingbox"
+            ) {
+                export()
             }
-            .accessibilityLabel("Export Design System")
+            .accessibilityLabel(exported ? "Package Updated" : "Export Design System")
+            .disabled(exporting)
+            .contextMenu {
+                Button("Export As…") { sheet = .package }
+            }
             .labelStyle(.titleAndIcon)
             .buttonStyle(.borderedProminent)
-            .help("Create a Swift package").keyboardShortcut("e", modifiers: [.command, .option])
+            .help(
+                model.exportDirectory.map {
+                    "Update " + $0.appending(path: model.options.module).path + " · Right-click for Export As"
+                } ?? "Create a Swift package"
+            ).keyboardShortcut("e", modifiers: [.command, .option])
         }
     }
 }

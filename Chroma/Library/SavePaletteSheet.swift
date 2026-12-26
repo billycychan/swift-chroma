@@ -22,7 +22,7 @@ struct SavePaletteSheet: View {
         let editing = library.items.contains { $0.id == entry.id }
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text(editing ? "Edit details" : "Save palette")
+                Text(editing ? "Edit details" : "Save project")
                     .font(.system(.title, design: .rounded, weight: .bold))
                 Spacer()
                 Toggle("Favorite", systemImage: entry.favorite ? "star.fill" : "star", isOn: $entry.favorite)
@@ -34,7 +34,7 @@ struct SavePaletteSheet: View {
             Grid(alignment: .leading, verticalSpacing: 12) {
                 GridRow {
                     Text("Name")
-                    TextField("Palette name", text: $entry.name)
+                    TextField("Project name", text: $entry.name)
                         .focused($naming)
                 }
                 GridRow {

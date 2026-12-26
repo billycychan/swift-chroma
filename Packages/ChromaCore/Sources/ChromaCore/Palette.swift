@@ -1,4 +1,4 @@
-public enum Harmony: CaseIterable, Sendable {
+public enum Harmony: String, Codable, CaseIterable, Sendable {
     case monochromatic, analogous, complementary, triadic
 
     fileprivate var offsets: [Double] {

@@ -8,6 +8,7 @@ struct SavedPalette: Identifiable, Equatable, Codable {
     var favorite: Bool
     private let colors: [String]
     private let appearances: Appearances?
+    let project: ProjectSnapshot?
 
     // Persist the resolved colors by role so changes to the generator never alter a snapshot.
     private struct Appearances: Equatable, Codable {
@@ -29,6 +30,27 @@ struct SavedPalette: Identifiable, Equatable, Codable {
         favorite = false
         colors = palette.colors.map(\.hex)
         appearances = theme.map(Appearances.init)
+        project = nil
+    }
+
+    init(
+        name: String, system: DesignSystem, options: ProjectOptions = ProjectOptions(), selection: Int = 0,
+        locked: Set<Int> = []
+    ) {
+        id = UUID()
+        self.name = name
+        collection = ""
+        favorite = false
+        colors = system.foundations.palette.colors.map(\.hex)
+        appearances = nil
+        project = ProjectSnapshot(system: system, options: options, selection: selection, locked: locked)
+    }
+
+    var system: DesignSystem? {
+        guard let palette else { return nil }
+        if let project { return project.restore(palette: palette) }
+        return DesignSystem(palette: palette, legacy: theme)
+
     }
 
     var palette: Palette? {
@@ -37,6 +59,7 @@ struct SavedPalette: Identifiable, Equatable, Codable {
     }
 
     var theme: InterfaceTheme? {
+        if project != nil { return system?.sampleTheme }
         guard let appearances, let palette,
             appearances.light.count == ThemeRole.allCases.count,
             appearances.dark.count == ThemeRole.allCases.count
@@ -53,7 +76,10 @@ struct SavedPalette: Identifiable, Equatable, Codable {
     }
 
     var hasTheme: Bool { appearances != nil }
-    var isValid: Bool { palette != nil && (!hasTheme || theme != nil) }
+    var isValid: Bool {
+        if project != nil { return appearances == nil && system != nil }
+        return palette != nil && (!hasTheme || theme != nil)
+    }
 
     func matches(_ query: String) -> Bool {
         if query.isEmpty || name.localizedStandardContains(query)
@@ -61,6 +87,10 @@ struct SavedPalette: Identifiable, Equatable, Codable {
             || colors.contains(where: { $0.localizedStandardContains(query) })
         {
             return true
+        }
+        if let project {
+            return project.options.module.localizedStandardContains(query)
+                || project.values.contains { $0.resolved.localizedStandardContains(query) }
         }
         guard let appearances else { return false }
         return appearances.light.values.contains { $0.localizedStandardContains(query) }

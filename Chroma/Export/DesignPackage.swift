@@ -16,7 +16,7 @@ struct DesignPackage: Sendable {
             ].contains(name)
     }
 
-    func files() throws -> [String: Data] {
+    func generatedFiles() throws -> [String: Data] {
         guard isValid else { throw CocoaError(.fileWriteInvalidFileName) }
         let sources = "Sources/\(name)"
         let catalog = "\(sources)/Resources/Colors.xcassets"

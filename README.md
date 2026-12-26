@@ -20,7 +20,8 @@ Use the arrows to move the selected color. Lock a swatch to keep it during gener
 
 ## Organize and share
 
-Save a named copy with an optional collection. The Library stores the five swatches and both appearances locally. Search by name, group, swatch hex or saved interface hex. Press Return to open a single match. Loading clears locks. Older snapshots derive their interface colors when opened. Saving a themed snapshot upgrades the library to a format older Chroma builds cannot open.
+Save a named project snapshot with an optional collection. The local Library preserves the five inputs, locks, selection, generation options, package name and all four appearances with their pins. Search by name, collection, module or hex. Return opens a single match. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
+
 
 ## Use a theme in Xcode
 

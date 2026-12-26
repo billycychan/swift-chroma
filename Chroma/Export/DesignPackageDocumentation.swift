@@ -33,7 +33,8 @@ extension DesignPackage {
           the Xcode canvas on an iPhone, iPad or Mac destination. Compare both appearances and turn on
           Increase Contrast in the target system's accessibility settings.
 
-        Chroma regenerates this package. Keep application-specific extensions and adaptations in your app.
+        Keep ChromaManifest.json with the package. Put custom extensions in separate files. Regeneration
+        checks owned files for manual edits and leaves other files alone.
 
         """
     }

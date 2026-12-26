@@ -4,6 +4,16 @@ import SwiftUI
 
 struct DesignExportSheet: View {
     let system: DesignSystem
+    let didExport: (String, URL) -> Void
+
+    init(
+        system: DesignSystem, name: String = "ChromaTheme",
+        didExport: @escaping (String, URL) -> Void = { _, _ in }
+    ) {
+        self.system = system
+        self.didExport = didExport
+        _name = State(initialValue: name)
+    }
     @State private var name = "ChromaTheme"
     @State private var errorMessage: String?
     @State private var writing = false
@@ -50,6 +60,7 @@ struct DesignExportSheet: View {
             }
         }
         .padding(24).frame(width: 476)
+        .interactiveDismissDisabled(writing)
         .onAppear { focused = true }
         .onChange(of: name) { errorMessage = nil }
     }
@@ -64,10 +75,17 @@ struct DesignExportSheet: View {
         panel.canCreateDirectories = true
         panel.prompt = "Export"
         panel.message =
-            "Choose the parent folder for \(package.name). Chroma will create a new Swift package."
+            "Choose the parent folder for \(package.name). Chroma will create the package or update its unchanged generated files."
         guard await panel.beginSheetModal(for: window) == .OK, let directory = panel.url else { return }
         do {
-            let result = try await Task.detached { try package.create(in: directory) }.value
+            let result = try await Task.detached {
+                let folder = directory.appending(path: package.name)
+                if FileManager.default.fileExists(atPath: folder.path) {
+                    return try package.regenerate(in: directory)
+                }
+                return try package.create(in: directory)
+            }.value
+            didExport(package.name, directory)
             NSWorkspace.shared.activateFileViewerSelecting([result])
             dismiss()
         } catch CocoaError.fileWriteFileExists {
