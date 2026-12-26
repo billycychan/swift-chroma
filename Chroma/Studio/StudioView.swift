@@ -9,6 +9,7 @@ struct StudioView: View {
     @State private var library = PaletteLibrary()
     @State private var saving: SavedPalette?
     @State private var browsing = false
+    @State private var exporting = false
     @State private var editing = false
     @State private var model: StudioModel
     @State private var showingScale = false
@@ -67,6 +68,7 @@ struct StudioView: View {
                 if model.palette == entry.palette { model.rename(name) }
             }
         }
+        .sheet(isPresented: $exporting) { ExportSheet(palette: model.palette) }
         .onDisappear { model.cancel() }
         .toolbar {
             Button("Library", systemImage: "books.vertical") { browsing = true }
@@ -77,6 +79,8 @@ struct StudioView: View {
             Button("Contrast", systemImage: "circle.lefthalf.filled") {
                 checkingContrast = true
             }.help("Contrast and interface previews").keyboardShortcut("k", modifiers: [.command, .shift])
+            Button("Export", systemImage: "square.and.arrow.up") { exporting = true }
+                .help("Export palette").keyboardShortcut("e", modifiers: [.command, .shift])
             Button(action: model.generate) {
                 Label("Generate", systemImage: "shuffle")
             }

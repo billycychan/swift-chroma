@@ -12,7 +12,9 @@ struct CopyButton<Content: View>: View {
             pasteboard.clearContents()
             let copied = pasteboard.setString(value, forType: .string)
             status = copied ? "Copied" : "Copy failed"
-            AccessibilityNotification.Announcement(copied ? "Copied \(value)" : "Copy failed").post()
+            AccessibilityNotification.Announcement(
+                copied ? (value.count > 32 ? "Copied code" : "Copied \(value)") : "Copy failed"
+            ).post()
         } label: {
             label(status)
         }

@@ -14,10 +14,11 @@
 
 **M5 · Guided prompts** — Try examples, constrain the harmony and preserve a chosen base color.
 
+**M6 · Developer export** — Preview and copy code or save CSS, SwiftUI, JSON tokens and Xcode color assets.
+
 ## Planned
 
 | Milestone | Outcome |
 | --- | --- |
-| M6 | Export SwiftUI, CSS, JSON tokens and Xcode asset catalogs. |
 | M7 | Extract colors from images. |
 | M8 | Prepare distribution, signing, privacy review and monetization. |
