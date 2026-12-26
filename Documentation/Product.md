@@ -4,7 +4,7 @@ Developers, designers and independent creators often begin with a mood and need 
 
 ## From an idea to a working palette
 
-Generate five swatches manually, describe a mood to Apple Intelligence, or extract colors from a local image. Edit the exact sRGB bytes, lock favorites, compare text on two surfaces and copy a lighter or darker shade. Save snapshots locally and export them to a developer workflow.
+Generate five swatches manually, describe a mood to Apple Intelligence, or extract colors from a local image. Edit the exact sRGB bytes, lock favorites, compare text on two surfaces and copy a lighter or darker shade. Sample an existing interface with the eyedropper. Assign the colors to light and dark roles and see them on two interactive iPhone examples. Save snapshots locally and export a paired Xcode catalog or standalone SwiftUI colors.
 
 ## Boundaries
 

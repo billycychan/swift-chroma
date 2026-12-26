@@ -1,27 +1,5 @@
-import ChromaCore
 import Foundation
 import Observation
-
-struct SavedPalette: Identifiable, Equatable, Codable {
-    let id: UUID
-    var name: String
-    var collection: String
-    var favorite: Bool
-    private let colors: [String]
-
-    init(name: String, palette: Palette) {
-        id = UUID()
-        self.name = name
-        collection = ""
-        favorite = false
-        colors = palette.colors.map(\.hex)
-    }
-
-    var palette: Palette? {
-        guard colors.count == 5 else { return nil }
-        return Palette(colors: colors.compactMap(RGB.init(hex:)))
-    }
-}
 
 @MainActor @Observable
 final class PaletteLibrary {
@@ -42,8 +20,8 @@ final class PaletteLibrary {
         do {
             let data = try Data(contentsOf: url)
             let file = try JSONDecoder().decode(LibraryFile.self, from: data)
-            guard file.version == 1, Set(file.palettes.map(\.id)).count == file.palettes.count,
-                file.palettes.allSatisfy({ $0.palette != nil && !$0.name.isEmpty })
+            guard (1...2).contains(file.version), Set(file.palettes.map(\.id)).count == file.palettes.count,
+                file.palettes.allSatisfy({ $0.isValid && !$0.name.isEmpty })
             else { throw CocoaError(.fileReadCorruptFile) }
             items = file.palettes
             loadError = nil
@@ -60,7 +38,7 @@ final class PaletteLibrary {
         var copy = entry
         copy.name = copy.name.trimmingCharacters(in: .whitespacesAndNewlines)
         copy.collection = copy.collection.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !copy.name.isEmpty, copy.palette != nil else { throw CocoaError(.fileWriteInvalidFileName) }
+        guard !copy.name.isEmpty, copy.isValid else { throw CocoaError(.fileWriteInvalidFileName) }
         var result = items
         if let index = items.firstIndex(where: { $0.id == copy.id }) {
             result[index] = copy
@@ -76,7 +54,9 @@ final class PaletteLibrary {
 
     private func write(_ entries: [SavedPalette]) throws {
         guard loadError == nil else { throw CocoaError(.fileReadCorruptFile) }
-        let data = try JSONEncoder().encode(LibraryFile(version: 1, palettes: entries))
+        // A v1 reader would strip appearance data the next time it wrote the file.
+        let version = entries.contains(where: \.hasTheme) ? 2 : 1
+        let data = try JSONEncoder().encode(LibraryFile(version: version, palettes: entries))
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)

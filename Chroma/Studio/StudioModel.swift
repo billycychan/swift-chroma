@@ -6,6 +6,8 @@ import Observation
 @MainActor @Observable
 final class StudioModel {
     private(set) var palette = Palette.sample
+    private(set) var theme = InterfaceTheme(palette: .sample)
+    var darkPreview: Bool
     var selection = 0
     private(set) var title = "Coastal Drift"
     private(set) var locked: Set<Int> = []
@@ -28,7 +30,8 @@ final class StudioModel {
     private var requestID: UUID?
     private var task: Task<Void, Never>?
 
-    init(provider: any PaletteIntentProvider) {
+    init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
+        self.darkPreview = darkPreview
         self.provider = provider
         availability = provider.availability
     }
@@ -63,7 +66,7 @@ final class StudioModel {
         var pins = locked
         pins.formSymmetricDifference([index])
         cancel()
-        apply(palette, selection: selection, locked: pins, title: title, action: "Change Lock")
+        apply(palette, theme: theme, selection: selection, locked: pins, title: title, action: "Change Lock")
     }
 
     func edit(_ color: RGB) {
@@ -72,7 +75,9 @@ final class StudioModel {
         colors[selection] = color
         guard let edited = Palette(colors: colors) else { return }
         cancel()
-        apply(edited, selection: selection, locked: locked, title: title, action: "Edit Color")
+        apply(
+            edited, theme: theme.adapted(from: palette, to: edited), selection: selection, locked: locked,
+            title: title, action: "Edit Color")
     }
 
     func move(_ index: Int, by offset: Int) {
@@ -86,26 +91,51 @@ final class StudioModel {
         }
         guard let reordered = Palette(colors: colors) else { return }
         cancel()
-        apply(reordered, selection: destination, locked: pins, title: title, action: "Move Color")
+        apply(
+            reordered, theme: theme.adapted(from: palette, to: reordered), selection: destination,
+            locked: pins, title: title, action: "Move Color")
     }
 
     func rename(_ name: String) { title = name }
 
-    func load(_ palette: Palette, title: String) {
+    func setColor(_ color: RGB, for role: ThemeRole, dark: Bool) {
+        var edited = theme
+        edited[role, dark: dark] = color
+        updateTheme(edited, action: "Change Interface Color")
+    }
+
+    func applyComparison(_ edited: InterfaceTheme) {
+        updateTheme(edited, action: "Apply Contrast Comparison")
+    }
+
+    func resetTheme() {
+        updateTheme(InterfaceTheme(palette: palette), action: "Reset Interface Colors")
+    }
+
+    private func updateTheme(_ edited: InterfaceTheme, action: String) {
+        guard edited != theme else { return }
         cancel()
-        apply(palette, selection: 0, locked: [], title: title, action: "Load Palette")
+        apply(palette, theme: edited, selection: selection, locked: locked, title: title, action: action)
+    }
+
+    func load(_ palette: Palette, title: String, theme: InterfaceTheme? = nil) {
+        cancel()
+        apply(palette, theme: theme, selection: 0, locked: [], title: title, action: "Load Palette")
     }
 
     private func apply(
-        _ next: Palette, selection index: Int, locked pins: Set<Int>, title name: String, action: String
+        _ next: Palette, theme nextTheme: InterfaceTheme? = nil, selection index: Int, locked pins: Set<Int>,
+        title name: String, action: String
     ) {
-        undoManager?.registerUndo(withTarget: self) { [palette, selection, locked, title] model in
+        undoManager?.registerUndo(withTarget: self) { [palette, theme, selection, locked, title] model in
             model.cancel()
-            model.apply(palette, selection: selection, locked: locked, title: title, action: action)
+            model.apply(
+                palette, theme: theme, selection: selection, locked: locked, title: title, action: action)
         }
         undoManager?.setActionName(action)
         failure = nil
         palette = next
+        theme = nextTheme ?? InterfaceTheme(palette: next)
         selection = index
         locked = pins
         title = name

@@ -36,3 +36,75 @@ func assetCatalogNeverOverwritesExistingWork() throws {
     let after = try Data(contentsOf: path)
     #expect(after == data)
 }
+
+private func editedTheme() -> InterfaceTheme {
+    var theme = InterfaceTheme(palette: .sample)
+    theme[.accent, dark: false] = RGB(red: 17, green: 34, blue: 51)
+    theme[.accent, dark: true] = RGB(red: 170, green: 187, blue: 204)
+    return theme
+}
+
+@Test
+func themeExportsKeepEditedColorsAndRoleNames() throws {
+    let theme = editedTheme()
+    let css = try PaletteExport(theme: theme, format: .css, prefix: "Ocean").render()
+    let rules = css.components(separatedBy: "@media (prefers-color-scheme: dark)")
+    try #require(rules.count == 2)
+    #expect(rules[0].contains("--Ocean-accent: #112233;"))
+    #expect(rules[1].contains("--Ocean-accent: #AABBCC;"))
+    #expect(rules.allSatisfy { $0.contains("--Ocean-on-accent:") && $0.contains("--Ocean-primary-text:") })
+
+    let swift = try PaletteExport(theme: theme, format: .swift, prefix: "Ocean").render()
+    #expect(swift.contains("enum OceanTheme"))
+    #expect(swift.contains("static let accent = Color(Pair("))
+    #expect(swift.contains("light: Color(.sRGB, red: 17 / 255.0"))
+    #expect(swift.contains("dark: Color(.sRGB, red: 170 / 255.0"))
+    #expect(swift.contains("environment.colorScheme == .dark ? dark : light"))
+
+    let json = try PaletteExport(theme: theme, format: .json, prefix: "Ocean").render()
+    let groups = try #require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+    for (appearance, hex) in [("light", "#112233"), ("dark", "#AABBCC")] {
+        let tokens = try #require(groups[appearance] as? [String: Any])
+        #expect(tokens.count == ThemeRole.allCases.count)
+        let token = try #require(tokens["OceanAccent"] as? [String: Any])
+        let value = try #require(token["$value"] as? [String: Any])
+        #expect(value["hex"] as? String == hex)
+    }
+}
+
+@Test
+func themeCatalogPairsAnyAndDarkUnderOneAssetName() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    let export = PaletteExport(theme: editedTheme(), format: .catalog, prefix: "Ocean")
+    try export.writeCatalog(in: folder)
+    let source = try export.swiftSource()
+    #expect(source.contains("static let accent = Color(\"OceanAccent\")"))
+    for entry in export.entries {
+        let path = folder.appending(path: "Ocean.xcassets/\(entry.name).colorset/Contents.json")
+        let data = try Data(contentsOf: path)
+        let contents = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let variants = try #require(contents["colors"] as? [[String: Any]])
+        try #require(variants.count == 2)
+        #expect(variants[0]["appearances"] == nil)
+        let appearances = try #require(variants[1]["appearances"] as? [[String: String]])
+        #expect(appearances == [["appearance": "luminosity", "value": "dark"]])
+        let dark = try #require(entry.dark)
+        for (variant, expected) in zip(variants, [entry.light, dark]) {
+            #expect(variant["idiom"] as? String == "universal")
+            let color = try #require(variant["color"] as? [String: Any])
+            #expect(color["color-space"] as? String == "srgb")
+            let channels = try #require(color["components"] as? [String: String])
+            #expect(channels["red"] == String(Double(expected.red) / 255))
+            #expect(channels["green"] == String(Double(expected.green) / 255))
+            #expect(channels["blue"] == String(Double(expected.blue) / 255))
+        }
+    }
+
+    let unsafe = PaletteExport(theme: editedTheme(), format: .catalog, prefix: "../Unsafe")
+    #expect(throws: CocoaError.self) { try unsafe.render() }
+    #expect(throws: CocoaError.self) { try unsafe.swiftSource() }
+    #expect(throws: CocoaError.self) { try unsafe.writeCatalog(in: folder) }
+}

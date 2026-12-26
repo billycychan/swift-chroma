@@ -3,10 +3,10 @@ import Foundation
 
 struct PaletteExport {
     enum Format: String, CaseIterable {
-        case css = "CSS"
-        case swift = "SwiftUI"
-        case json = "JSON tokens"
         case catalog = "Xcode assets"
+        case swift = "SwiftUI"
+        case css = "CSS"
+        case json = "JSON tokens"
 
         var fileExtension: String {
             switch self {
@@ -18,44 +18,94 @@ struct PaletteExport {
         }
     }
 
-    let palette: Palette
+    struct Entry: Identifiable {
+        let key: String
+        let name: String
+        let light: RGB
+        let dark: RGB?
+
+        var id: String { key }
+
+        var cssKey: String {
+            if dark == nil { return String(key.suffix(2)) }
+            return key.map { $0.isUppercase ? "-\($0.lowercased())" : String($0) }.joined()
+        }
+    }
+
     let format: Format
     let prefix: String
+    let entries: [Entry]
+    let isTheme: Bool
+
+    init(palette: Palette, format: Format, prefix: String) {
+        self.format = format
+        self.prefix = prefix
+        isTheme = false
+        entries = palette.colors.enumerated().map { i, color in
+            Entry(key: "color0\(i + 1)", name: "\(prefix)0\(i + 1)", light: color, dark: nil)
+        }
+    }
+
+    init(theme: InterfaceTheme, format: Format, prefix: String) {
+        self.format = format
+        self.prefix = prefix
+        isTheme = true
+        entries = ThemeRole.allCases.map { role in
+            let key = role.rawValue
+            let name = prefix + key.prefix(1).uppercased() + key.dropFirst()
+            return Entry(key: key, name: name, light: theme[role, dark: false], dark: theme[role, dark: true])
+        }
+    }
 
     var filename: String { prefix + "." + format.fileExtension }
+    var namespace: String { prefix + (isTheme ? "Theme" : "Palette") }
 
     var isValid: Bool {
         prefix.wholeMatch(of: /[A-Za-z][A-Za-z0-9]{0,39}/) != nil
     }
 
-    private func name(_ index: Int) -> String { "\(prefix)0\(index + 1)" }
-
     func render() throws -> String {
-        let entries = palette.colors.enumerated()
+        guard isValid else { throw CocoaError(.fileWriteInvalidFileName) }
         switch format {
         case .css:
-            let lines = entries.map { "  --\(prefix)-0\($0.offset + 1): \($0.element.hex);" }
-            return ":root {\n" + lines.joined(separator: "\n") + "\n}\n"
+            let light = entries.map { "  --\(prefix)-\($0.cssKey): \($0.light.hex);" }
+            var css = ":root {\n" + light.joined(separator: "\n") + "\n}\n"
+            if isTheme {
+                let dark = entries.compactMap { entry in
+                    entry.dark.map { "    --\(prefix)-\(entry.cssKey): \($0.hex);" }
+                }
+                css += "\n@media (prefers-color-scheme: dark) {\n  :root {\n"
+                css += dark.joined(separator: "\n") + "\n  }\n}\n"
+            }
+            return css
         case .swift:
-            let lines = entries.map { i, c in
-                "    static let color0\(i + 1) = Color(.sRGB, red: \(c.red) / 255.0, green: \(c.green) / 255.0, blue: \(c.blue) / 255.0)"
-            }
-            return "import SwiftUI\n\nenum \(prefix)Palette {\n" + lines.joined(separator: "\n") + "\n}\n"
+            return try swiftSource()
         case .json:
-            var tokens: [String: Any] = [:]
-            for (i, color) in entries {
-                let components = [color.red, color.green, color.blue].map { Double($0) / 255 }
-                let value: [String: Any] = ["colorSpace": "srgb", "components": components, "hex": color.hex]
-                tokens[name(i)] = ["$type": "color", "$value": value] as [String: Any]
-            }
-            let data = try JSONSerialization.data(
-                withJSONObject: tokens, options: [.prettyPrinted, .sortedKeys])
-            return String(decoding: data, as: UTF8.self) + "\n"
+            return try jsonTokens()
         case .catalog:
             return filename + "\n"
-                + entries.map { "    \(name($0.offset)).colorset    \($0.element.hex)" }.joined(
-                    separator: "\n")
+                + entries.map { entry in
+                    let dark = entry.dark.map { "  \($0.hex)" } ?? ""
+                    return "    \(entry.name).colorset    \(entry.light.hex)\(dark)"
+                }.joined(separator: "\n")
         }
+    }
+
+    private func jsonTokens() throws -> String {
+        func token(_ color: RGB) -> [String: Any] {
+            let components = [color.red, color.green, color.blue].map { Double($0) / 255 }
+            let value: [String: Any] = ["colorSpace": "srgb", "components": components, "hex": color.hex]
+            return ["$type": "color", "$value": value]
+        }
+        var light: [String: Any] = [:]
+        var dark: [String: Any] = [:]
+        for entry in entries {
+            light[entry.name] = token(entry.light)
+            if let color = entry.dark { dark[entry.name] = token(color) }
+        }
+        let tokens: [String: Any] = isTheme ? ["light": light, "dark": dark] : light
+        let data = try JSONSerialization.data(withJSONObject: tokens, options: [.prettyPrinted, .sortedKeys])
+        return String(decoding: data, as: UTF8.self) + "\n"
     }
 
     func writeCatalog(in directory: URL) throws {
@@ -72,18 +122,27 @@ struct PaletteExport {
             try data.write(to: directory.appending(path: "Contents.json"))
         }
         try write(["info": info], to: temporary)
-        for (i, color) in palette.colors.enumerated() {
-            let folder = temporary.appending(path: name(i) + ".colorset", directoryHint: .isDirectory)
+        for entry in entries {
+            let folder = temporary.appending(path: entry.name + ".colorset", directoryHint: .isDirectory)
             try manager.createDirectory(at: folder, withIntermediateDirectories: false)
-            let components = [
-                "red": String(Double(color.red) / 255), "green": String(Double(color.green) / 255),
-                "blue": String(Double(color.blue) / 255), "alpha": "1.000",
-            ]
-            let space: [String: Any] = ["color-space": "srgb", "components": components]
-            let item: [String: Any] = ["idiom": "universal", "color": space]
-            try write(["colors": [item], "info": info], to: folder)
+            var variants = [asset(entry.light)]
+            if let dark = entry.dark {
+                var variant = asset(dark)
+                variant["appearances"] = [["appearance": "luminosity", "value": "dark"]]
+                variants.append(variant)
+            }
+            try write(["colors": variants, "info": info], to: folder)
         }
         // A move fails if a catalog with the same name already exists.
         try manager.moveItem(at: temporary, to: destination)
+    }
+
+    private func asset(_ color: RGB) -> [String: Any] {
+        let components = [
+            "red": String(Double(color.red) / 255), "green": String(Double(color.green) / 255),
+            "blue": String(Double(color.blue) / 255), "alpha": "1.000",
+        ]
+        let space: [String: Any] = ["color-space": "srgb", "components": components]
+        return ["idiom": "universal", "color": space]
     }
 }

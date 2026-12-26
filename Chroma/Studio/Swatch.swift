@@ -32,6 +32,11 @@ struct Swatch: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .draggable(color.hex) {
+                Text(color.hex).font(.headline.monospaced()).foregroundStyle(color.ink)
+                    .padding(12).background(color.display, in: .rect(cornerRadius: 10))
+            }
+            .help("Select or drag \(color.hex) onto a light or dark interface color")
             .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
             .accessibilityLabel("Color \(index + 1), \(color.shadeName), \(color.hex)")
             .accessibilityAddTraits(selected ? .isSelected : [])
@@ -40,12 +45,16 @@ struct Swatch: View {
                     model.selection = index
                     edit()
                 }
-                CopyButton(value: color.hex) { _ in Label("Copy Hex", systemImage: "doc.on.doc") }
+                ForEach(CopyFormat.allCases, id: \.self) { format in
+                    CopyButton(value: format.value(color)) { _ in
+                        Label("Copy \(format.rawValue)", systemImage: "doc.on.doc")
+                    }
+                }
                 Divider()
                 Button("Move Left", systemImage: "arrow.left") { model.move(index, by: -1) }.disabled(
                     index == 0)
                 Button("Move Right", systemImage: "arrow.right") { model.move(index, by: 1) }.disabled(
-                    index == 4)
+                    index == model.palette.colors.count - 1)
             }
             Button {
                 model.toggleLock(index)

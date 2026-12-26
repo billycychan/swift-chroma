@@ -1,6 +1,16 @@
 # Chroma
 
-**Color, in your own words.** Chroma is a native macOS palette studio. Start with five swatches, select any color to inspect its sRGB bytes, and copy its hex value. Generate cycles through a repeatable set of palettes. On supported Macs, Apple Intelligence can interpret a description on device.
+Chroma is a native Mac studio for building iOS color themes. Put five swatches to work on an illustrated trail screen or a settings list, compare appearances, and export the exact colors you chose.
+
+## Design a theme
+
+1. Start with **Generate**, extract a local image or pick a color from your screen with the eyedropper. On supported Macs, Apple Intelligence can interpret a description on device.
+2. Drag a swatch onto a Light or Dark cell under **Interface colors**. Or click a label, button, card or background in the iPhone preview. Choose a swatch, enter a six-digit hex value or restore the automatic color. The phone illustrates the theme with sample screens.
+3. Press **⇧⌘P** to compare both modes side by side. Switch between **Explore** and **Settings** to see the same theme in different contexts. Narrow windows have an iPhone button in the toolbar.
+4. Check the **AA** count. It covers primary text on the background and surface plus the label on the accent, in both appearances. Each primary text ratio shows the weaker pairing. Open a failing cell for the individual ratios and a suggested text color when available.
+5. For more control, open **Contrast Lab** with **⇧⌘K**. Start from a selected swatch or either appearance. **Apply Colors** changes four roles in the destination appearance and keeps its background.
+
+Editing or moving a swatch updates automatic colors. A role whose value differs from the palette default keeps its exact color. Generate and image import start a fresh theme. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 
@@ -8,13 +18,24 @@ Use the arrows to move the selected color. Lock a swatch to keep it during gener
 
 ## Organize and share
 
-Save a copy with a name and optional collection. The Library supports favorites, search by name, group or hex, and editing saved details. Loading a palette clears the locks. Undo restores the prior workspace. To use an image, review the sampled colors before applying them. A small dot of color can be missed by thumbnail sampling. Generated shades are labeled.
+Save a named copy with an optional collection. The Library stores the five swatches and both appearances locally. Search by name, group, swatch hex or saved interface hex. Press Return to open a single match. Loading clears locks. Older snapshots derive their interface colors when opened. Saving a themed snapshot upgrades the library to a format older Chroma builds cannot open.
 
-Use Contrast to compare text and accent colors across surfaces. Export a code snippet, a JSON token file or a new Xcode catalog. Pick a unique prefix for each catalog.
+## Use a theme in Xcode
+
+Open **Export → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy SwiftUI** gives you the matching named colors for the app bundle. With the default prefix, use them like this.
+
+```swift
+Text("Start hike")
+    .foregroundStyle(ChromaTheme.onAccent)
+    .padding()
+    .background(ChromaTheme.accent, in: .capsule)
+```
+
+The separate **SwiftUI** export embeds both appearances for iOS 17+ and macOS 14+. Choose either that source or the catalog companion for the same prefix. CSS uses a dark media query and JSON uses light and dark groups. Select **Palette** for the original five swatches in any format.
 
 ## Run locally
 
-Use macOS 26 or later and full Xcode with a macOS 26+ SDK and Swift 6.2+ toolchain. Development builds use local ad hoc signing. No external package, API key, signing team or network service is required.
+Chroma targets macOS 26 or later. Build with Xcode 27 and Swift 6.4 or later for the SwiftUI content builders. Development builds use local ad hoc signing. No external package, API key, signing team or network service is required.
 
 Open `Chroma.xcodeproj`, select the shared **Chroma** scheme and run on **My Mac**. Alternatively, run these commands from the repository root.
 
@@ -26,7 +47,9 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Action | Shortcut |
 | --- | --- |
 | Select a swatch | ⌘1 through ⌘5 |
-| Copy the selected hex value | ⇧⌘C |
+| Copy the selected color as Hex, SwiftUI or UIColor using the copy menu selection | ⇧⌘C |
+| Sample a screen color for the current swatch or open edit draft | ⇧⌘I |
+| Preview both appearances together | ⇧⌘P |
 | Save a named snapshot or open the library | ⌘S or ⌘L |
 | Export CSS, SwiftUI, JSON tokens or a new Xcode asset catalog | ⇧⌘E |
 | Extract a palette from a local image | ⌘I |

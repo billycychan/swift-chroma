@@ -5,7 +5,7 @@ The SwiftUI app imports both local packages. ChromaIntelligence imports ChromaCo
 ## Color contract
 
 - `RGB` stores three opaque, gamma-encoded sRGB bytes from 0 through 255. An initializer rejects any hex input other than six ASCII hex digits, optionally prefixed by one `#`. Output is uppercase `#RRGGBB`.
-- `HSL` uses finite Double values over encoded sRGB. Hue wraps into [0, 360) degrees. Achromatic RGB gets hue zero. Saturation and lightness must be in [0, 1]. Convert to bytes by rounding to nearest, with ties away from zero. HSL lightness and saturation are not perceptual measurements. Keep future OKLCH units in a separate type.
+- `HSL` uses finite Double values over encoded sRGB. Hue wraps into [0, 360) degrees. Achromatic RGB gets hue zero. Saturation and lightness must be in [0, 1]. Convert to bytes by rounding to nearest, with ties away from zero. HSL lightness and saturation are not perceptual measurements. OKLCH uses its own value type.
 - For [WCAG 2.2 relative luminance](https://www.w3.org/TR/WCAG22/relative-luminance.html), normalize and linearize each channel at the 0.04045 breakpoint. Contrast is (lighter + 0.05) / (darker + 0.05). Preserve precision until display.
 
 ## From intent to colors
@@ -38,15 +38,21 @@ Keep the exact source as close to the middle as possible and step lightness by 0
 
 ## Editing
 
-The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, title, selection and locks together. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
+The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, both appearances, title, selection and locks together. The system color sampler supplies one user-selected color. Convert it to sRGB and round to bytes before applying to the swatch or editor draft. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
 
-## Contrast
+## Interface colors and contrast
 
-Compare opaque text, surface and accent roles against [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum). The selected surface drives all four AA and AAA text checks. The opposite black or white surface shows how the text and accent behave across appearances. Ratios are rounded only when displayed. Each accent gets the higher-contrast black or white label. The previews do not change the palette or certify an entire interface.
+Core maps each palette to two appearances. Each has five roles in stable export order. The background, surface and primary text use subtle swatch tints over bounded neutral values. The second swatch supplies the accent. When needed, Core changes its OKLCH lightness and maps it to sRGB. The default label uses the higher-contrast black or white.
+
+The studio, comparison sheet, library and exporter share the resolved `InterfaceTheme`. An assignment copies the exact bytes. On a swatch edit or move, roles matching the old palette defaults follow the new defaults. Other roles keep their values. Generation and image import derive both appearances anew. A single undo operation restores a whole comparison or library load.
+
+The six [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) normal-text checks pair primary text with both background and surface, plus on-accent text with accent, in Light and Dark. Decisions use the unrounded ratio. For a failing text role, search toward both ends of the OKLCH lightness axis for each surface. Only offer a suggestion if the final encoded bytes pass on every required surface. This search can miss other hues or a narrow range of valid colors. Contrast Lab separately compares AA and AAA thresholds, including an accent used as text. These checks cover opaque color pairs only.
+
+The SwiftUI preview illustrates color relationships using two original sample screens. Its artwork uses palette colors, and its controls edit roles. It does not load an iOS app or emulate UIKit, Dynamic Type or device rendering. Below 1,000 points of window width, comparison remains available from the toolbar.
 
 ## Local library
 
-Save creates a snapshot of the five hex values with a UUID, name, optional collection and favorite flag. The library lives in Chroma/Palettes.json under the sandbox’s Application Support directory. A versioned JSON file and atomic replacement suit small collections. Reconsider SwiftData if the size or query workload grows. A decode or validation failure blocks writes until a successful reload. Restoring a snapshot clears locks. The library never stores prompts, source images or AI sessions.
+Save creates a snapshot of five swatches and ten resolved role values with a UUID, name, optional collection and favorite flag. Version 1 entries derive a theme on load. A library containing any themed snapshot uses version 2 so older builds cannot silently strip its colors. Validate all role names and bytes on read. The library lives in Chroma/Palettes.json under the sandbox’s Application Support directory. A versioned JSON file and atomic replacement suit small collections. Reconsider SwiftData if the size or query workload grows. A decode or validation failure blocks writes until a successful reload. Restoring a snapshot clears locks. The library never stores prompts, source images or AI sessions.
 
 ## Prompt evaluation
 
@@ -56,7 +62,7 @@ For qualitative review on an eligible Mac, try each example three times. Record 
 
 ## Export
 
-Export uses the final five sRGB byte triples. Prefixes begin with an ASCII letter and contain at most 40 letters or digits. CSS hex remains uppercase. SwiftUI uses numeric fractions, and JSON uses [design token color values](https://www.designtokens.org/tr/2025.10/color/) with normalized components. Each [Xcode color set](https://developer.apple.com/library/archive/documentation/Xcode/Reference/xcode_ref-Asset_Catalog_Format/Named_Color.html) has one universal opaque sRGB value. Stage the new catalog beside its destination and move it into place without replacing existing work. The sandbox grants read and write access to user-selected locations only.
+Export can use the five swatches or the five pairs of resolved role colors. Prefixes begin with an ASCII letter and contain at most 40 letters or digits. CSS hex remains uppercase. SwiftUI uses numeric fractions, and JSON uses [design token color values](https://www.designtokens.org/tr/2025.10/color/) with normalized components. Each [Xcode color set](https://developer.apple.com/library/archive/documentation/Xcode/Reference/xcode_ref-Asset_Catalog_Format/Named_Color.html) has a universal opaque sRGB value. A theme adds a dark luminosity variant to the same set. The catalog companion resolves names in the app bundle. Standalone SwiftUI source uses an environment-resolved color pair. CSS overrides properties for dark mode and JSON groups tokens by appearance. Stage the new catalog beside its destination and move it into place without replacing existing work. The sandbox grants read and write access to user-selected locations only.
 
 ## Image sampling
 

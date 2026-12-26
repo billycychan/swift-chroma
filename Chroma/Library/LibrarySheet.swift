@@ -1,3 +1,4 @@
+import ChromaCore
 import SwiftUI
 
 struct LibrarySheet: View {
@@ -7,112 +8,91 @@ struct LibrarySheet: View {
     @State private var search = ""
     @State private var favorites = false
     @State private var editing: SavedPalette?
-    @State private var deleting: SavedPalette?
-    @State private var errorMessage: String?
+    @FocusState private var searching: Bool
 
     private var results: [SavedPalette] {
-        library.items.filter {
-            (!favorites || $0.favorite)
-                && (search.isEmpty || $0.name.localizedStandardContains(search)
-                    || $0.collection.localizedStandardContains(search)
-                    || $0.palette?.colors.contains(where: { $0.hex.localizedStandardContains(search) })
-                        == true)
-        }
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return library.items.filter { (!favorites || $0.favorite) && $0.matches(query) }
     }
 
     var body: some View {
+        let matches = results
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Library").font(.largeTitle.bold())
+                Text("Library").font(.system(.largeTitle, design: .rounded, weight: .bold))
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            HStack {
-                TextField("Find a name, collection or hex", text: $search).textFieldStyle(.roundedBorder)
-                Toggle("Favorites", systemImage: "star.fill", isOn: $favorites).toggleStyle(.button)
-            }
-            if let message = library.loadError ?? errorMessage {
-                Text(message).foregroundStyle(.red).textSelection(.enabled)
-                Button("Reload") {
-                    errorMessage = nil
-                    library.read()
+            if let message = library.loadError {
+                ContentUnavailableView {
+                    Label("Couldn’t open the library", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(message).textSelection(.enabled)
+                } actions: {
+                    Button("Reload", action: library.read)
                 }
-            }
-            if library.items.isEmpty {
-                ContentUnavailableView(
-                    "No saved palettes", systemImage: "swatchpalette",
-                    description: Text("Press ⌘S in the studio to save your first palette."))
-            } else if results.isEmpty {
-                ContentUnavailableView(
-                    "No matches", systemImage: "magnifyingglass",
-                    description: Text("Try a different search or show all palettes."))
+            } else if library.items.isEmpty {
+                ContentUnavailableView {
+                    Label("Save your first palette", systemImage: "swatchpalette")
+                } description: {
+                    Text("Keep the five colors and both appearances together on this Mac.")
+                } actions: {
+                    Button("Save Current Palette…", systemImage: "bookmark", action: saveCurrent)
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut("s")
+                }
             } else {
-                let groups = Dictionary(grouping: results, by: \.collection)
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        ForEach(groups.keys.sorted(), id: \.self) { group in
-                            Text(group.isEmpty ? "Unfiled" : group).font(.headline).foregroundStyle(
-                                .secondary)
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 18)], spacing: 20)
-                            {
-                                ForEach(groups[group] ?? []) { item in
-                                    card(item)
-                                }
+                HStack {
+                    TextField("Search names, collections or hex values", text: $search)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($searching)
+                        .onAppear { searching = true }
+                        .onSubmit {
+                            if matches.count == 1, let item = matches.first, let palette = item.palette {
+                                open(palette, item: item)
                             }
-                            Divider()
                         }
-                    }.padding(4)
+                    Toggle("Favorites", systemImage: "star.fill", isOn: $favorites)
+                        .toggleStyle(.button)
+                }
+                .controlSize(.large)
+                if matches.isEmpty {
+                    ContentUnavailableView {
+                        Label("No matching palettes", systemImage: "magnifyingglass")
+                    } actions: {
+                        Button("Show All Palettes") {
+                            search = ""
+                            favorites = false
+                            searching = true
+                        }
+                    }
+                } else {
+                    SavedPaletteGrid(library: library, matches: matches, open: open) { item in
+                        editing = item
+                    }
                 }
             }
         }
-        .padding(24).frame(width: 620, height: 510)
-        .sheet(item: $editing) { item in SavePaletteSheet(library: library, entry: item) }
-        .alert(
-            "Delete palette?",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            presenting: deleting
-        ) { entry in
-            Button("Delete", role: .destructive) {
-                do { try library.remove(entry) } catch { errorMessage = error.localizedDescription }
+        .padding(24)
+        .frame(width: 640, height: 520)
+        .sheet(item: $editing) { item in
+            let creating = !library.items.contains { $0.id == item.id }
+            SavePaletteSheet(library: library, entry: item) { name in
+                if creating, model.palette == item.palette, model.theme == item.theme {
+                    model.rename(name)
+                }
             }
-            Button("Cancel", role: .cancel) {}
-        } message: { entry in
-            Text("Remove “\(entry.name)” from your library? This can’t be undone.")
         }
     }
 
-    @ViewBuilder private func card(_ item: SavedPalette) -> some View {
-        if let palette = item.palette {
-            VStack(alignment: .leading, spacing: 6) {
-                Button {
-                    model.load(palette, title: item.name)
-                    dismiss()
-                } label: {
-                    HStack(spacing: 0) {
-                        ForEach(palette.colors.indices, id: \.self) { i in
-                            palette.colors[i].display
-                        }
-                    }.frame(height: 86).clipShape(.rect(cornerRadius: 12))
-                }
-                .buttonStyle(.plain).accessibilityLabel("Open \(item.name)")
-                .help("Open \(item.name) in the studio")
-                HStack {
-                    Text(item.name).font(.headline).lineLimit(1)
-                    Spacer()
-                    Button(
-                        item.favorite ? "Remove favorite" : "Favorite",
-                        systemImage: item.favorite ? "star.fill" : "star"
-                    ) {
-                        var updated = item
-                        updated.favorite.toggle()
-                        do { try library.save(updated) } catch { errorMessage = error.localizedDescription }
-                    }.labelStyle(.iconOnly).buttonStyle(.plain)
-                    Menu("Options", systemImage: "ellipsis.circle") {
-                        Button("Edit Details…", systemImage: "pencil") { editing = item }
-                        Button("Delete…", systemImage: "trash", role: .destructive) { deleting = item }
-                    }.labelStyle(.iconOnly).menuStyle(.borderlessButton).fixedSize()
-                }
-            }
-        }
+    private func saveCurrent() {
+        search = ""
+        favorites = false
+        editing = SavedPalette(name: model.title, palette: model.palette, theme: model.theme)
+    }
+
+    private func open(_ palette: Palette, item: SavedPalette) {
+        model.load(palette, title: item.name, theme: item.theme)
+        dismiss()
     }
 }

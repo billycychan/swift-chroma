@@ -3,7 +3,7 @@ import SwiftUI
 
 struct CopyButton<Content: View>: View {
     let value: String
-    @ViewBuilder let label: (String?) -> Content
+    @ContentBuilder let label: (String?) -> Content
     @State private var status: String?
 
     var body: some View {

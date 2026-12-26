@@ -35,8 +35,9 @@ struct PromptBar: View {
                 }
                 .padding(12)
                 .background(.background.secondary, in: .rect(cornerRadius: 16))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16).stroke(.primary.opacity(0.11)).allowsHitTesting(false))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16).stroke(.primary.opacity(0.11)).allowsHitTesting(false)
+                }
                 if model.promptBase != nil || model.harmony != nil {
                     HStack {
                         if let color = model.promptBase {

@@ -170,3 +170,85 @@ extension StudioModelTests {
         #expect(model.promptBase == model.selected)
     }
 }
+
+extension StudioModelTests {
+    @Test
+    func customRolesFollowTheDocumentWhileAutomaticRolesFollowSwatches() {
+        let model = StudioModel(provider: ControlledProvider())
+        let chosen = model.palette.colors[4]
+        model.setColor(chosen, for: .accent, dark: true)
+        model.selection = 1
+        model.edit(.black)
+        model.move(1, by: 1)
+        model.toggleLock(2)
+        var expected = InterfaceTheme(palette: model.palette)
+        expected[.accent, dark: true] = chosen
+        #expect(model.theme == expected)
+        model.resetTheme()
+        #expect(model.theme == InterfaceTheme(palette: model.palette))
+        model.setColor(chosen, for: .accent, dark: true)
+        model.generate()
+        #expect(model.theme == InterfaceTheme(palette: model.palette))
+    }
+
+    @Test
+    func comparisonAndSavedAppearancesUndoAsSingleChanges() {
+        let model = StudioModel(provider: ControlledProvider())
+        let initial = model.theme
+        var comparison = initial
+        comparison[.primaryText, dark: true] = .white
+        comparison[.surface, dark: true] = .black
+        comparison[.accent, dark: true] = model.palette.colors[0]
+        comparison[.onAccent, dark: true] = .white
+        let manager = UndoManager()
+        manager.groupsByEvent = false
+        model.undoManager = manager
+        manager.beginUndoGrouping()
+        model.applyComparison(comparison)
+        manager.endUndoGrouping()
+        #expect(model.theme == comparison)
+        manager.undo()
+        #expect(model.theme == initial)
+        manager.redo()
+        #expect(model.theme == comparison)
+        manager.beginUndoGrouping()
+        model.load(.sample, title: "Original")
+        manager.endUndoGrouping()
+        #expect(model.theme == initial)
+        manager.undo()
+        #expect(model.theme == comparison)
+        manager.beginUndoGrouping()
+        model.load(.sample, title: "Saved", theme: comparison)
+        manager.endUndoGrouping()
+        #expect(model.title == "Saved")
+        #expect(model.theme == comparison)
+    }
+
+    @Test
+    func choosingAThemeColorSupersedesPendingSuggestions() async throws {
+        let provider = ControlledProvider()
+        let model = StudioModel(provider: provider)
+        var requests = provider.requests.stream.makeAsyncIterator()
+        model.prompt = "Spring"
+        let task = try #require(model.submit())
+        let response = try #require(await requests.next())
+        model.setColor(.black, for: .background, dark: true)
+        response.resume(returning: intent)
+        await task.value
+        #expect(task.isCancelled)
+        #expect(model.palette == .sample)
+        #expect(model.theme[.background, dark: true] == .black)
+    }
+
+    @Test
+    func singleColorSnippetsPreserveAllBytes() {
+        let color = RGB(red: 1, green: 127, blue: 255)
+        #expect(CopyFormat.hex.value(color) == "#017FFF")
+        #expect(
+            CopyFormat.swiftUI.value(color)
+                == "Color(.sRGB, red: 1 / 255.0, green: 127 / 255.0, blue: 255 / 255.0)")
+        #expect(
+            CopyFormat.uiColor.value(color)
+                == "UIColor(red: 1 / 255.0, green: 127 / 255.0, blue: 255 / 255.0, alpha: 1)")
+    }
+}

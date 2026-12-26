@@ -17,13 +17,20 @@ struct ColorEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Edit color").font(.title2.bold())
+            HStack {
+                Text("Edit color").font(.title2.bold())
+                Spacer()
+                ScreenColorButton(apply: { sampled in
+                    color = sampled
+                    hex = sampled.hex
+                })
+            }
             HStack(spacing: 0) {
                 preview(original, "Original")
                 preview(color, "New")
             }
             .clipShape(.rect(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.1)))
+            .overlay { RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.1)) }
             HStack {
                 Text("Hex").frame(width: 48, alignment: .leading)
                 TextField("#RRGGBB", text: $hex)

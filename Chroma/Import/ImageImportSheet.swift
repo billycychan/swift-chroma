@@ -25,7 +25,7 @@ struct ImageImportSheet: View {
                     }
                 }
                 Text(
-                    "Using this palette replaces all five colors and clears locks. You can undo this change."
+                    "Applying this palette resets interface colors and clears locks. You can undo this change."
                 )
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else if let failure {
