@@ -32,11 +32,26 @@ The paired theme editor, contrast suggestions, screen sampler and two example sc
 - [x] **M14 · Accessibility** (M10, M13). Measure meaningful component pairs and mark runtime-dependent pairs for review. Verify threshold edges, alternative repairs, related failures, change review, undo and exported reports against encoded bytes.
 - [x] **M15 · Projects** (M11, M12, M14). Preserve creative inputs, overrides and resolved snapshots. Validate migration, corruption protection, stable package names, unchanged re-export, conflict detection and safe recovery. Keep legacy libraries readable.
 - [x] **M16 · Creative directions** (M9–M15). Offer Essential, Expressive and Tonal treatments, local image input and bounded on-device prompt intent. Preview impacts before applying. Verify equivalent resolution paths, cancellation, preserved manual choices and stable APIs.
-- [ ] **M17 · Asset import** (M15, M16). Review and map existing catalogs, diagnose omissions, duplicates and contrast risks. Verify round trips, unsupported variants and original file protection. Finish with an integrated regression and release review.
+- [x] **M17 · Asset import** (M15, M16). Review and map existing catalogs, diagnose omissions, duplicates and contrast risks. Verify round trips, unsupported variants and original file protection. Finish with an integrated regression and release review.
 
 ### Verification and commit discipline
 
 Each milestone gets a dedicated Conventional Commit, including tests and updated documentation. Review staged paths and run `git diff --cached --check` plus `./Scripts/check.sh --build-only` for strict lint, app and test-target compilation. Run `./Scripts/check.sh` only with fresh, explicit approval per invocation. Record the actual verification scope with each milestone. Use static SwiftUI previews for layout inspection and package consumer builds for export. At completion review the entire checklist, verify the archive with `./Scripts/archive.sh` and distinguish manual device and assistive-technology checks from automated evidence.
+
+### Integrated build review
+
+Xcode 27.3 (27C47) and Swift 6.4.4 produced the following local results.
+
+| Evidence | Result |
+| --- | --- |
+| `./Scripts/check.sh --build-only` and Xcode Analyze | Strict Swift lint, both packages, app, test targets and static analysis passed. |
+| `./Scripts/build-design-package.sh` | The disposable consumer compiled the generated preview and native accessors on macOS and generic iOS targeting iPhone and iPad. Both package bundles contained compiled asset catalogs. |
+| Static SwiftUI previews | Reviewed List, Detail and Settings in phone and desktop layouts, light and dark comparisons, increased contrast, conditional highlights and compact export access. |
+| `./Scripts/archive.sh` | The ad hoc archive contains arm64 and x86_64 binaries. Code signing, app icon and privacy manifest checks passed. The sandbox and user-selected file permissions are present. |
+
+The [release checklist](Release.md) tracks the remaining manual checks for actual device rendering, VoiceOver, keyboard navigation, sandbox picker behavior and live Apple Intelligence quality. Distribution signing and publication are outside this local review.
+
+### Milestone results
 
 **M9 verification** — Strict lint, all build targets and 54 tests passed. The scale suite covers all six families over a 216-color sample of the sRGB cube.
 
@@ -53,3 +68,5 @@ Each milestone gets a dedicated Conventional Commit, including tests and updated
 **M15 verification** — Strict lint, app and test builds, Apple platform package consumer builds and 80 tests passed. Verified legacy migration, exact pins, no-op exports, custom file preservation, conflicts, links and rollback after an injected write failure.
 
 **M16 verification** — Strict lint, builds and 84 tests passed. Confirmed seed retention, bounded intent mapping, equivalent input resolution, cancellation, pin and lock preservation and undo. Reviewed the direction chooser in a static preview. Live model quality requires an eligible Mac.
+
+**M17 verification** — Strict lint, builds and all 89 tests passed across ChromaCore (39), ChromaIntelligence (4) and the app (46). All five catalog cases passed, covering mixed adaptive round trips, conflicting mappings, unsupported sets, original bytes, symbolic links, contrast review and undo. The integrated build and release checks above used the same sources.

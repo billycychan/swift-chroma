@@ -27,7 +27,7 @@ Save a named project snapshot with an optional collection. The local Library pre
 
 Choose **Export Design System** (⌥⌘E) to create a dependency-free Swift package with four appearances, platform colors, SwiftUI previews and developer documentation. See [package export](Documentation/Export.md).
 
-Open **Export → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy SwiftUI** gives you the matching named colors for the app bundle. With the default prefix, use them like this.
+Open **Export Snippet → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy SwiftUI** gives you the matching named colors for the app bundle. With the default prefix, use them like this.
 
 ```swift
 Text("Start hike")
@@ -58,6 +58,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Save a named snapshot or open the library | ⌘S or ⌘L |
 | Export CSS, SwiftUI, JSON tokens or a new Xcode asset catalog | ⇧⌘E |
 | Extract a palette from a local image | ⌘I |
+| Import colors from an Xcode asset catalog | ⌥⌘I |
 | Open the palette editor, then edit the selected swatch | ⌘E |
 | Find a color or focus the canvas | ⌘F or ⌥⌘F |
 | Export Design System | ⌥⌘E |
@@ -109,3 +110,9 @@ The iPhone illustration uses representative system swatches. The desktop canvas 
 Start with Brand (⌘B), Generate (⌘G), a local image (⌘I) or a prompt in the palette editor (⌘E). For an image, pick a sampled swatch as the brand seed. Essential balances the companion colors, Expressive increases separation and saturation, and Tonal softens the companions. Original keeps the extracted or generated palette order when available.
 
 Review the exact result, affected components, four-appearance changes, failures and runtime checks. The proposed colors stay separate until **Apply Direction**. Undo restores the previous system. The selected treatment is saved with the project. The raw description and image are never saved.
+
+## Import Xcode colors
+
+Choose **Import → Import Color Assets** (⌥⌘I) and select a local .xcassets package. Review suggested destinations, repeated values, missing appearances and unsupported sets. Filter by token or asset name. Choose one asset per token or skip it. **Changes** shows downstream effects. Check the resulting contrast before **Apply Mappings**. Undo reverses the entire import. The original catalog stays untouched.
+
+Only explicitly listed variants become pinned. Any maps to Light. Omitted slots retain their existing assignments. Chroma reads opaque universal sRGB. Wide gamut, alpha, named references and hardware-specific variants are flagged for manual review. A Chroma package’s native-only colors do not appear as assets. Reopen a saved project to recover generator inputs, pins and automatic relationships.

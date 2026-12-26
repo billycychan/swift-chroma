@@ -4,6 +4,7 @@ enum StudioSheet: Identifiable {
     case package, palette, contrast, library, export
     case save(SavedPalette)
     case image(URL)
+    case catalog(URL)
 
     var id: String {
         switch self {
@@ -13,7 +14,7 @@ enum StudioSheet: Identifiable {
         case .library: "library"
         case .export: "export"
         case .save(let entry): entry.id.uuidString
-        case .image(let url): url.absoluteString
+        case .image(let url), .catalog(let url): url.absoluteString
         }
     }
 }

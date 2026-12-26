@@ -38,22 +38,17 @@ Keep the exact source as close to the middle as possible and step lightness by 0
 
 ## Editing
 
-The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, both appearances, title, selection and locks together. The system color sampler supplies one user-selected color. Convert it to sRGB and round to bytes before applying to the swatch or editor draft. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
+The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, all four appearances, title, selection and locks together. The system color sampler supplies one user-selected color. Convert it to sRGB and round to bytes before applying to the swatch or editor draft. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
 
 ## Interface colors and contrast
 
-Core maps each palette to two appearances. Each has five roles in stable export order. The background, surface and primary text use subtle swatch tints over bounded neutral values. The second swatch supplies the accent. When needed, Core changes its OKLCH lightness and maps it to sRGB. The default label uses the higher-contrast black or white.
+The palette editor and snippet export retain the five-role InterfaceTheme as an opaque light/dark sample of the semantic system. The primary text, background, surface, accent and button label correspond to text.primary, background.primary, surface.card, action.primary and action.onPrimary. A sample comparison is a scratchpad. Its six AA checks use primary text on two surfaces and the label on the accent for each appearance. Pair Lab also shows AAA and large-text thresholds. These are illustrations when the input was a system color.
 
-The studio, comparison sheet, library and exporter share the resolved `InterfaceTheme`. An assignment copies the exact bytes. On a swatch edit or move, roles matching the old palette defaults follow the new defaults. Other roles keep their values. Generation and image import derive both appearances anew. A single undo operation restores a whole comparison or library load.
-
-The six [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum) normal-text checks pair primary text with both background and surface, plus on-accent text with accent, in Light and Dark. Decisions use the unrounded ratio. For a failing text role, search toward both ends of the OKLCH lightness axis for each surface. Only offer a suggestion if the final encoded bytes pass on every required surface. This search can miss other hues or a narrow range of valid colors. Contrast Lab separately compares AA and AAA thresholds, including an accent used as text. These checks cover opaque color pairs only.
-
-The SwiftUI preview illustrates color relationships using two original sample screens. Its artwork uses palette colors, and its controls edit roles. It does not load an iOS app or emulate UIKit, Dynamic Type or device rendering. Below 1,000 points of window width, comparison remains available from the toolbar.
+The authoritative checks and exported report use semantic values across all four appearances. See Contrast evaluation below. Use the destination app to validate Dynamic Type, materials, platform-specific color resolution and assistive technologies.
 
 ## Local library
 
 Saved projects use the version 3 library at Chroma/Palettes.json in Application Support. Store all five creative inputs, selection, locks, harmony constraints, module name, generator version and every resolved token/appearance with explicit pin flags. Restore pins before evaluating generated dependents. Freeze any saved result that the generator cannot reproduce. Version 1 swatches and version 2 paired themes remain readable. Invalid or duplicate keys, unsupported references or versions, malformed colors and invalid indices block writes. Replace the library atomically. Never save prompts, source files, AI sessions or destination permissions.
-
 
 ## Prompt evaluation
 
@@ -63,7 +58,7 @@ For qualitative review on an eligible Mac, try each example three times. Record 
 
 ## Export
 
-Export can use the five swatches or the five pairs of resolved role colors. Prefixes begin with an ASCII letter and contain at most 40 letters or digits. CSS hex remains uppercase. SwiftUI uses numeric fractions, and JSON uses [design token color values](https://www.designtokens.org/tr/2025.10/color/) with normalized components. Each [Xcode color set](https://developer.apple.com/library/archive/documentation/Xcode/Reference/xcode_ref-Asset_Catalog_Format/Named_Color.html) has a universal opaque sRGB value. A theme adds a dark luminosity variant to the same set. The catalog companion resolves names in the app bundle. Standalone SwiftUI source uses an environment-resolved color pair. CSS overrides properties for dark mode and JSON groups tokens by appearance. Stage the new catalog beside its destination and move it into place without replacing existing work. The sandbox grants read and write access to user-selected locations only.
+The [Swift package exporter](Export.md) owns the full semantic API, native providers, adaptive assets, reports and regeneration manifest. Legacy snippet export can use the five swatches or the five pairs of resolved role colors. Prefixes begin with an ASCII letter and contain at most 40 letters or digits. CSS hex remains uppercase. SwiftUI uses numeric fractions, and JSON uses [design token color values](https://www.designtokens.org/tr/2025.10/color/) with normalized components. Each [Xcode color set](https://developer.apple.com/library/archive/documentation/Xcode/Reference/xcode_ref-Asset_Catalog_Format/Named_Color.html) has a universal opaque sRGB value. A theme adds a dark luminosity variant to the same set. The catalog companion resolves names in the app bundle. Standalone SwiftUI source uses an environment-resolved color pair. CSS overrides properties for dark mode and JSON groups tokens by appearance. Stage the new catalog beside its destination and move it into place without replacing existing work. The sandbox grants read and write access to user-selected locations only.
 
 ## Image sampling
 
@@ -71,7 +66,7 @@ Decode the first frame on a background executor using Image I/O. Limit the thumb
 
 ## Presentation and release
 
-The inspector derives shade names locally from OKLCH hue, chroma and lightness. These labels describe approximate color families. They never replace the exact hex value. The app uses a native toolbar and sheet presentations, with one work surface for five colors. Static Xcode previews cover the main window and secondary panels. See the [release checklist](Release.md) for privacy assumptions and local signing.
+The inspector derives shade names locally from OKLCH hue, chroma and lightness. These labels describe approximate color families. They never replace the exact hex value. The app uses a native toolbar and sheet presentations, with one shared canvas, a token browser and a four-appearance inspector. Static Xcode previews cover the main window and secondary panels. See the [release checklist](Release.md) for privacy assumptions and local signing.
 
 ## Brand foundations
 
@@ -100,3 +95,9 @@ The repair search moves in both directions at 1/512 lightness intervals, gamut m
 ## Creative review
 
 The proposal carries a seed, an optional ordered source palette and optional harmony and treatment recommendations. Brand, image, shuffle and prompt workflows share one resolution path. The Original option keeps sample ordering. A direction makes the seed primary, derives OKLCH companions and applies locked positions before resolving pinned semantic roles. The UI compares the resulting system against the current one. The studio commits a reviewed draft in a single undo group. Late or canceled provider results cannot present proposals.
+
+## Importing asset catalogs
+
+The importer reads universal opaque sRGB colors off the main actor with temporary sandbox access. It bounds traversal at 50,000 entries, 1 MiB per metadata file and 32 MiB of color metadata in total. It avoids links and skips image and data sets. The parser handles normalized components and two-digit hex bytes. Any maps to Light. It preserves explicit luminosity and contrast traits, including Chroma’s mixed-reference marker. Unsupported sets remain visible with a reason and cannot be applied.
+
+Suggestions match normalized Swift paths, parent groups and common aliases. Duplicate four-slot signatures are informational. Several sources claiming one token block Apply. Unassigned slots retain their prior assignments. Changing a mapped parent can still change automatic children. Review the resolved diff and contrast table before committing all mappings in one undo step. Source paths never become regeneration destinations.

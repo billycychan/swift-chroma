@@ -8,8 +8,9 @@ struct StudioView: View {
     @Environment(\.undoManager) private var undoManager
     @State private var library = PaletteLibrary()
     @State private var sheet: StudioSheet?
-    @State private var choosingImage = false
-    @State private var imageError: String?
+    @State private var importing = false
+    @State private var catalog = false
+    @State private var importError: String?
     @State private var model: StudioModel
     @State private var compact = false
     @State private var searchRequest = 0
@@ -75,17 +76,27 @@ struct StudioView: View {
                 }
             case .export:
                 ExportSheet(palette: model.palette, theme: model.theme)
+            case .catalog(let url):
+                CatalogImportSheet(url: url, system: model.system) { draft in
+                    model.updateSystem(draft, action: "Import Color Assets")
+                }
             case .image(let url):
                 ImageImportSheet(url: url, model: model)
             }
         }
-        .fileImporter(isPresented: $choosingImage, allowedContentTypes: [.image]) { result in
+        .fileImporter(
+            isPresented: $importing,
+            allowedContentTypes: catalog
+                ? [UTType(filenameExtension: "xcassets") ?? .package, .folder] : [.image]
+        ) { result in
             switch result {
-            case .success(let url): sheet = .image(url)
-            case .failure(let error): imageError = error.localizedDescription
+            case .success(let url):
+                model.cancel()
+                sheet = catalog ? .catalog(url) : .image(url)
+            case .failure(let error): importError = error.localizedDescription
             }
         }
-        .alert("Couldn’t open image", item: $imageError) { _ in
+        .alert("Couldn’t open file", item: $importError) { _ in
             Button("OK", role: .cancel) {}
         } message: { error in
             Text(error)
@@ -157,8 +168,16 @@ struct StudioView: View {
                 model.cancel()
                 sheet = .contrast
             }.help("Review contrast and open Pair Lab").keyboardShortcut("k", modifiers: [.command, .shift])
-            Button("Extract from Image", systemImage: "photo") { choosingImage = true }
-                .keyboardShortcut("i").help("Extract colors from an image")
+            Menu("Import", systemImage: "square.and.arrow.down") {
+                Button("Extract from Image…", systemImage: "photo") {
+                    catalog = false
+                    importing = true
+                }.keyboardShortcut("i")
+                Button("Import Color Assets…", systemImage: "square.stack.3d.up") {
+                    catalog = true
+                    importing = true
+                }.keyboardShortcut("i", modifiers: [.command, .option])
+            }.help("Choose a local image or Xcode asset catalog")
             Button("Export Snippet", systemImage: "square.and.arrow.up") { sheet = .export }
                 .help("Export palette or interface colors").keyboardShortcut(
                     "e", modifiers: [.command, .shift])

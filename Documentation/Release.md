@@ -15,10 +15,17 @@ For manual review on a separate approved run, use an eligible Mac with Apple Int
 
 ## Privacy review
 
-The app has no remote client, tracking SDK, ads, accounts or analytics. Prompts use the on-device system model. Image sampling uses a local thumbnail. The app stores only explicitly saved palette snapshots and metadata under Application Support. Export writes to selected locations. The system clipboard can be shared across the user’s devices. The app does not manage clipboard retention or user-selected sync folders.
+The app has no remote client, tracking SDK, ads, accounts or analytics. Prompts use the on-device system model. Image sampling uses a local thumbnail. The app stores only explicitly saved project snapshots and metadata under Application Support. Catalog import reads selected color metadata without writing to the source. Export writes generated files and an ownership manifest at user-selected locations. The system clipboard can be shared across the user’s devices. The app does not manage clipboard retention or user-selected sync folders.
 
 The bundled manifest declares no tracking, collection or required-reason API categories. Inspect the final binary and any new dependencies before answering App Store privacy questions. Revisit these declarations for changes in storage or providers.
 
 ## Commercial model
 
 The proposed launch model is one paid download with every tool included. The binary has no paywall, subscriptions, purchase flow or remote entitlement check. The owner can also release the same build free. Confirm demand, territories, price, support capacity and the [Paid Apps Agreement](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements) before choosing paid distribution. No price or agreement has been set by the project.
+
+## Design system release checks
+
+- Compile the generated Swift package in an independent iOS, iPadOS and macOS client with the build-only script. Verify dynamic colors on real supported destinations, including increased contrast.
+- Inspect List, Detail and Settings for both device families. Check keyboard focus, VoiceOver labels, side-by-side appearances, inspection, interaction mode and narrow windows.
+- Use disposable files for library migration, corrupt input protection, catalog mapping and regeneration. Exercise a missing destination, user-modified generated files and unrelated developer code. Verify one undo after applying a direction, repaired pairs or imported assets.
+- Keep live on-device prompt quality, sandbox picker behavior and assistive-technology checks separate from deterministic suite results.
