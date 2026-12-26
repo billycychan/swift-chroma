@@ -10,13 +10,13 @@ The SwiftUI app imports both local packages. ChromaIntelligence imports ChromaCo
 
 ## From intent to colors
 
-`PaletteIntent` holds an HSL base and one harmony. The engine returns five ordered swatches. The middle color is the base. Monochromatic keeps the hue fixed, analogous steps by 24°, complementary alternates by 180° and triadic uses offsets of ±120°. Vary lightness toward black and white. Extreme inputs can produce repeated colors, so the studio selects by position.
+`PaletteIntent` holds an HSL base, a harmony and a bounded creative direction. The engine returns five ordered swatches. The middle color is the base. Monochromatic keeps the hue fixed, analogous steps by 24°, complementary alternates by 180° and triadic uses offsets of ±120°. Vary lightness toward black and white. Extreme inputs can produce repeated colors, so the studio selects by position.
 
 Manual generation advances hue by 137° per step and rotates harmony over a 360-step cycle. It skips a palette equal to the one currently displayed. Prompt generation does not advance this sequence.
 
 ## Optional intelligence
 
-The app injects one `PaletteIntentProvider` at startup. Availability and errors cross the boundary as domain values. A fresh on-device session interprets each description. Only the Apple adapter uses Foundation Models and its guided schema. It validates integer degrees from 0 through 359 and percentages from 0 through 100 before converting to HSL. Given the same intent, both workflows return identical colors. Repeating a prompt can produce a different intent.
+The app injects one `PaletteIntentProvider` at startup. Availability and errors cross the boundary as domain values. A fresh on-device session interprets each description. Only the Apple adapter uses Foundation Models and its guided schema. It validates integer degrees from 0 through 359 and percentages from 0 through 100 before converting to HSL. A closed treatment enum maps the recommendation to the same Core strategies used by manual input. Given the same intent, both workflows return identical colors. Repeating a prompt can produce a different intent.
 
 The main-actor observable studio model owns the palette, selection, prompt and pending task. Check availability at launch, activation and submission. Superseding a request, generating manually, closing the window or pressing Cancel invalidates the request ID and cancels the task. Late completions cannot change the palette, failure or progress state. A failure preserves the current selection.
 
@@ -96,3 +96,7 @@ Inspecting a report row prefers a screen using both roles. While highlighting a 
 The inspector, report, imported drafts and generated Markdown consume the same ordered role pairs in every appearance. Compare opaque sRGB bytes at full precision. A pair with a native reference has no numeric verdict. Test glyphs and normal text at their respective thresholds. Artwork, blends and actual system states still require device review.
 
 The repair search moves in both directions at 1/512 lightness intervals, gamut mapping before quantization. Candidates must pass on their final bytes, keep every passing pair passing and avoid worsening existing failures. Repeated foreground-first repairs stop at a fixed point. This bounded search can leave conflicts requiring manual edits. Each review lists pins, affected screens and changed ratios. Applying is one undoable change.
+
+## Creative review
+
+The proposal carries a seed, an optional ordered source palette and optional harmony and treatment recommendations. Brand, image, shuffle and prompt workflows share one resolution path. The Original option keeps sample ordering. A direction makes the seed primary, derives OKLCH companions and applies locked positions before resolving pinned semantic roles. The UI compares the resulting system against the current one. The studio commits a reviewed draft in a single undo group. Late or canceled provider results cannot present proposals.

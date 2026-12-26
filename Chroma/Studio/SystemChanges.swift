@@ -51,6 +51,9 @@ struct SystemChanges: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(item.token.rawValue).font(.callout.monospaced())
+                                if let usage = item.token.componentUsage {
+                                    Text(usage).font(.caption).foregroundStyle(.secondary)
+                                }
                                 Text("\(item.mode.title) · \(item.pinned ? "Pinned" : "Automatic")").font(
                                     .caption
                                 ).foregroundStyle(.secondary)

@@ -137,3 +137,27 @@ struct SummitSession {
         return value.formatted(.number.precision(.fractionLength(1))) + (metric ? " km" : " mi")
     }
 }
+
+extension Token {
+    var componentUsage: String? {
+        switch self {
+        case .actionPrimary, .actionOnPrimary: "Start hike button"
+        case .actionSecondary, .actionOnSecondary: "Save trail button"
+        case .actionTint: "Navigation, elevation chart and controls"
+        case .actionDestructive: "Remove and clear bookmarks"
+        case .brandSecondary: "Trail illustrations and profile icon"
+        case .brandPrimary, .brandTertiary, .brandAccent, .brandComplementary: "Trail illustrations"
+        case .surfaceCard, .borderSubtle: "Metrics and elevation cards"
+        case .backgroundPrimary: "Trails and overview backgrounds"
+        case .backgroundGrouped, .backgroundGroupedSecondary: "Settings and form groups"
+        case .textPrimary, .textSecondary: "Headings, rows and metrics"
+        case .textPlaceholder, .fillTertiary: "Search and field prompts"
+        case .selectionForeground, .selectionBackground, .surfaceSecondary: "Mac sidebar"
+        case .surfaceElevated: "Mac title bar"
+        case .separatorStandard: "Row and metric dividers"
+        case .statusInformation, .statusSuccess: "Trail badges and preferences"
+        case .statusWarning, .statusError: "Steep and closed trail badges"
+        default: nil
+        }
+    }
+}

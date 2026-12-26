@@ -33,3 +33,22 @@ func brandScalesDescendAcrossSRGBCube() {
         }
     }
 }
+
+@Test func treatmentsKeepTheSeedAndStableRoles() {
+    for seed in Palette.sample.colors + [.white, .black] {
+        let outputs = CreativeDirection.allCases.map { style in
+            BrandFoundations(primary: seed, direction: style)
+        }
+        #expect(outputs.first == BrandFoundations(primary: seed))
+        #expect(outputs[0] != outputs[1] && outputs[1] != outputs[2] && outputs[2] != outputs[0])
+        for output in outputs {
+            #expect(output[.primary] == seed)
+            let system = DesignSystem(foundations: output)
+            #expect(system[.brandPrimary, .light] == .color(seed))
+            for appearance in Appearance.allCases {
+                #expect(system[.textPrimary, appearance] == .system)
+                #expect(system[.statusSuccess, appearance] == .system)
+            }
+        }
+    }
+}

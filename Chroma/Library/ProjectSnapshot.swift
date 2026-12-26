@@ -5,6 +5,7 @@ struct ProjectOptions: Codable, Equatable {
     var module = "ChromaTheme"
     var harmony: Harmony?
     var useSelectedBase = false
+    var direction: CreativeDirection?
 }
 
 /// The palette remains on SavedPalette for library thumbnails and legacy compatibility.

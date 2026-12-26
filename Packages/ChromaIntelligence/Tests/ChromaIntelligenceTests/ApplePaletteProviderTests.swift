@@ -38,3 +38,9 @@ func convertsSystemStatesWithoutQueryingADevice() {
         ApplePaletteProvider.availability(for: .unavailable(.modelNotReady), supportsLocale: true)
             == .unavailable(.preparing))
 }
+
+@Test func mapsBoundedCreativeTreatment() throws {
+    let response = AppleIntent(
+        hueDegrees: 160, saturationPercent: 45, lightnessPercent: 65, harmony: .analogous, treatment: .tonal)
+    #expect(try response.validated().direction == .tonal)
+}

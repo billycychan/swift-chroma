@@ -5,6 +5,7 @@ struct SourceStrip: View {
     let model: StudioModel
     let open: () -> Void
     @State private var branding = false
+    @State private var proposal: DirectionProposal?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -44,23 +45,27 @@ struct SourceStrip: View {
             Spacer(minLength: 0)
             Button("Palette", systemImage: "slider.horizontal.3", action: open).labelStyle(.iconOnly)
                 .keyboardShortcut("e").help("Edit palette, prompt and interface colors")
-            Button("Generate", systemImage: "shuffle", action: model.generate)
+            Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
                 .labelStyle(.iconOnly).keyboardShortcut("g").disabled(model.allLocked)
                 .help("Generate a new palette locally")
         }.padding(.horizontal, 14).padding(.vertical, 12).background(.bar)
+            .sheet(item: $proposal) { candidate in
+                DirectionReview(model: model, proposal: candidate)
+            }
     }
 }
 
 struct PaletteSheet: View {
     let model: StudioModel
     @State private var editing = false
+    @State private var proposal: DirectionProposal?
     @State private var exporting = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                PromptBar(model: model)
+                PromptBar(model: model) { proposal = $0 }
                 PaletteBoard(model: model) { editing = true }
                 ThemeTable(model: model) { exporting = true }
             }.padding(24)
@@ -68,11 +73,15 @@ struct PaletteSheet: View {
         .frame(minWidth: 660, idealWidth: 860, minHeight: 372, idealHeight: 704)
         .safeAreaInset(edge: .bottom) {
             HStack {
-                Button("Generate", systemImage: "shuffle", action: model.generate)
+                Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
                     .disabled(model.allLocked).keyboardShortcut("g")
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }.padding().background(.bar)
+        }
+        .onDisappear { model.cancel() }
+        .sheet(item: $proposal) { candidate in
+            DirectionReview(model: model, proposal: candidate)
         }
         .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
         .sheet(isPresented: $exporting) { ExportSheet(palette: model.palette, theme: model.theme) }

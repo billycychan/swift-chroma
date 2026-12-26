@@ -91,12 +91,30 @@ final class StudioModel {
         )
     }
 
-    func generate() {
+    func accept(_ proposal: DirectionProposal, direction: CreativeDirection?, keepLocks: Bool, keepPins: Bool)
+    {
+        cancel()
+        let pins = keepLocks ? locked : []
+        let draft = proposal.resolve(direction, over: system, locked: pins, keepPins: keepPins)
+        var choices = options
+        choices.direction = direction
+        apply(
+            draft, selection: 0, locked: pins, title: proposal.title,
+            action: "Apply Color Direction", project: choices, directory: exportDirectory)
+    }
+
+    func generate(review: ((DirectionProposal) -> Void)? = nil) {
         cancel()
         failure = nil
         guard !allLocked else { return }
         let next = sequence.next(after: palette)
-        applyGenerated(next)
+        if let review {
+            review(
+                DirectionProposal(
+                    seed: next.colors[2], source: next, recommended: nil, title: next.suggestedName))
+        } else {
+            applyGenerated(next)
+        }
     }
 
     private func applyGenerated(_ next: Palette) {
@@ -227,7 +245,7 @@ final class StudioModel {
     }
 
     @discardableResult
-    func submit() -> Task<Void, Never>? {
+    func submit(review: ((DirectionProposal) -> Void)? = nil) -> Task<Void, Never>? {
         refreshAvailability()
         guard canSubmit else { return nil }
         cancel()
@@ -253,7 +271,14 @@ final class StudioModel {
                     base: base.map(HSL.init) ?? intent.base,
                     harmony: requestedHarmony ?? intent.harmony)
                 let generated = Palette(intent: resolved)
-                self.applyGenerated(generated)
+                if let review {
+                    review(
+                        DirectionProposal(
+                            seed: base ?? intent.base.rgb, source: generated, harmony: resolved.harmony,
+                            recommended: intent.direction, title: generated.suggestedName))
+                } else {
+                    self.applyGenerated(generated)
+                }
             } catch {
                 guard let self, self.requestID == id, !Task.isCancelled, !(error is CancellationError) else {
                     return

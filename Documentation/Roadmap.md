@@ -31,7 +31,7 @@ The paired theme editor, contrast suggestions, screen sampler and two example sc
 - [x] **M13 · Preview** (M12). Build Summit List, Detail and Settings for phone and desktop with comparison, increased contrast, token inspection and usage highlighting. Render all six layouts, check shared edits and keep simulated platform differences explicit.
 - [x] **M14 · Accessibility** (M10, M13). Measure meaningful component pairs and mark runtime-dependent pairs for review. Verify threshold edges, alternative repairs, related failures, change review, undo and exported reports against encoded bytes.
 - [x] **M15 · Projects** (M11, M12, M14). Preserve creative inputs, overrides and resolved snapshots. Validate migration, corruption protection, stable package names, unchanged re-export, conflict detection and safe recovery. Keep legacy libraries readable.
-- [ ] **M16 · Creative directions** (M9–M15). Offer Essential, Expressive and Tonal treatments, local image input and bounded on-device prompt intent. Preview impacts before applying. Verify equivalent resolution paths, cancellation, preserved manual choices and stable APIs.
+- [x] **M16 · Creative directions** (M9–M15). Offer Essential, Expressive and Tonal treatments, local image input and bounded on-device prompt intent. Preview impacts before applying. Verify equivalent resolution paths, cancellation, preserved manual choices and stable APIs.
 - [ ] **M17 · Asset import** (M15, M16). Review and map existing catalogs, diagnose omissions, duplicates and contrast risks. Verify round trips, unsupported variants and original file protection. Finish with an integrated regression and release review.
 
 ### Verification and commit discipline
@@ -51,3 +51,5 @@ Each milestone gets a dedicated Conventional Commit, including tests and updated
 **M14 verification** — Strict lint and builds passed. All 75 tests passed, covering encoded thresholds, foreground and fill alternatives, conflict handling, conditional preview state, cross-device edits and single-step undo. Reviewed the resulting highlights in both appearances.
 
 **M15 verification** — Strict lint, app and test builds, Apple platform package consumer builds and 80 tests passed. Verified legacy migration, exact pins, no-op exports, custom file preservation, conflicts, links and rollback after an injected write failure.
+
+**M16 verification** — Strict lint, builds and 84 tests passed. Confirmed seed retention, bounded intent mapping, equivalent input resolution, cancellation, pin and lock preservation and undo. Reviewed the direction chooser in a static preview. Live model quality requires an eligible Mac.

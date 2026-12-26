@@ -14,10 +14,12 @@ public enum Harmony: String, Codable, CaseIterable, Sendable {
 public struct PaletteIntent: Equatable, Sendable {
     public let base: HSL
     public let harmony: Harmony
+    public let direction: CreativeDirection
 
-    public init(base: HSL, harmony: Harmony) {
+    public init(base: HSL, harmony: Harmony, direction: CreativeDirection = .essential) {
         self.base = base
         self.harmony = harmony
+        self.direction = direction
     }
 }
 

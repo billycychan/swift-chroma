@@ -5,6 +5,8 @@ struct ImageImportSheet: View {
     let url: URL
     let model: StudioModel
     @Environment(\.dismiss) private var dismiss
+    @State private var selected = 0
+    @State private var proposal: DirectionProposal?
     @State private var result: ExtractedPalette?
     @State private var failure: String?
 
@@ -17,7 +19,17 @@ struct ImageImportSheet: View {
                     ForEach(result.palette.colors.indices, id: \.self) { index in
                         let color = result.palette.colors[index]
                         VStack(spacing: 8) {
-                            color.display.frame(height: 110).clipShape(.rect(cornerRadius: 9))
+                            Button {
+                                selected = index
+                            } label: {
+                                color.display.frame(height: 110).overlay {
+                                    if selected == index {
+                                        Image(systemName: "checkmark.circle.fill").font(.title)
+                                            .foregroundStyle(color.ink)
+                                    }
+                                }.clipShape(.rect(cornerRadius: 9))
+                            }.buttonStyle(.plain).accessibilityLabel("Use \(color.hex) as brand seed")
+                                .accessibilityAddTraits(selected == index ? .isSelected : [])
                             Text(color.hex).font(.caption.monospaced())
                             Text(index < result.sampledCount ? "Sampled" : "Generated")
                                 .font(.caption2).foregroundStyle(.secondary)
@@ -25,7 +37,7 @@ struct ImageImportSheet: View {
                     }
                 }
                 Text(
-                    "Applying this palette resets interface colors and clears locks. You can undo this change."
+                    "Choose a seed for three brand directions, or keep the extracted palette in its original order."
                 )
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else if let failure {
@@ -36,13 +48,17 @@ struct ImageImportSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Use Palette") {
+                Button("Review Directions…") {
                     guard let result else { return }
-                    model.load(result.palette, title: "From image")
-                    dismiss()
+                    proposal = DirectionProposal(
+                        seed: result.palette.colors[selected], source: result.palette, recommended: nil,
+                        title: "From image")
                 }.disabled(result == nil).keyboardShortcut(.defaultAction)
             }
         }.padding(24).frame(width: 490)
+            .sheet(item: $proposal) { candidate in
+                DirectionReview(model: model, proposal: candidate) { dismiss() }
+            }
             .task {
                 do {
                     let extraction = try await ImageSampler.read(url)

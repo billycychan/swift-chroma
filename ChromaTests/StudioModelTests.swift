@@ -304,3 +304,59 @@ extension StudioModelTests {
         #expect(!model.system.isOverridden(.textPrimary, .darkHigh))
     }
 }
+
+extension StudioModelTests {
+    @Test func equivalentInputsShareResolutionAndReviewPreservesPins() async throws {
+        let provider = ControlledProvider()
+        var stream = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        model.toggleLock(4)
+        model.setToken(.color(.white), for: .brandSecondary, in: .dark)
+        model.prompt = "Coastal #277D87"
+        let seed = try #require(RGB(hex: "277D87"))
+        let original = model.system
+        var pending: DirectionProposal?
+        let task = try #require(model.submit { pending = $0 })
+        let continuation = try #require(await stream.next())
+        continuation.resume(
+            returning: PaletteIntent(base: intent.base, harmony: .analogous, direction: .expressive))
+        await task.value
+        let proposal = try #require(pending)
+        #expect(model.system == original)
+        #expect(proposal.seed == seed && proposal.recommended == .expressive)
+        let image = DirectionProposal(seed: seed, source: .sample, harmony: .analogous)
+        let brand = DirectionProposal(seed: seed, harmony: .analogous)
+        for style in CreativeDirection.allCases {
+            let result = proposal.resolve(style, over: original, locked: model.locked, keepPins: true)
+            #expect(result == image.resolve(style, over: original, locked: model.locked, keepPins: true))
+            #expect(result == brand.resolve(style, over: original, locked: model.locked, keepPins: true))
+            #expect(result[.actionSecondary, .dark] == .color(.white))
+        }
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        model.undoManager = undo
+        undo.beginUndoGrouping()
+        model.accept(proposal, direction: .expressive, keepLocks: true, keepPins: true)
+        undo.endUndoGrouping()
+        #expect(model.system.foundations[.primary] == seed)
+        #expect(model.palette.colors[4] == Palette.sample.colors[4])
+        #expect(model.snapshot.project?.options.direction == .expressive)
+        undo.undo()
+        #expect(model.system == original)
+        #expect(model.options.direction == nil)
+    }
+
+    @Test func lateResultCannotPresentAReviewAfterCancellation() async throws {
+        let provider = ControlledProvider()
+        var stream = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        model.prompt = "Water"
+        var presented = false
+        let task = try #require(model.submit { _ in presented = true })
+        let request = try #require(await stream.next())
+        model.cancel()
+        request.resume(returning: intent)
+        await task.value
+        #expect(!presented && model.palette == .sample)
+    }
+}

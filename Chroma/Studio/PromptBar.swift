@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PromptBar: View {
     @Bindable var model: StudioModel
+    let review: (DirectionProposal) -> Void
 
     var body: some View {
         switch model.availability {
@@ -18,7 +19,7 @@ struct PromptBar: View {
                     TextField("Describe a palette, like a quiet ocean at dusk", text: $model.prompt)
                         .textFieldStyle(.plain)
                         .accessibilityLabel("Palette description")
-                        .onSubmit { model.submit() }
+                        .onSubmit { model.submit(review: review) }
                     PromptOptions(model: model)
                     if model.isGenerating {
                         ProgressView().controlSize(.small).accessibilityLabel("Creating palette")
@@ -26,7 +27,7 @@ struct PromptBar: View {
                             .keyboardShortcut(.cancelAction)
                     }
                     Button(model.isGenerating ? "Replace" : "Create with AI") {
-                        model.submit()
+                        model.submit(review: review)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)

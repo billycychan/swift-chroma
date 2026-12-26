@@ -4,7 +4,7 @@ Chroma is a native Mac studio for building adaptive color systems for Apple apps
 
 ## Design a theme
 
-Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Apply Brand replaces all swatches and clears locks in one undoable step.
+Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Choose **Review Directions** to compare treatments before changing the system.
 
 1. Open the palette controls (⌘E) to edit, sample, lock or move swatches and use on-device prompts. Drag a swatch from the strip directly onto an appearance in the inspector.
 2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, use, platform name, hex, “system” or “pinned” in the current appearance. In narrow windows search opens a popover. ⌥⌘F hides the panels. Click a component to bring them back.
@@ -12,7 +12,7 @@ Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a famil
 4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. The palette editor also retains the original five-role comparison and its six sample AA checks.
 5. Open **Contrast report** with ⇧⌘K to inspect failures, compare a text or surface adjustment, or review automatic fixes. Apply the reviewed changes as one undoable edit. **Pair Lab** lets you experiment with a scratch pair. **Apply Colors** changes four roles in the destination appearance and keeps its background.
 
-Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate and image import start a fresh theme. Use Undo to restore the previous workspace or save a snapshot before exploring.
+Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate, prompts and image input open a review. Locks and pins carry over unless you clear their checkboxes. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 
@@ -71,7 +71,7 @@ If the prompt field is unavailable, use Generate. Check Again refreshes model re
 
 ### Prompt controls
 
-Use the sliders menu in the prompt bar to try an example, set the harmony or use the selected swatch as the base. You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. A locked middle swatch stays locked. Options apply to the next submission.
+Use the sliders menu in the prompt bar to try an example, set the harmony or use the selected swatch as the base. You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. The Original option uses the five-swatch harmony with a middle base. The three design directions use that base as the primary unless its slot is locked. Options apply to the next submission.
 
 ## Validate
 
@@ -103,3 +103,9 @@ Read the [product brief](Documentation/Product.md), [architecture](Documentation
 Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Press Play to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The **Used in Summit** links reveal usages on other screens. **Show Everywhere** (Space) outlines matching elements as you switch screens. Some controls appear only in specific states, such as a closed trail or an empty display name.
 
 The iPhone illustration uses representative system swatches. The desktop canvas resolves AppKit references in a matching appearance. Layouts are rendered locally in SwiftUI. Check real materials, device settings and accessibility behavior in the destination app.
+
+## Compare creative directions
+
+Start with Brand (⌘B), Generate (⌘G), a local image (⌘I) or a prompt in the palette editor (⌘E). For an image, pick a sampled swatch as the brand seed. Essential balances the companion colors, Expressive increases separation and saturation, and Tonal softens the companions. Original keeps the extracted or generated palette order when available.
+
+Review the exact result, affected components, four-appearance changes, failures and runtime checks. The proposed colors stay separate until **Apply Direction**. Undo restores the previous system. The selected treatment is saved with the project. The raw description and image are never saved.

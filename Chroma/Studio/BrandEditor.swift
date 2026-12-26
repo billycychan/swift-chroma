@@ -4,6 +4,7 @@ import SwiftUI
 struct BrandEditor: View {
     let model: StudioModel
     @State private var hex = ""
+    @State private var reviewing: DirectionProposal?
     @State private var family = BrandFamily.primary
     @Environment(\.dismiss) private var dismiss
 
@@ -58,20 +59,23 @@ struct BrandEditor: View {
                         .accessibilityLabel("Copy tone \(TonalScale.levels[index]), \(color.hex)")
                 }
             }.disabled(seed == nil)
-            Text("Replaces all five swatches and clears locks. The marked tone preserves the source.")
+            Text("Review three treatments before applying. The marked tone preserves the source.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Apply Brand") {
+                Button("Review Directions…") {
                     if let seed {
-                        model.useBrand(seed)
-                        dismiss()
+                        reviewing = DirectionProposal(
+                            seed: seed, recommended: model.options.direction ?? .essential)
                     }
                 }.keyboardShortcut(.defaultAction).disabled(seed == nil)
             }
         }
         .padding(22).frame(width: 574)
         .onAppear { hex = model.selected.hex }
+        .sheet(item: $reviewing) { proposal in
+            DirectionReview(model: model, proposal: proposal) { dismiss() }
+        }
     }
 }
