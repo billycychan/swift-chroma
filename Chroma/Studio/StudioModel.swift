@@ -5,8 +5,9 @@ import Observation
 
 @MainActor @Observable
 final class StudioModel {
-    private(set) var palette = Palette.sample
-    private(set) var theme = InterfaceTheme(palette: .sample)
+    private(set) var system = DesignSystem(palette: .sample)
+    var palette: Palette { system.foundations.palette }
+    var theme: InterfaceTheme { system.sampleTheme }
     var darkPreview: Bool
     var selection = 0
     private(set) var title = "Coastal Drift"
@@ -49,7 +50,9 @@ final class StudioModel {
     func useBrand(_ seed: RGB) {
         cancel()
         let colors = BrandFoundations(primary: seed).palette
-        apply(colors, selection: 0, locked: [], title: seed.shadeName, action: "Apply Brand")
+        apply(
+            system.rebased(on: colors), selection: 0, locked: [], title: seed.shadeName, action: "Apply Brand"
+        )
     }
 
     func generate() {
@@ -64,7 +67,9 @@ final class StudioModel {
         var colors = next.colors
         for index in locked { colors[index] = palette.colors[index] }
         guard let merged = Palette(colors: colors) else { return }
-        apply(merged, selection: 0, locked: locked, title: merged.suggestedName, action: "Generate Palette")
+        apply(
+            DesignSystem(palette: merged), selection: 0, locked: locked, title: merged.suggestedName,
+            action: "Generate Palette")
     }
 
     func toggleLock(_ index: Int) {
@@ -72,7 +77,7 @@ final class StudioModel {
         var pins = locked
         pins.formSymmetricDifference([index])
         cancel()
-        apply(palette, theme: theme, selection: selection, locked: pins, title: title, action: "Change Lock")
+        apply(system, selection: selection, locked: pins, title: title, action: "Change Lock")
     }
 
     func edit(_ color: RGB) {
@@ -82,7 +87,7 @@ final class StudioModel {
         guard let edited = Palette(colors: colors) else { return }
         cancel()
         apply(
-            edited, theme: theme.adapted(from: palette, to: edited), selection: selection, locked: locked,
+            system.rebased(on: edited), selection: selection, locked: locked,
             title: title, action: "Edit Color")
     }
 
@@ -98,50 +103,67 @@ final class StudioModel {
         guard let reordered = Palette(colors: colors) else { return }
         cancel()
         apply(
-            reordered, theme: theme.adapted(from: palette, to: reordered), selection: destination,
+            system.rebased(on: reordered), selection: destination,
             locked: pins, title: title, action: "Move Color")
     }
 
     func rename(_ name: String) { title = name }
 
     func setColor(_ color: RGB, for role: ThemeRole, dark: Bool) {
-        var edited = theme
-        edited[role, dark: dark] = color
-        updateTheme(edited, action: "Change Interface Color")
+        setToken(.color(color), for: role.token, in: dark ? .dark : .light)
+    }
+
+    func setToken(_ value: TokenValue?, for token: Token, in mode: Appearance) {
+        var edited = system
+        edited.set(value, for: token, in: mode)
+        updateSystem(edited, action: "Change Interface Color")
     }
 
     func applyComparison(_ edited: InterfaceTheme) {
-        updateTheme(edited, action: "Apply Contrast Comparison")
+        let original = theme
+        var result = system
+        for dark in [false, true] {
+            let mode: Appearance = dark ? .dark : .light
+            for role in ThemeRole.allCases {
+                let chosen = edited[role, dark: dark]
+                if chosen != original[role, dark: dark] || chosen != result.preview(role.token, mode) {
+                    result.set(.color(chosen), for: role.token, in: mode)
+                }
+            }
+        }
+        updateSystem(result, action: "Apply Contrast Comparison")
     }
 
     func resetTheme() {
-        updateTheme(InterfaceTheme(palette: palette), action: "Reset Interface Colors")
+        updateSystem(DesignSystem(foundations: system.foundations), action: "Reset Interface Colors")
     }
 
-    private func updateTheme(_ edited: InterfaceTheme, action: String) {
-        guard edited != theme else { return }
+    func updateSystem(_ edited: DesignSystem, action: String) {
+        guard edited != system else { return }
         cancel()
-        apply(palette, theme: edited, selection: selection, locked: locked, title: title, action: action)
+        apply(edited, selection: selection, locked: locked, title: title, action: action)
     }
 
     func load(_ palette: Palette, title: String, theme: InterfaceTheme? = nil) {
+        load(DesignSystem(palette: palette, legacy: theme), title: title)
+    }
+
+    func load(_ system: DesignSystem, title: String) {
         cancel()
-        apply(palette, theme: theme, selection: 0, locked: [], title: title, action: "Load Palette")
+        apply(system, selection: 0, locked: [], title: title, action: "Load Palette")
     }
 
     private func apply(
-        _ next: Palette, theme nextTheme: InterfaceTheme? = nil, selection index: Int, locked pins: Set<Int>,
+        _ next: DesignSystem, selection index: Int, locked pins: Set<Int>,
         title name: String, action: String
     ) {
-        undoManager?.registerUndo(withTarget: self) { [palette, theme, selection, locked, title] model in
+        undoManager?.registerUndo(withTarget: self) { [system, selection, locked, title] model in
             model.cancel()
-            model.apply(
-                palette, theme: theme, selection: selection, locked: locked, title: title, action: action)
+            model.apply(system, selection: selection, locked: locked, title: title, action: action)
         }
         undoManager?.setActionName(action)
         failure = nil
-        palette = next
-        theme = nextTheme ?? InterfaceTheme(palette: next)
+        system = next
         selection = index
         locked = pins
         title = name

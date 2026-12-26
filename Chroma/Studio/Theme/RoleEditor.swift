@@ -9,7 +9,7 @@ struct RoleEditor: View {
     @State private var hex = ""
 
     private var color: RGB { model.theme[role, dark: dark] }
-    private var original: RGB { InterfaceTheme(palette: model.palette)[role, dark: dark] }
+    private var appearance: Appearance { dark ? .dark : .light }
     private var options: [RGB] { model.palette.colors + [.white, .black] }
 
     var body: some View {
@@ -64,8 +64,10 @@ struct RoleEditor: View {
             HStack {
                 Text(".\(role.rawValue)").font(.body.monospaced()).foregroundStyle(.secondary)
                 Spacer()
-                Button("Reset Color", systemImage: "arrow.counterclockwise") { select(original) }
-                    .disabled(original == color)
+                Button("Reset Color", systemImage: "arrow.counterclockwise") {
+                    model.setToken(nil, for: role.token, in: appearance)
+                }
+                .disabled(!model.system.isOverridden(role.token, appearance))
             }
         }
         .padding(18)

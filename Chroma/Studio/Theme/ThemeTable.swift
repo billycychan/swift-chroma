@@ -21,7 +21,7 @@ struct ThemeTable: View {
             HStack(spacing: 12) {
                 Text("Interface colors").font(.title2.bold())
                 Label(
-                    "AA  \(6 - failures)/6",
+                    "Sample AA  \(6 - failures)/6",
                     systemImage: failures == 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
                 )
                 .foregroundStyle(failures == 0 ? .green : .orange)
@@ -30,7 +30,7 @@ struct ThemeTable: View {
                 .help("Normal text on background, surface and accent in both appearances")
                 Spacer()
                 Button("Reset", systemImage: "arrow.counterclockwise", action: model.resetTheme)
-                    .disabled(model.theme == InterfaceTheme(palette: model.palette))
+                    .disabled(model.system == DesignSystem(foundations: model.system.foundations))
                     .help("Restore all interface colors from the current palette")
                 Button("Export", systemImage: "square.and.arrow.up", action: export)
                     .help("Export to Xcode, SwiftUI, CSS or JSON")

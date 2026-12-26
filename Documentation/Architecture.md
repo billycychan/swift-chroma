@@ -75,3 +75,7 @@ The inspector derives shade names locally from OKLCH hue, chroma and lightness. 
 ## Brand foundations
 
 A hex seed produces five named sRGB swatches and a low-chroma neutral. Companion hues rotate in OKLCH. Grays remain neutral. The eleven-stop scale uses nominal lightness targets from 0.975 to 0.19, assigns the exact seed to the nearest stop and spreads the shift across neighboring stops. Each tone is gamut-mapped before rounding. The original five-stop inspector remains available for quick edits.
+
+## Semantic resolution
+
+The authoritative studio state is a DesignSystem value. Every token has a stable path and four explicit variants. Resolution proceeds from a family to a brand color, action and finally its label. An override masks only its own token and appearance. Even a value equal to the default stays pinned until reset. System is a reference with preview samples for the original five-role editor. Legacy saved RGB pairs become explicit overrides. Only real opaque values qualify for automatic contrast checks. The studio registers a single undo operation for rebases and multi-token changes.

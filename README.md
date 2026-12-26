@@ -12,7 +12,7 @@ Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a famil
 4. Check the **AA** count. It covers primary text on the background and surface plus the label on the accent, in both appearances. Each primary text ratio shows the weaker pairing. Open a failing cell for the individual ratios and a suggested text color when available.
 5. For more control, open **Contrast Lab** with **⇧⌘K**. Start from a selected swatch or either appearance. **Apply Colors** changes four roles in the destination appearance and keeps its background.
 
-Editing or moving a swatch updates automatic colors. A role whose value differs from the palette default keeps its exact color. Generate and image import start a fresh theme. Use Undo to restore the previous workspace or save a snapshot before exploring.
+Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate and image import start a fresh theme. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 

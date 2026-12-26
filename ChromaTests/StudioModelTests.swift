@@ -181,14 +181,16 @@ extension StudioModelTests {
         model.edit(.black)
         model.move(1, by: 1)
         model.toggleLock(2)
-        var expected = InterfaceTheme(palette: model.palette)
-        expected[.accent, dark: true] = chosen
-        #expect(model.theme == expected)
+        var expected = DesignSystem(palette: model.palette)
+        expected.set(.color(chosen), for: .actionPrimary, in: .dark)
+        #expect(model.system == expected)
+        #expect(model.theme[.accent, dark: true] == chosen)
+        #expect(model.theme[.onAccent, dark: true] == chosen.contrastingInk)
         model.resetTheme()
-        #expect(model.theme == InterfaceTheme(palette: model.palette))
+        #expect(model.system == DesignSystem(palette: model.palette))
         model.setColor(chosen, for: .accent, dark: true)
         model.generate()
-        #expect(model.theme == InterfaceTheme(palette: model.palette))
+        #expect(model.system == DesignSystem(palette: model.palette))
     }
 
     @Test
@@ -269,5 +271,36 @@ extension StudioModelTests {
         manager.undo()
         #expect(model.palette == .sample)
         #expect(model.locked == [2])
+    }
+}
+
+extension StudioModelTests {
+    @Test
+    func rebrandingPreservesPinnedValuesThroughUndoAndRedo() {
+        let model = StudioModel(provider: ControlledProvider())
+        let pin = model.system[.brandPrimary, .darkHigh]
+        model.setToken(pin, for: .brandPrimary, in: .darkHigh)
+        let manager = UndoManager()
+        model.undoManager = manager
+        manager.groupsByEvent = false
+        let before = model.system
+        manager.beginUndoGrouping()
+        model.useBrand(.white)
+        manager.endUndoGrouping()
+        #expect(model.system[.brandPrimary, .light] == .color(.white))
+        #expect(model.system[.actionPrimary, .darkHigh] == pin)
+        manager.undo()
+        #expect(model.system == before)
+        manager.redo()
+        #expect(model.system.isOverridden(.brandPrimary, .darkHigh))
+    }
+
+    @Test
+    func legacyThemePreservesEveryStandardColor() {
+        let model = StudioModel(provider: ControlledProvider())
+        let original = InterfaceTheme(palette: .sample)
+        model.load(.sample, title: "V2", theme: original)
+        #expect(model.theme == original)
+        #expect(!model.system.isOverridden(.textPrimary, .darkHigh))
     }
 }
