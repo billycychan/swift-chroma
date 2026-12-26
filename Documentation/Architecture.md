@@ -79,3 +79,7 @@ A hex seed produces five named sRGB swatches and a low-chroma neutral. Companion
 ## Semantic resolution
 
 The authoritative studio state is a DesignSystem value. Every token has a stable path and four explicit variants. Resolution proceeds from a family to a brand color, action and finally its label. An override masks only its own token and appearance. Even a value equal to the default stays pinned until reset. System is a reference with preview samples for the original five-role editor. Legacy saved RGB pairs become explicit overrides. Only real opaque values qualify for automatic contrast checks. The studio registers a single undo operation for rebases and multi-token changes.
+
+## Workspace
+
+The token browser, canvas, inspector, palette editor and package export read one window-owned StudioModel. Search, selection, appearance, comparison and panel visibility stay outside project history. Inspecting a component selects its token and appearance without changing the system. A committed edit, drop, tone or reset follows the same undo path. Search indexes the resolved values for the active appearance and excludes illustrative RGB samples for native references.

@@ -7,7 +7,7 @@ struct ChromaApp: App {
         Window("Chroma", id: "studio") {
             StudioView(provider: ApplePaletteProvider())
         }
-        .defaultSize(width: 1140, height: 748)
+        .defaultSize(width: 1190, height: 810)
         .windowResizability(.contentMinSize)
     }
 }

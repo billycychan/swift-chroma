@@ -13,6 +13,8 @@ struct StudioView: View {
     @State private var model: StudioModel
     @State private var compact = false
     @State private var settings = false
+    @State private var searchRequest = 0
+    @State private var browsing = false
 
     init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
         _model = State(initialValue: StudioModel(provider: provider, darkPreview: darkPreview))
@@ -20,28 +22,27 @@ struct StudioView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    PromptBar(model: model)
-                    PaletteBoard(model: model, edit: edit)
-                    ThemeTable(model: model) { sheet = .export }
-                }
-                .padding(24)
-                .frame(maxWidth: 950)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            if !compact {
+            if !compact && !model.focusedCanvas {
+                TokenBrowser(model: model, searchRequest: searchRequest)
+                    .frame(width: 204).background(.bar)
                 Divider()
-                PreviewPanel(model: model, settings: $settings, comparing: false) { sheet = .preview }
-                    .containerRelativeFrame(.horizontal) { width, _ in
-                        min(530, max(350, width * 0.36))
-                    }
+            }
+            VStack(spacing: 0) {
+                PreviewPanel(model: model, settings: $settings)
+                if !model.focusedCanvas {
+                    Divider()
+                    SourceStrip(model: model) { sheet = .palette }
+                }
+            }.frame(maxWidth: .infinity)
+            if !model.focusedCanvas {
+                Divider()
+                TokenInspector(model: model).frame(width: 272).background(.background)
             }
         }
+        .navigationSubtitle(model.title)
         .frame(minWidth: 680, minHeight: 430)
         .onGeometryChange(for: Bool.self) {
-            $0.size.width < 1000
+            $0.size.width < 970
         } action: {
             compact = $0
         }
@@ -55,8 +56,8 @@ struct StudioView: View {
         .onDisappear { model.cancel() }
         .sheet(item: $sheet) { route in
             switch route {
-            case .edit:
-                ColorEditor(color: model.selected, apply: model.edit)
+            case .palette:
+                PaletteSheet(model: model)
             case .contrast:
                 ContrastSheet(
                     palette: model.palette, selection: model.selection, theme: model.theme,
@@ -73,9 +74,6 @@ struct StudioView: View {
                 ExportSheet(palette: model.palette, theme: model.theme)
             case .image(let url):
                 ImageImportSheet(url: url, model: model)
-            case .preview:
-                PreviewPanel(model: model, settings: $settings, comparing: true) { sheet = nil }
-                    .frame(width: 648).frame(minHeight: 430, idealHeight: 744)
             }
         }
         .fileImporter(isPresented: $choosingImage, allowedContentTypes: [.image]) { result in
@@ -93,6 +91,25 @@ struct StudioView: View {
     }
 
     @ToolbarContentBuilder private var actions: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button("Find Color", systemImage: "magnifyingglass") {
+                model.focusedCanvas = false
+                searchRequest += 1
+                browsing = compact
+            }.keyboardShortcut("f").help("Find a color by name or hex")
+                .popover(isPresented: $browsing) {
+                    TokenBrowser(model: model, searchRequest: searchRequest) { browsing = false }
+                        .frame(width: 255, height: 380)
+                }
+            Button(
+                model.focusedCanvas ? "Show Panels" : "Focus Canvas",
+                systemImage: model.focusedCanvas
+                    ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right"
+            ) {
+                model.focusedCanvas.toggle()
+            }.keyboardShortcut("f", modifiers: [.command, .option])
+                .help("Show or hide the side panels")
+        }
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Library", systemImage: "books.vertical") { sheet = .library }
                 .keyboardShortcut("l").help("Open saved palettes")
@@ -103,37 +120,23 @@ struct StudioView: View {
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItemGroup(placement: .primaryAction) {
-            if compact {
-                Button("iOS Preview", systemImage: "iphone") { sheet = .preview }
-                    .labelStyle(.iconOnly).help("Compare light and dark interface colors")
-                    .keyboardShortcut("p", modifiers: [.command, .shift])
-            }
             Button("Contrast", systemImage: "circle.lefthalf.filled") {
                 model.cancel()
                 sheet = .contrast
             }.help("Compare and apply colors").keyboardShortcut("k", modifiers: [.command, .shift])
             Button("Extract from Image", systemImage: "photo") { choosingImage = true }
                 .keyboardShortcut("i").help("Extract colors from an image")
-            Button("Export Design System", systemImage: "shippingbox") { sheet = .package }
-                .help("Create a Swift package").keyboardShortcut("e", modifiers: [.command, .option])
             Button("Export Snippet", systemImage: "square.and.arrow.up") { sheet = .export }
                 .help("Export palette or interface colors").keyboardShortcut(
                     "e", modifiers: [.command, .shift])
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
-            Button("Generate", systemImage: "shuffle", action: model.generate)
+            Button("Export Design System", systemImage: "shippingbox") { sheet = .package }
                 .labelStyle(.titleAndIcon)
                 .buttonStyle(.borderedProminent)
-                .disabled(model.allLocked)
-                .help(model.allLocked ? "Unlock a color first" : "Generate a new palette without AI")
-                .keyboardShortcut("g")
+                .help("Create a Swift package").keyboardShortcut("e", modifiers: [.command, .option])
         }
-    }
-
-    private func edit() {
-        model.cancel()
-        sheet = .edit
     }
 }
 

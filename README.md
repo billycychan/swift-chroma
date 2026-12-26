@@ -1,16 +1,16 @@
 # Chroma
 
-Chroma is a native Mac studio for building iOS color themes. Put five swatches to work on an illustrated trail screen or a settings list, compare appearances, and export the exact colors you chose.
+Chroma is a native Mac studio for building adaptive color systems for Apple apps. Explore colors on a live canvas and export a self-contained Swift package.
 
 ## Design a theme
 
 Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Apply Brand replaces all swatches and clears locks in one undoable step.
 
-1. Start with **Generate**, extract a local image or pick a color from your screen with the eyedropper. On supported Macs, Apple Intelligence can interpret a description on device.
-2. Drag a swatch onto a Light or Dark cell under **Interface colors**. Or click a label, button, card or background in the iPhone preview. Choose a swatch, enter a six-digit hex value or restore the automatic color. The phone illustrates the theme with sample screens.
-3. Press **⇧⌘P** to compare both modes side by side. Switch between **Explore** and **Settings** to see the same theme in different contexts. Narrow windows have an iPhone button in the toolbar.
-4. Check the **AA** count. It covers primary text on the background and surface plus the label on the accent, in both appearances. Each primary text ratio shows the weaker pairing. Open a failing cell for the individual ratios and a suggested text color when available.
-5. For more control, open **Contrast Lab** with **⇧⌘K**. Start from a selected swatch or either appearance. **Apply Colors** changes four roles in the destination appearance and keeps its background.
+1. Open the palette controls (⌘E) to edit, sample, lock or move swatches and use on-device prompts. Drag a swatch from the strip directly onto an appearance in the inspector.
+2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, use, platform name, hex, “system” or “pinned” in the current appearance. In narrow windows search opens a popover. ⌥⌘F hides the panels. Click a component to bring them back.
+3. Select an appearance, then choose a tone or **Edit**. System samples illustrate adaptive values. Real platform colors resolve in the receiving app. Click a Swift path to copy it. **Reset** restores that appearance’s automatic value.
+4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. The palette editor also retains the original five-role comparison and its six sample AA checks.
+5. Open **Contrast Lab** with ⇧⌘K to experiment with a scratch pair. **Apply Colors** changes four roles in the destination appearance and keeps its background.
 
 Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate and image import start a fresh theme. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
@@ -51,13 +51,15 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Action | Shortcut |
 | --- | --- |
 | Select a swatch | ⌘1 through ⌘5 |
-| Copy the selected color as Hex, SwiftUI or UIColor using the copy menu selection | ⇧⌘C |
-| Sample a screen color for the current swatch or open edit draft | ⇧⌘I |
+| In the palette editor, copy the selected color as Hex, SwiftUI or UIColor using the copy menu selection | ⇧⌘C |
+| In the palette editor, sample a screen color for the current swatch or open edit draft | ⇧⌘I |
 | Preview both appearances together | ⇧⌘P |
 | Save a named snapshot or open the library | ⌘S or ⌘L |
 | Export CSS, SwiftUI, JSON tokens or a new Xcode asset catalog | ⇧⌘E |
 | Extract a palette from a local image | ⌘I |
-| Edit the selected hex or RGB channels | ⌘E |
+| Open the palette editor, then edit the selected swatch | ⌘E |
+| Find a color or focus the canvas | ⌘F or ⌥⌘F |
+| Export Design System | ⌥⌘E |
 | Undo or redo a palette change | ⌘Z or ⇧⌘Z |
 | Check contrast and preview text, surface and accent colors | ⇧⌘K |
 | Generate without AI | ⌘G |

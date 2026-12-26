@@ -4,31 +4,31 @@ import SwiftUI
 struct PreviewPanel: View {
     @Bindable var model: StudioModel
     @Binding var settings: Bool
-    let comparing: Bool
-    let action: () -> Void
+    private var comparing: Bool { model.comparing }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Label(comparing ? "Light & Dark" : "iOS Preview", systemImage: "iphone").font(.headline)
+            HStack(spacing: 12) {
+                Picker("Screen", selection: $settings) {
+                    Text("Explore").tag(false)
+                    Text("Settings").tag(true)
+                }.pickerStyle(.segmented).labelsHidden().fixedSize()
                 Spacer()
-                if comparing {
-                    Button("Done", action: action).keyboardShortcut(.cancelAction)
-                } else {
-                    Picker("Appearance", selection: $model.darkPreview) {
-                        Label("Light", systemImage: "sun.max.fill").tag(false)
-                        Label("Dark", systemImage: "moon.fill").tag(true)
-                    }
-                    .labelsHidden().labelStyle(.iconOnly).pickerStyle(.segmented).frame(width: 94)
-                    Button("Compare", systemImage: "rectangle.split.2x1", action: action)
-                        .labelStyle(.iconOnly)
-                        .keyboardShortcut("p", modifiers: [.command, .shift])
-                        .help("Compare Light and Dark side by side (⇧⌘P)")
+                Picker("Appearance", selection: $model.darkPreview) {
+                    Label("Light", systemImage: "sun.max.fill").tag(false)
+                    Label("Dark", systemImage: "moon.fill").tag(true)
                 }
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 19)
-            ScrollView {
+                .labelsHidden().labelStyle(.iconOnly).pickerStyle(.segmented).frame(width: 78)
+                Toggle("Compare", systemImage: "rectangle.split.2x1", isOn: $model.comparing)
+                    .labelStyle(.iconOnly).toggleStyle(.button)
+                    .keyboardShortcut("p", modifiers: [.command, .shift])
+                    .help("Compare Light and Dark side by side (⇧⌘P)")
+                Toggle(
+                    "Increase Contrast", systemImage: "circle.lefthalf.filled", isOn: $model.increasedContrast
+                )
+                .toggleStyle(.button).labelStyle(.iconOnly).help("Increase Contrast")
+            }.padding(12)
+            ScrollView([.horizontal, .vertical]) {
                 HStack(spacing: 28) {
                     if comparing {
                         DevicePreview(model: model, dark: false, settings: settings)
@@ -37,20 +37,15 @@ struct PreviewPanel: View {
                         DevicePreview(model: model, dark: model.darkPreview, settings: settings)
                     }
                 }
+                .padding(.horizontal, 24)
                 .containerRelativeFrame(.vertical) { length, _ in max(606, length) }
-                .frame(maxWidth: .infinity)
             }.scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 12) {
-                Picker("Example app screen", selection: $settings) {
-                    Text("Explore").tag(false)
-                    Text("Settings").tag(true)
-                }.pickerStyle(.segmented).labelsHidden().frame(width: 228)
-                Label("Click an interface element to edit its color", systemImage: "cursorarrow.click")
-                    .font(.callout).foregroundStyle(.secondary)
-            }.padding(.bottom, 22)
+                .defaultScrollAnchor(.center, for: .alignment)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background {
             ZStack {
+                Color(nsColor: .windowBackgroundColor)
                 LinearGradient(
                     colors: [
                         model.palette.colors[2].display.opacity(0.15),
@@ -71,18 +66,4 @@ struct PreviewPanel: View {
             }
         }
     }
-}
-
-#Preview("Compare settings") {
-    PreviewPanel(
-        model: StudioModel(provider: ApplePaletteProvider()), settings: .constant(true), comparing: true
-    ) {}
-    .frame(width: 648, height: 744)
-}
-
-#Preview("Compare trails") {
-    PreviewPanel(
-        model: StudioModel(provider: ApplePaletteProvider()), settings: .constant(false), comparing: true
-    ) {}
-    .frame(width: 648, height: 744)
 }

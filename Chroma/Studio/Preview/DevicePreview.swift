@@ -6,7 +6,11 @@ struct DevicePreview: View {
     let dark: Bool
     let settings: Bool
 
-    private func color(_ role: ThemeRole) -> Color { model.theme[role, dark: dark].display }
+    private var appearance: Appearance {
+        dark ? (model.increasedContrast ? .darkHigh : .dark) : (model.increasedContrast ? .lightHigh : .light)
+    }
+
+    private func color(_ role: ThemeRole) -> Color { model.system.preview(role.token, appearance).display }
 
     var body: some View {
         ZStack {
@@ -45,7 +49,12 @@ struct DevicePreview: View {
     private func paint<Content: View>(_ role: ThemeRole, @ContentBuilder label: @escaping () -> Content)
         -> some View
     {
-        RoleButton(model: model, role: role, dark: dark, label: label)
+        Button {
+            model.inspect(role.token, in: appearance)
+        } label: {
+            label()
+        }
+        .buttonStyle(.plain).help("Inspect \(role.token.rawValue)")
     }
 
     private var statusBar: some View {

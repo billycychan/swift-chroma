@@ -9,6 +9,25 @@ final class StudioModel {
     var palette: Palette { system.foundations.palette }
     var theme: InterfaceTheme { system.sampleTheme }
     var darkPreview: Bool
+    var increasedContrast = false
+    var comparing = false
+    var focusedCanvas = false
+    var inspectedToken: Token = .actionPrimary
+    var appearance: Appearance {
+        get {
+            darkPreview ? (increasedContrast ? .darkHigh : .dark) : (increasedContrast ? .lightHigh : .light)
+        }
+        set {
+            darkPreview = newValue.isDark
+            increasedContrast = newValue.isHigh
+        }
+    }
+
+    func inspect(_ token: Token, in appearance: Appearance) {
+        inspectedToken = token
+        self.appearance = appearance
+        focusedCanvas = false
+    }
     var selection = 0
     private(set) var title = "Coastal Drift"
     private(set) var locked: Set<Int> = []
