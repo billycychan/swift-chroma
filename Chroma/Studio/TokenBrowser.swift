@@ -26,6 +26,7 @@ struct TokenBrowser: View {
     let searchRequest: Int
     var didSelect: () -> Void = {}
     @State private var search = ""
+    @State private var pendingReveal: Token?
     @FocusState private var finding: Bool
 
     var body: some View {
@@ -67,9 +68,20 @@ struct TokenBrowser: View {
                         }
                     }
                 }.listStyle(.sidebar).scrollContentBackground(.hidden)
-                    .onChange(of: model.inspectedToken, initial: true) {
-                        if !matches.contains(model.inspectedToken) { search = "" }
-                        proxy.scrollTo(model.inspectedToken, anchor: .center)
+                    .onChange(of: model.tokenRevealRequest, initial: true) {
+                        let token = model.inspectedToken
+                        if matches.contains(token) {
+                            pendingReveal = nil
+                            proxy.scrollTo(token)
+                        } else {
+                            pendingReveal = token
+                            search = ""
+                        }
+                    }
+                    .onChange(of: matches) {
+                        guard let token = pendingReveal, matches.contains(token) else { return }
+                        pendingReveal = nil
+                        proxy.scrollTo(token)
                     }
                     .overlay {
                         if matches.isEmpty {
@@ -87,7 +99,8 @@ struct TokenBrowser: View {
     }
 
     private func select(_ token: Token) {
-        model.inspect(token, in: model.appearance)
+        pendingReveal = nil
+        model.inspect(token, in: model.appearance, revealInBrowser: false)
         finding = false
         didSelect()
     }

@@ -18,6 +18,7 @@ final class StudioModel {
     var interacting = false
     var summit = SummitSession()
     var inspectedToken: Token = .actionPrimary
+    private(set) var tokenRevealRequest = 0
     var appearance: Appearance {
         get {
             darkPreview ? (increasedContrast ? .darkHigh : .dark) : (increasedContrast ? .lightHigh : .light)
@@ -28,11 +29,12 @@ final class StudioModel {
         }
     }
 
-    func inspect(_ token: Token, in appearance: Appearance) {
+    func inspect(_ token: Token, in appearance: Appearance, revealInBrowser: Bool = true) {
         if inspectedToken != token { highlighting = false }
         inspectedToken = token
         self.appearance = appearance
         focusedCanvas = false
+        if revealInBrowser { tokenRevealRequest += 1 }
     }
     var selection = 0
     private(set) var title = "Coastal Drift"

@@ -31,6 +31,17 @@ struct WorkspaceTests {
         }
         #expect(model.system == original)
     }
+
+    @Test func sidebarSelectionUpdatesInspectorWithoutRequestingScroll() {
+        let model = StudioModel(provider: ApplePaletteProvider())
+        let initialRequest = model.tokenRevealRequest
+        model.inspect(.textPrimary, in: .light, revealInBrowser: false)
+        #expect(model.inspectedToken == .textPrimary)
+        #expect(model.tokenRevealRequest == initialRequest)
+
+        model.inspect(.textPrimary, in: .light)
+        #expect(model.tokenRevealRequest == initialRequest + 1)
+    }
 }
 
 @MainActor

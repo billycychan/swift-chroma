@@ -80,6 +80,8 @@ The authoritative studio state is a DesignSystem value. Every token has a stable
 
 The token browser, canvas, inspector, palette editor and package export read one window-owned StudioModel. Search, selection, appearance, comparison and panel visibility stay outside project history. Inspecting a component selects its token and appearance without changing the system. A committed edit, drop, tone or reset follows the same undo path. Search indexes the resolved values for the active appearance and excludes illustrative RGB samples for native references.
 
+Selecting a row or submitting a search in Colors keeps the list in place. Inspection from the canvas or contrast report reveals the token with minimal scrolling. If a search hides that token, the browser clears the search before revealing it.
+
 ## Preview
 
 Summit shares an ephemeral session across both canvases and reads the active DesignSystem on every edit. The three screens share semantic components and have distinct desktop and phone layouts. A screen inventory drives inspector links and includes conditional content. In inspect mode separate hit areas expose ink and fill. In interaction mode the controls update the example session only. Native AppKit references are resolved with the requested NSAppearance. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
