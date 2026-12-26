@@ -4,6 +4,8 @@ Chroma is a native Mac studio for building iOS color themes. Put five swatches t
 
 ## Design a theme
 
+Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Apply Brand replaces all swatches and clears locks in one undoable step.
+
 1. Start with **Generate**, extract a local image or pick a color from your screen with the eyedropper. On supported Macs, Apple Intelligence can interpret a description on device.
 2. Drag a swatch onto a Light or Dark cell under **Interface colors**. Or click a label, button, card or background in the iPhone preview. Choose a swatch, enter a six-digit hex value or restore the automatic color. The phone illustrates the theme with sample screens.
 3. Press **⇧⌘P** to compare both modes side by side. Switch between **Explore** and **Settings** to see the same theme in different contexts. Narrow windows have an iPhone button in the toolbar.

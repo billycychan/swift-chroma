@@ -46,6 +46,12 @@ final class StudioModel {
         availability = provider.availability
     }
 
+    func useBrand(_ seed: RGB) {
+        cancel()
+        let colors = BrandFoundations(primary: seed).palette
+        apply(colors, selection: 0, locked: [], title: seed.shadeName, action: "Apply Brand")
+    }
+
     func generate() {
         cancel()
         failure = nil

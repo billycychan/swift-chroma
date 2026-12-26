@@ -252,3 +252,22 @@ extension StudioModelTests {
                 == "UIColor(red: 1 / 255.0, green: 127 / 255.0, blue: 255 / 255.0, alpha: 1)")
     }
 }
+
+extension StudioModelTests {
+    @Test
+    func brandReplacesPaletteAndUndoRestoresLocks() {
+        let model = StudioModel(provider: ControlledProvider())
+        model.toggleLock(2)
+        let manager = UndoManager()
+        manager.groupsByEvent = false
+        model.undoManager = manager
+        manager.beginUndoGrouping()
+        model.useBrand(.white)
+        manager.endUndoGrouping()
+        #expect(model.selected == .white)
+        #expect(model.locked.isEmpty)
+        manager.undo()
+        #expect(model.palette == .sample)
+        #expect(model.locked == [2])
+    }
+}

@@ -71,3 +71,7 @@ Decode the first frame on a background executor using Image I/O. Limit the thumb
 ## Presentation and release
 
 The inspector derives shade names locally from OKLCH hue, chroma and lightness. These labels describe approximate color families. They never replace the exact hex value. The app uses a native toolbar and sheet presentations, with one work surface for five colors. Static Xcode previews cover the main window and secondary panels. See the [release checklist](Release.md) for privacy assumptions and local signing.
+
+## Brand foundations
+
+A hex seed produces five named sRGB swatches and a low-chroma neutral. Companion hues rotate in OKLCH. Grays remain neutral. The eleven-stop scale uses nominal lightness targets from 0.975 to 0.19, assigns the exact seed to the nearest stop and spreads the shift across neighboring stops. Each tone is gamut-mapped before rounding. The original five-stop inspector remains available for quick edits.
