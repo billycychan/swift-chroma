@@ -150,3 +150,23 @@ struct ContrastInspectionTests {
         #expect(model.system[.textPrimary, .dark] == .system)
     }
 }
+
+@Test @MainActor func reportFindsSettingsPlaceholderAndMacChrome() throws {
+    let model = StudioModel(provider: ApplePaletteProvider())
+    for (ink, surface, target) in [
+        (Token.textPlaceholder, Token.backgroundGroupedSecondary, 4.5),
+        (.textSecondary, .surfaceSecondary, 4.5), (.actionTint, .surfaceElevated, 3),
+    ] {
+        model.desktop = false
+        model.setToken(.color(.white), for: ink, in: .dark)
+        model.setToken(.color(.white), for: surface, in: .dark)
+        let check = try #require(
+            model.system.contrastChecks.first {
+                $0.foreground == ink && $0.background == surface && $0.appearance == .dark
+            })
+        #expect(check.minimum == target && check.passes == false)
+        model.reveal(check)
+        #expect(model.desktop == surface.macOnly)
+        #expect(model.visibleTokens.isSuperset(of: [ink, surface]))
+    }
+}

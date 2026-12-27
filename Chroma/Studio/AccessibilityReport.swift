@@ -171,6 +171,7 @@ extension StudioModel {
     /// Prefer an example where the selected ink and its background both occur.
     func reveal(_ check: ContrastCheck) {
         example = nil
+        if check.foreground.macOnly || check.background.macOnly { desktop = true }
         inspect(check.foreground, in: check.appearance)
         interacting = false
         let examples = SummitScreen.allCases.filter { $0.tokens(desktop: desktop).contains(check.foreground) }

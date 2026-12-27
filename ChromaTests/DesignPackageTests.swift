@@ -87,9 +87,9 @@ struct DesignPackageTests {
         edited.set(.color(.white), for: .actionOnPrimary, in: .light)
         let files = try DesignPackage(system: edited, name: "SummitTheme").files()
         let report = try text("Documentation/ContrastReport.md", in: files)
-        #expect(report.contains("8 of 140 checks measured"))
+        #expect(report.contains("8 of 152 checks measured"))
         #expect(report.contains("7 passed · 1 failed"))
-        #expect(report.contains("132 to verify on device"))
+        #expect(report.contains("144 to verify on device"))
         #expect(report.contains("1.00∶1 Fail"))
         #expect(report.contains("Verify on device"))
     }

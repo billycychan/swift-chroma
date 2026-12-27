@@ -19,8 +19,8 @@ func thresholdUsesUnroundedRatio() throws {
 func coverageSeparatesMeasuredPairsFromRuntimeChecks() {
     var system = DesignSystem(palette: .sample)
     let initial = ContrastCoverage(system.contrastChecks)
-    #expect(initial.total == 140 && initial.measured == 8)
-    #expect(initial.passed == 8 && initial.failed == 0 && initial.needsVerification == 132)
+    #expect(initial.total == 152 && initial.measured == 8)
+    #expect(initial.passed == 8 && initial.failed == 0 && initial.needsVerification == 144)
 
     func selectionCoverage() -> ContrastCoverage {
         ContrastCoverage(system.contrastChecks.filter { $0.foreground == .selectionForeground })
