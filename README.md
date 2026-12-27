@@ -118,6 +118,12 @@ You can also include a standalone hex like `#277D87` in the description. The sel
 
 Scripts locate the root from their own paths. The same full check can run on a future macOS CI runner with Xcode selected and a GUI session for the hosted app tests. No model access is needed. Agents must follow the [approval rules](AGENTS.md) before any test run.
 
+### Optional Codex workflow: pstack
+
+Run `./Scripts/setup-pstack.sh` to download pstack with `gh` and copy its skills into this repository’s `.agents/skills/` directory. Pass an absolute path to a local pstack checkout to install from that checkout. The script preserves identical installations and stops if an existing skill differs.
+
+Invoke `$poteto-mode` for substantial work. Chroma uses `gpt-6.2-sol` with high reasoning for delegated pstack roles. Use `$setup-pstack` in this repository to update [Chroma’s model settings](.agents/pstack-models.md). The [project workflow rules](AGENTS.md#pstack-workflow-optional) apply to delegation and verification.
+
 For a local ad hoc archive use `./Scripts/archive.sh`. See the [release checklist](Documentation/Release.md) for signing, privacy review and distribution.
 
 ## Repository

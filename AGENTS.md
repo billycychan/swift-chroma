@@ -20,4 +20,10 @@ Add or update meaningful Swift Testing cases with behavior changes. Use package 
 
 Before handing off, review the complete change, update affected docs and run relevant authorized checks. Never disable checks or bypass failures. Report actual commands, results, assumptions, limitations and blockers. Never claim success for unexecuted checks.
 
+## pstack workflow (optional)
+
+- Use `$poteto-mode` when explicitly requested for substantial engineering work. Apply the project boundaries and validation above even when a pstack playbook suggests a different workflow.
+- For pstack workflows in this repository, use [`.agents/pstack-models.md`](.agents/pstack-models.md) as the settings file in place of the home-directory path named by the skills. Apply its role settings when delegation is explicitly requested. When running `$setup-pstack` for Chroma, read and update that same repository file. Use the current Codex model for work done directly in the session.
+- Keep parallel work scoped and independent. Do not delegate, commit, push, change global agent settings or start long-running automation unless requested. Keep the existing build and test scripts authoritative.
+
 Use `gh` for all GitHub access. Use the `cf` CLI for Cloudflare unless the project has a Wrangler configuration file.
