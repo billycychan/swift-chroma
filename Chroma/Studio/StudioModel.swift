@@ -202,8 +202,19 @@ final class StudioModel {
         updateSystem(result, action: "Apply Contrast Comparison")
     }
 
+    var canResetTheme: Bool {
+        ThemeRole.allCases.contains {
+            system.isOverridden($0.token, .light) || system.isOverridden($0.token, .dark)
+        }
+    }
+
     func resetTheme() {
-        updateSystem(DesignSystem(foundations: system.foundations), action: "Reset Interface Colors")
+        var edited = system
+        for role in ThemeRole.allCases {
+            edited.set(nil, for: role.token, in: .light)
+            edited.set(nil, for: role.token, in: .dark)
+        }
+        updateSystem(edited, action: "Reset Interface Colors")
     }
 
     func updateSystem(_ edited: DesignSystem, action: String) {

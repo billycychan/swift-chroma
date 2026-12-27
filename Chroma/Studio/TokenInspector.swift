@@ -94,7 +94,9 @@ struct TokenInspector: View {
             .onChange(of: token) { position.scrollTo(edge: .top) }
             .sheet(isPresented: $reporting) { AccessibilityReport(model: model, selected: true) }
             .sheet(isPresented: $editing) {
-                ColorEditor(color: sample) { model.setToken(.color($0), for: token, in: mode) }
+                ColorEditor(color: sample, tokenValue: system[token, mode]) {
+                    model.setToken(.color($0), for: token, in: mode)
+                }
             }
     }
 

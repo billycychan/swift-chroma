@@ -194,6 +194,85 @@ extension StudioModelTests {
     }
 
     @Test
+    func themeResetOnlyClearsTheFiveStandardPairsAndUndoesTogether() {
+        let model = StudioModel(provider: ControlledProvider())
+        model.selection = 2
+        model.toggleLock(2)
+        model.setToken(.color(.white), for: .brandPrimary, in: .light)
+        model.setToken(.system, for: .surfacePrimary, in: .dark)
+        model.setToken(.color(.black), for: .surfaceCard, in: .lightHigh)
+        model.setToken(.color(.white), for: .actionPrimary, in: .darkHigh)
+        let preserved = model.system
+        #expect(!model.canResetTheme)
+        model.resetTheme()
+        #expect(model.system == preserved)
+
+        // Even a pin matching the automatic reference must enable Reset.
+        model.setToken(.system, for: .textPrimary, in: .dark)
+        #expect(model.canResetTheme)
+        model.resetTheme()
+        #expect(model.system == preserved)
+
+        for role in ThemeRole.allCases {
+            model.setColor(.black, for: role, dark: false)
+            model.setColor(.white, for: role, dark: true)
+        }
+        let before = model.system
+        let manager = UndoManager()
+        manager.groupsByEvent = false
+        model.undoManager = manager
+        manager.beginUndoGrouping()
+        model.resetTheme()
+        manager.endUndoGrouping()
+        #expect(model.system == preserved)
+        #expect(!model.canResetTheme)
+        #expect(model.selection == 2 && model.locked == [2])
+        manager.undo()
+        #expect(model.system == before)
+        manager.redo()
+        #expect(model.system == preserved)
+    }
+
+    @Test
+    func editingSystemSamplesRequiresAChangedRGBValue() throws {
+        let model = StudioModel(provider: ControlledProvider())
+        model.setToken(.system, for: .textPrimary, in: .darkHigh)
+        // A desktop sample can differ from the representative value used by the five-role table.
+        let desktop = RGB(red: 170, green: 187, blue: 204)
+        for (mode, sample) in [
+            (Appearance.light, model.theme[.primaryText, dark: false]), (.darkHigh, desktop),
+        ] {
+            let source = ColorEditSource(original: sample, tokenValue: model.system[.textPrimary, mode])
+            #expect(source.colorToApply(hex: sample.hex) == nil)
+            #expect(source.colorToApply(hex: String(sample.hex.dropFirst()).lowercased()) == nil)
+            #expect(source.colorToApply(hex: "invalid") == nil)
+
+            let changed = try #require(source.colorToApply(hex: "#123456"))
+            let before = model.system
+            let manager = UndoManager()
+            manager.groupsByEvent = false
+            model.undoManager = manager
+            manager.beginUndoGrouping()
+            model.setToken(.color(changed), for: .textPrimary, in: mode)
+            manager.endUndoGrouping()
+            #expect(model.system[.textPrimary, mode] == .color(changed))
+            manager.undo()
+            #expect(model.system == before)
+        }
+    }
+
+    @Test
+    func matchingGeneratedRGBStillAllowsAnExplicitPin() throws {
+        let model = StudioModel(provider: ControlledProvider())
+        let color = model.system.preview(.actionPrimary, .light)
+        let source = ColorEditSource(original: color, tokenValue: model.system[.actionPrimary, .light])
+        let chosen = try #require(source.colorToApply(hex: color.hex))
+        model.setToken(.color(chosen), for: .actionPrimary, in: .light)
+        #expect(model.system.isOverridden(.actionPrimary, .light))
+        #expect(model.system[.actionPrimary, .light] == .color(color))
+    }
+
+    @Test
     func comparisonAndSavedAppearancesUndoAsSingleChanges() {
         let model = StudioModel(provider: ControlledProvider())
         let initial = model.theme

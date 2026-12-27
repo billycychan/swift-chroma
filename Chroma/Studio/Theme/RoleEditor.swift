@@ -10,15 +10,23 @@ struct RoleEditor: View {
 
     private var color: RGB { model.theme[role, dark: dark] }
     private var appearance: Appearance { dark ? .dark : .light }
+    private var source: ColorEditSource {
+        ColorEditSource(original: color, tokenValue: model.system[role.token, appearance])
+    }
     private var options: [RGB] { model.palette.colors + [.white, .black] }
 
     var body: some View {
+        let proposed = source.colorToApply(hex: hex)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Label(role.title, systemImage: role.symbol).font(.headline)
                 Spacer()
                 Label(dark ? "Dark" : "Light", systemImage: dark ? "moon.fill" : "sun.max.fill")
                     .foregroundStyle(.secondary)
+            }
+            if source.isSystemSample {
+                Text("This is a system sample. Choosing a color pins a fixed RGB value for this appearance.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 6) {
                 ForEach(options.indices, id: \.self) { index in
@@ -49,8 +57,8 @@ struct RoleEditor: View {
                     .font(.body.monospaced())
                     .accessibilityLabel("Custom hex")
                     .onSubmit { applyHex() }
-                Button("Apply", action: applyHex)
-                    .disabled(RGB(hex: hex) == nil || RGB(hex: hex) == color)
+                Button(source.isSystemSample ? "Pin RGB" : "Apply", action: applyHex)
+                    .disabled(proposed == nil || proposed == color)
                 CopyButton(value: color.hex) { status in
                     Image(systemName: status == "Copied" ? "checkmark" : "doc.on.doc")
                 }.accessibilityLabel("Copy \(color.hex)")
@@ -117,7 +125,7 @@ struct RoleEditor: View {
     }
 
     private func applyHex() {
-        guard let parsed = RGB(hex: hex) else { return }
+        guard let parsed = source.colorToApply(hex: hex) else { return }
         select(parsed)
     }
 

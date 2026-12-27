@@ -30,8 +30,8 @@ struct ThemeTable: View {
                 .help("Normal text on background, surface and accent in both appearances")
                 Spacer()
                 Button("Reset", systemImage: "arrow.counterclockwise", action: model.resetTheme)
-                    .disabled(model.system == DesignSystem(foundations: model.system.foundations))
-                    .help("Restore all interface colors from the current palette")
+                    .disabled(!model.canResetTheme)
+                    .help("Reset only the five roles shown here in standard Light and Dark")
                 Button("Export", systemImage: "square.and.arrow.up", action: export)
                     .help("Export to Xcode, SwiftUI, CSS or JSON")
             }

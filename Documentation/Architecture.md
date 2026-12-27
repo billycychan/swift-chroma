@@ -44,6 +44,8 @@ The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks 
 
 The palette editor and snippet export retain the five-role InterfaceTheme as an opaque light/dark sample of the semantic system. The primary text, background, surface, accent and button label correspond to text.primary, background.primary, surface.card, action.primary and action.onPrimary. A sample comparison is a scratchpad. Its six AA checks use primary text on two surfaces and the label on the accent for each appearance. Pair Lab also shows AAA and large-text thresholds. These are illustrations when the input was a system color.
 
+The table reset and default Chroma snippet import suggestions share the `ThemeRole.token` mapping. Reset clears overrides for just those five roles in standard Light and Dark in one undoable change. The inspector and table compare edited RGB bytes with the displayed sample before replacing a native reference. This preserves both automatic and pinned system references on unchanged submissions, even when AppKit displays a different sample from Core.
+
 The authoritative checks and exported report use semantic values across all four appearances. See Contrast evaluation below. Use the destination app to validate Dynamic Type, materials, platform-specific color resolution and assistive technologies.
 
 ## Local library

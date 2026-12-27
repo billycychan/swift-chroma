@@ -12,7 +12,7 @@ struct CatalogAsset: Identifiable, Sendable {
         guard let last = components.last else { return nil }
         let leaf = Self.key(String(last))
         let grouped = Self.key(components.suffix(2).joined())
-        return Self.names[leaf] ?? Self.names[grouped] ?? Self.aliases[leaf]
+        return Self.names[leaf] ?? Self.names[grouped] ?? Self.snippetNames[leaf] ?? Self.aliases[leaf]
     }
 
     private static func key(_ text: String) -> String {
@@ -21,13 +21,14 @@ struct CatalogAsset: Identifiable, Sendable {
 
     private static let names = Dictionary(uniqueKeysWithValues: Token.allCases.map { (key($0.rawValue), $0) })
 
+    private static let snippetNames = Dictionary(
+        uniqueKeysWithValues: ThemeRole.allCases.map { (key("Chroma" + $0.rawValue), $0.token) })
+
     private static let aliases: [String: Token] = [
         "accentcolor": .actionTint, "tint": .actionTint, "label": .textPrimary,
         "primarytext": .textPrimary, "secondarytext": .textSecondary,
         "background": .backgroundPrimary, "surface": .surfacePrimary,
         "success": .statusSuccess, "warning": .statusWarning, "error": .statusError,
         "information": .statusInformation, "destructive": .actionDestructive,
-        "chromabackground": .backgroundPrimary, "chromasurface": .surfacePrimary,
-        "chromaprimarytext": .textPrimary, "chromaaccent": .actionPrimary, "chromaonaccent": .actionOnPrimary,
     ]
 }

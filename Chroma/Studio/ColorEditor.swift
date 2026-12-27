@@ -1,19 +1,34 @@
 import ChromaCore
 import SwiftUI
 
-struct ColorEditor: View {
+struct ColorEditSource {
     let original: RGB
+    let tokenValue: TokenValue?
+
+    var isSystemSample: Bool { tokenValue == .system }
+
+    // Compare with the displayed sample, which can differ from Core's preview on Mac.
+    func colorToApply(hex: String) -> RGB? {
+        guard let color = RGB(hex: hex), !isSystemSample || color != original else { return nil }
+        return color
+    }
+}
+
+struct ColorEditor: View {
+    let source: ColorEditSource
     let apply: (RGB) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var color: RGB
     @State private var hex: String
 
-    init(color: RGB, apply: @escaping (RGB) -> Void) {
-        original = color
+    init(color: RGB, tokenValue: TokenValue? = nil, apply: @escaping (RGB) -> Void) {
+        source = ColorEditSource(original: color, tokenValue: tokenValue)
         self.apply = apply
         _color = State(initialValue: color)
         _hex = State(initialValue: color.hex)
     }
+
+    private var proposed: RGB? { source.colorToApply(hex: hex) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -26,11 +41,15 @@ struct ColorEditor: View {
                 })
             }
             HStack(spacing: 0) {
-                preview(original, "Original")
+                preview(source.original, source.isSystemSample ? "System sample" : "Original")
                 preview(color, "New")
             }
             .clipShape(.rect(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.1)) }
+            if source.isSystemSample {
+                Text("Pinning a new RGB value replaces the dynamic system color for this appearance.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Text("Hex").frame(width: 48, alignment: .leading)
                 TextField("#RRGGBB", text: $hex)
@@ -49,18 +68,18 @@ struct ColorEditor: View {
             Divider()
             HStack {
                 Button("Reset") {
-                    color = original
-                    hex = original.hex
+                    color = source.original
+                    hex = source.original.hex
                 }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Apply") {
-                    guard let parsed = RGB(hex: hex) else { return }
-                    apply(parsed)
+                Button(source.isSystemSample ? "Pin RGB" : "Apply") {
+                    guard let proposed else { return }
+                    apply(proposed)
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(RGB(hex: hex) == nil)
+                .disabled(proposed == nil)
             }
         }
         .padding(24).frame(width: 420)

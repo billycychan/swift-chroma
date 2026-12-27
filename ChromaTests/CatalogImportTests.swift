@@ -36,6 +36,26 @@ struct CatalogImportTests {
     }
 
     @Test
+    func defaultThemeSnippetMapsSurfaceBackToCard() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var source = base
+        source.set(.color(.black), for: .surfaceCard, in: .light)
+        source.set(.color(.white), for: .surfaceCard, in: .dark)
+        let snippet = PaletteExport(theme: source.sampleTheme, format: .catalog, prefix: "Chroma")
+        try snippet.writeCatalog(in: directory)
+        let catalog = directory.appending(path: snippet.filename)
+        let assets = try await CatalogReader.read(catalog)
+        let mapping = CatalogMapping(assets)
+        #expect(mapping.choices["ChromaSurface"] == .surfaceCard)
+        let restored = try #require(mapping.applying(to: base))
+        #expect(restored == DesignSystem(palette: base.foundations.palette, legacy: source.sampleTheme))
+        #expect(!restored.isOverridden(.surfacePrimary, .light))
+        #expect(!restored.isOverridden(.surfacePrimary, .dark))
+    }
+
+    @Test
     func suggestionsAreReversibleAndConflictsPreventApplying() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let color = variant()
