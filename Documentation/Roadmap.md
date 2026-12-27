@@ -70,3 +70,5 @@ The [release checklist](Release.md) tracks the remaining manual checks for actua
 **M16 verification** — Strict lint, builds and 84 tests passed. Confirmed seed retention, bounded intent mapping, equivalent input resolution, cancellation, pin and lock preservation and undo. Reviewed the direction chooser in a static preview. Live model quality requires an eligible Mac.
 
 **M17 verification** — Strict lint, builds and all 89 tests passed across ChromaCore (39), ChromaIntelligence (4) and the app (46). All five catalog cases passed, covering mixed adaptive round trips, conflicting mappings, unsupported sets, original bytes, symbolic links, contrast review and undo. The integrated build and release checks above used the same sources.
+
+**Feature audit verification** — One run of `./Scripts/check.sh` at `a6174dd` passed strict lint, the app build and all 122 tests across ChromaCore (41), ChromaIntelligence (4) and the app (77). The run included all 19 regression tests added since `2015793` (one Core and 18 app tests). These automated checks leave live model quality, device rendering and usability research open.
