@@ -34,8 +34,7 @@ struct AccessibilityReport: View {
     var body: some View {
         let system = model.system
         let checks = system.contrastChecks
-        let failures = checks.count { $0.passes == false }
-        let runtime = checks.count { $0.passes == nil }
+        let coverage = ContrastCoverage(checks)
         VStack(alignment: .leading, spacing: 15) {
             HStack {
                 Text("Contrast report").font(.title.bold())
@@ -43,13 +42,16 @@ struct AccessibilityReport: View {
                 Button("Pair Lab") { scratch = true }.disabled(calculating)
             }
             Text(
-                "\(failures) failures   ·   \(checks.count - runtime - failures) passing   ·   \(runtime) to verify on device"
+                "Overall   ·   \(coverage.measured) of \(coverage.total) measured   ·   \(coverage.passed) passed   ·   \(coverage.failed) failed"
             )
             .font(.headline.monospacedDigit())
-            Text(
-                "Normal text needs 4.5∶1. Essential graphics need 3∶1. Verify native colors, materials, states and artwork in your app."
-            )
-            .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(coverage.needsVerification) checks use system colors. Verify these on device.")
+                Text(
+                    "Targets are 4.5∶1 for text and 3∶1 for essential graphics. Check materials, states and artwork in your app."
+                )
+                .foregroundStyle(.secondary)
+            }
             Picker("Checks", selection: $filter) {
                 ForEach(Filter.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
             }.pickerStyle(.segmented).labelsHidden()
@@ -67,7 +69,8 @@ struct AccessibilityReport: View {
             }
             if let message { Text(message).foregroundStyle(.secondary) }
             HStack {
-                Button("Review Automatic Fixes") { propose(system) }.disabled(failures == 0 || calculating)
+                Button("Review Automatic Fixes") { propose(system) }.disabled(
+                    coverage.failed == 0 || calculating)
                 if calculating { ProgressView().controlSize(.small) }
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)

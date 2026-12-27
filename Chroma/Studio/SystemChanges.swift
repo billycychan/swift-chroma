@@ -33,8 +33,8 @@ struct SystemChanges: View {
         let changes = SystemChange.between(original, draft)
         let changed = Set(changes.map(\.token))
         let screens = SummitScreen.allCases.filter { !$0.tokens(desktop: true).isDisjoint(with: changed) }
-        let old = original.contrastChecks
-        let new = draft.contrastChecks
+        let old = ContrastCoverage(original.contrastChecks)
+        let new = ContrastCoverage(draft.contrastChecks)
         VStack(alignment: .leading, spacing: 10) {
             Text("\(changed.count) tokens · \(changes.count) appearance changes").font(.headline)
             Text(
@@ -43,7 +43,7 @@ struct SystemChanges: View {
             )
             .foregroundStyle(.secondary)
             Text(
-                "Failures \(old.count { $0.passes == false }) → \(new.count { $0.passes == false })   ·   Verify on device \(old.count { $0.passes == nil }) → \(new.count { $0.passes == nil })"
+                "Measured \(old.measured)/\(old.total) → \(new.measured)/\(new.total) · Failed \(old.failed) → \(new.failed) · Verify on device \(old.needsVerification) → \(new.needsVerification)"
             )
             ScrollView {
                 LazyVStack(spacing: 8) {

@@ -108,3 +108,20 @@ func themeCatalogPairsAnyAndDarkUnderOneAssetName() throws {
     #expect(throws: CocoaError.self) { try unsafe.swiftSource() }
     #expect(throws: CocoaError.self) { try unsafe.writeCatalog(in: folder) }
 }
+
+@Test(arguments: PaletteExport.Format.allCases)
+func onlyThemeSnippetsDiscloseReducedCoverage(_ format: PaletteExport.Format) throws {
+    var system = DesignSystem(palette: .sample)
+    let original = PaletteExport(theme: system.sampleTheme, format: format, prefix: "Ocean")
+    let notice = try #require(original.scopeNotice)
+    #expect(notice.contains("5 of 46 roles in standard Light and Dark"))
+    #expect(notice.contains("No increased-contrast variants"))
+    #expect(notice.contains("fixed sRGB samples"))
+    #expect(notice.contains("Export Design System"))
+    #expect(PaletteExport(palette: .sample, format: format, prefix: "Ocean").scopeNotice == nil)
+
+    system.set(.color(.white), for: .textPrimary, in: .lightHigh)
+    system.set(.color(.black), for: .statusError, in: .dark)
+    let edited = PaletteExport(theme: system.sampleTheme, format: format, prefix: "Ocean")
+    #expect(try edited.render() == original.render())
+}

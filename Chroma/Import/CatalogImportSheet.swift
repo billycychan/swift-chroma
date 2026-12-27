@@ -112,12 +112,14 @@ struct CatalogImportSheet: View {
     private func results(_ draft: DesignSystem) -> some View {
         let checks = draft.contrastChecks
         let failed = checks.filter { $0.passes == false }
-        let pending = checks.count { $0.passes == nil }
+        let coverage = ContrastCoverage(checks)
         return HStack {
             Label(
                 "Resulting theme",
                 systemImage: failed.isEmpty ? "circle.lefthalf.filled" : "exclamationmark.triangle")
-            Text("\(failed.count) contrast issues · \(pending) to verify")
+            Text(
+                "\(coverage.measured)/\(coverage.total) measured · \(coverage.failed) failed · \(coverage.needsVerification) to verify"
+            )
             Spacer()
             Button("Changes") { showingChanges = true }
                 .popover(isPresented: $showingChanges) {

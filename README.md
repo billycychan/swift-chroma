@@ -12,6 +12,8 @@ Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a famil
 4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. The palette editor shows five roles and six sample AA checks. **Reset** in that table clears only those five roles’ standard Light and Dark pins. Other roles and increased-contrast pins stay intact.
 5. Open **Contrast report** with ⇧⌘K to inspect failures, compare a text or surface adjustment, or review automatic fixes. Apply the reviewed changes as one undoable edit. **Pair Lab** lets you experiment with a scratch pair. **Apply Colors** changes four roles in the destination appearance and keeps its background.
 
+**Contrast coverage** counts each role pair once per appearance. With no overrides, Chroma measures 8 of 140 checks. The other 132 involve system colors and need verification on device. The overall counts stay visible when you filter the report. The palette editor’s six sample AA checks use illustrative colors and are separate from this total.
+
 Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate, prompts and image input open a review. Locks and pins carry over unless you clear their checkboxes. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
@@ -26,6 +28,8 @@ Save a named project snapshot with an optional collection. The local Library pre
 ## Use a theme in Xcode
 
 Choose **Export Design System** (⌥⌘E) to create a dependency-free Swift package with four appearances, platform colors, SwiftUI previews and developer documentation. See [package export](Documentation/Export.md).
+
+**Theme snippets** include 5 of 46 roles in standard Light and Dark only. They omit increased-contrast variants and replace system references with fixed sRGB samples. Choose **Export Design System** to keep all roles and adaptive behavior.
 
 Open **Export Snippet → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy SwiftUI** gives you the matching named colors for the app bundle. With the default prefix, use them like this.
 

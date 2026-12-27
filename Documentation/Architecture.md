@@ -100,6 +100,8 @@ Inspecting a report row prefers a screen using both roles. While highlighting a 
 
 The inspector, report, imported drafts and generated Markdown consume the same ordered role pairs in every appearance. Compare opaque sRGB bytes at full precision. A pair with a native reference has no numeric verdict. Test glyphs and normal text at their respective thresholds. Artwork, blends and actual system states still require device review.
 
+ChromaCore’s `ContrastCoverage` counts the supplied check rows. Each pair in each appearance counts once. Only rows with a ratio count as measured. The report and exported Markdown summarize the whole system even when the report list is filtered. The inspector summarizes its selected role and appearance. Drafts recompute coverage because replacing a native reference can change which pairs are measurable.
+
 The repair search moves in both directions at 1/512 lightness intervals, gamut mapping before quantization. Candidates must pass on their final bytes, keep every passing pair passing and avoid worsening existing failures. Repeated foreground-first repairs stop at a fixed point. This bounded search can leave conflicts requiring manual edits. Each review lists pins, affected screens and changed ratios. Applying is one undoable change.
 
 ## Creative review

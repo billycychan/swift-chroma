@@ -75,8 +75,13 @@ extension DesignPackage {
     }
 
     var contrastReport: String {
+        let checks = system.contrastChecks
+        let coverage = ContrastCoverage(checks)
         var report = """
             # Component contrast
+
+            **\(coverage.measured) of \(coverage.total) checks measured** · \(coverage.passed) passed · \(coverage.failed) failed
+            · \(coverage.needsVerification) to verify on device because they use system colors.
 
             Use 4.5 to 1 for normal text and 3 to 1 for essential graphics and control boundaries.
             Ratios use unrounded sRGB calculations before display rounding. The screen samples
@@ -87,7 +92,7 @@ extension DesignPackage {
             | --- | --- | --- | --- | --- |
 
             """
-        for check in system.contrastChecks {
+        for check in checks {
             var result = "Verify on device"
             if let value = check.ratio {
                 let ratio = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value)

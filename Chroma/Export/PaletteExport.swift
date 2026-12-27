@@ -57,6 +57,14 @@ struct PaletteExport {
         }
     }
 
+    var scopeNotice: String? {
+        guard isTheme else { return nil }
+        return """
+            Only \(entries.count) of \(Token.allCases.count) roles in standard Light and Dark. No increased-contrast variants. \
+            System colors become fixed sRGB samples. Choose Export Design System for the full adaptive theme.
+            """
+    }
+
     var filename: String { prefix + "." + format.fileExtension }
     var namespace: String { prefix + (isTheme ? "Theme" : "Palette") }
 

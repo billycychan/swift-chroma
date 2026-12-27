@@ -8,6 +8,21 @@ public struct ContrastCheck: Hashable, Sendable {
     public var passes: Bool? { ratio.map { $0 >= minimum } }
 }
 
+/// Counts check rows, including a separate row for each appearance.
+public struct ContrastCoverage: Sendable {
+    public let total: Int
+    public let measured: Int
+    public let failed: Int
+    public var passed: Int { measured - failed }
+    public var needsVerification: Int { total - measured }
+
+    public init(_ checks: [ContrastCheck]) {
+        total = checks.count
+        measured = checks.count { $0.ratio != nil }
+        failed = checks.count { $0.passes == false }
+    }
+}
+
 extension DesignSystem {
     public var contrastChecks: [ContrastCheck] {
         let relationships: [(Token, Token, Double)] = [

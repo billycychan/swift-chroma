@@ -30,7 +30,7 @@ struct ExportSheet: View {
         let preview = try? output.render()
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Export").font(.title2.bold())
+                Text("Export Snippet").font(.title2.bold())
                 Spacer()
                 Picker("Colors", selection: $useTheme) {
                     Text("Theme").tag(true)
@@ -39,6 +39,10 @@ struct ExportSheet: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
+            }
+            if let notice = output.scopeNotice {
+                Label(notice, systemImage: "info.circle")
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
             }
             Picker("Format", selection: $format) {
                 ForEach(PaletteExport.Format.allCases, id: \.self) { type in
@@ -85,7 +89,7 @@ struct ExportSheet: View {
                     )
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 250, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 175, maxHeight: .infinity)
             .background(.background.secondary, in: .rect(cornerRadius: 12))
             .clipShape(.rect(cornerRadius: 12))
             if let failure {
