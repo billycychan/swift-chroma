@@ -11,6 +11,26 @@ struct CatalogImportTests {
         .appending(path: UUID().uuidString + ".xcassets", directoryHint: .isDirectory)
 
     @Test
+    func reviewDistinguishesTokenAndSnippetNamesFromGuessesAndReassignments() {
+        for name in ["Surface/Card", "SurfaceCard", "ChromaSurface", "Surface"] {
+            let asset = CatalogAsset(id: name, variants: [.light: .color(.black)], issue: nil)
+            let basis = asset.basis(for: asset.suggestion)
+            switch name {
+            case "Surface":
+                #expect(basis == .alias && asset.suggestion == .surfacePrimary)
+            case "ChromaSurface":
+                #expect(basis == .snippet && asset.suggestion == .surfaceCard)
+            default:
+                #expect(basis == .token && asset.suggestion == .surfaceCard)
+            }
+            #expect(asset.basis(for: .textPrimary) == .manual)
+            #expect(asset.basis(for: nil) == nil)
+        }
+        let unsupported = CatalogAsset(id: "Surface", variants: [:], issue: "Unsupported color")
+        #expect(unsupported.suggestion == nil && unsupported.basis(for: .surfacePrimary) == nil)
+    }
+
+    @Test
     func exportedCatalogRoundTripsAllCustomAndMixedVariants() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         var source = base

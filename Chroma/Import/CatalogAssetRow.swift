@@ -16,6 +16,10 @@ struct CatalogAssetRow: View {
                     .truncationMode(.middle).help(asset.id)
                 Spacer()
                 if asset.issue == nil {
+                    if let basis = asset.basis(for: choice) {
+                        Text(basis.rawValue).font(.callout)
+                            .foregroundStyle(basis == .alias ? Color.orange : .secondary)
+                    }
                     Menu {
                         Button("Skip") { select(nil) }
                         Divider()
