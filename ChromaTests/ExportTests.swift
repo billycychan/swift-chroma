@@ -125,3 +125,14 @@ func onlyThemeSnippetsDiscloseReducedCoverage(_ format: PaletteExport.Format) th
     let edited = PaletteExport(theme: system.sampleTheme, format: format, prefix: "Ocean")
     #expect(try edited.render() == original.render())
 }
+
+@Test func exportScopeSelectsOnlyTheRequestedRepresentation() throws {
+    var system = DesignSystem(palette: .sample)
+    system.set(.color(.black), for: .surfaceCard, in: .dark)
+    #expect(ExportScope.package.snippet(for: system, format: .catalog, prefix: "Demo") == nil)
+    let theme = try #require(ExportScope.theme.snippet(for: system, format: .json, prefix: "Demo"))
+    #expect(theme.entries.first { $0.key == "surface" }?.dark == .black)
+    let palette = try #require(ExportScope.palette.snippet(for: system, format: .css, prefix: "Demo"))
+    #expect(palette.entries.map(\.light) == Palette.sample.colors)
+    #expect(palette.entries.allSatisfy { $0.dark == nil })
+}

@@ -1,5 +1,7 @@
 # Exporting an Apple design system
 
+The export sheet starts with the output scope. Switch between **Design System**, **Theme** and **Palette** before choosing a destination. Only Design System writes a Swift package.
+
 Use **Export Design System** (⌥⌘E) and pick a Swift module name and a destination folder. Add the generated folder as a local package in Xcode. Link its product to your target. The public API includes `Theme.text.primary` for SwiftUI and `NativeTheme.text.primary` for UIKit and AppKit. The generated README explains integration, platform support and how to open the supplied Xcode previews.
 
 The manifest declares Swift tools 6.0, iOS and iPadOS 17, and macOS 14. Package resources are processed by Xcode. Generated colors have Any, Dark, increased contrast and Dark increased contrast variants. Native references remain dynamic. A token that combines native and custom variants uses a native provider, so always use the public API instead of reading the fallback asset directly. Fixed artwork colors are available under `Theme.scale`. They never change with appearance.

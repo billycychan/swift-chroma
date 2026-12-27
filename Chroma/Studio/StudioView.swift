@@ -75,12 +75,9 @@ struct StudioView: View {
                     if model.system == entry.system { model.rename(name) }
                 }
             case .package:
-                DesignExportSheet(system: model.system, name: model.options.module) { name, directory in
-                    model.options.module = name
-                    model.exportDirectory = directory
-                }
+                StudioExportSheet(model: model, scope: .package)
             case .export:
-                ExportSheet(palette: model.palette, theme: model.theme)
+                StudioExportSheet(model: model, scope: .theme)
             case .catalog(let url):
                 CatalogImportSheet(url: url, system: model.system) { draft in
                     model.updateSystem(draft, action: "Import Color Assets")
@@ -252,3 +249,15 @@ struct StudioView: View {
             .frame(width: 1190, height: 760)
     }
 #endif
+
+struct StudioExportSheet: View {
+    let model: StudioModel
+    let scope: ExportScope
+
+    var body: some View {
+        ExportSheet(system: model.system, name: model.options.module, scope: scope) { name, directory in
+            model.options.module = name
+            model.exportDirectory = directory
+        }
+    }
+}

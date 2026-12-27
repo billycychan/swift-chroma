@@ -3,43 +3,61 @@ import ChromaCore
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum ExportScope: String, CaseIterable {
+    case package = "Design System"
+    case theme = "Theme"
+    case palette = "Palette"
+
+    func snippet(for system: DesignSystem, format: PaletteExport.Format, prefix: String) -> PaletteExport? {
+        switch self {
+        case .package: nil
+        case .theme: PaletteExport(theme: system.sampleTheme, format: format, prefix: prefix)
+        case .palette: PaletteExport(palette: system.foundations.palette, format: format, prefix: prefix)
+        }
+    }
+}
+
 struct ExportSheet: View {
-    let palette: Palette
-    let theme: InterfaceTheme
-    @State private var useTheme = true
+    let system: DesignSystem
+    let didExport: (String, URL) -> Void
+    @State private var scope: ExportScope
+    @State private var name: String
+    @State private var writing = false
+    private var useTheme: Bool { scope == .theme }
     @State private var format = PaletteExport.Format.catalog
     @State private var prefix = "Chroma"
     @State private var failure: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(palette: Palette, theme: InterfaceTheme? = nil) {
-        self.palette = palette
-        self.theme = theme ?? InterfaceTheme(palette: palette)
-    }
-
-    private var export: PaletteExport {
-        if useTheme {
-            PaletteExport(theme: theme, format: format, prefix: prefix)
-        } else {
-            PaletteExport(palette: palette, format: format, prefix: prefix)
-        }
+    init(system: DesignSystem, name: String, scope: ExportScope, didExport: @escaping (String, URL) -> Void) {
+        self.system = system
+        self.didExport = didExport
+        _scope = State(initialValue: scope)
+        _name = State(initialValue: name)
     }
 
     var body: some View {
-        let output = export
-        let preview = try? output.render()
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Export Snippet").font(.title2.bold())
-                Spacer()
-                Picker("Colors", selection: $useTheme) {
-                    Text("Theme").tag(true)
-                    Text("Palette").tag(false)
+            Picker("Export", selection: $scope) {
+                ForEach(ExportScope.allCases, id: \.self) { option in
+                    Text(option.rawValue).tag(option)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+            }.pickerStyle(.segmented).disabled(writing)
+            if let output = scope.snippet(for: system, format: format, prefix: prefix) {
+                snippet(output)
+            } else {
+                DesignExportSheet(system: system, didExport: didExport, name: $name, writing: $writing)
             }
+        }
+        .padding(24)
+        .frame(minWidth: 530, idealWidth: 616, minHeight: 456, idealHeight: 510)
+        .interactiveDismissDisabled(writing)
+        .onChange(of: scope) { failure = nil }
+    }
+
+    private func snippet(_ output: PaletteExport) -> some View {
+        let preview = try? output.render()
+        return VStack(alignment: .leading, spacing: 16) {
             if let notice = output.scopeNotice {
                 Label(notice, systemImage: "info.circle")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
@@ -119,11 +137,8 @@ struct ExportSheet: View {
                 .disabled(preview == nil)
             }
         }
-        .padding(24)
-        .frame(minWidth: 530, idealWidth: 616, minHeight: 456, idealHeight: 510)
         .onChange(of: prefix) { failure = nil }
         .onChange(of: format) { failure = nil }
-        .onChange(of: useTheme) { failure = nil }
     }
 
     private var guidance: Text {
@@ -183,5 +198,5 @@ struct ExportSheet: View {
 }
 
 #Preview("Export") {
-    ExportSheet(palette: .sample)
+    ExportSheet(system: DesignSystem(palette: .sample), name: "ChromaTheme", scope: .theme) { _, _ in }
 }

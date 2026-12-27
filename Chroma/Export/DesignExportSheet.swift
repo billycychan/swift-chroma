@@ -6,17 +6,9 @@ struct DesignExportSheet: View {
     let system: DesignSystem
     let didExport: (String, URL) -> Void
 
-    init(
-        system: DesignSystem, name: String = "ChromaTheme",
-        didExport: @escaping (String, URL) -> Void = { _, _ in }
-    ) {
-        self.system = system
-        self.didExport = didExport
-        _name = State(initialValue: name)
-    }
-    @State private var name = "ChromaTheme"
+    @Binding var name: String
+    @Binding var writing: Bool
     @State private var errorMessage: String?
-    @State private var writing = false
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
 
@@ -59,8 +51,6 @@ struct DesignExportSheet: View {
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(24).frame(width: 476)
-        .interactiveDismissDisabled(writing)
         .onAppear { focused = true }
         .onChange(of: name) { errorMessage = nil }
     }
@@ -97,5 +87,5 @@ struct DesignExportSheet: View {
 }
 
 #Preview("Design export") {
-    DesignExportSheet(system: DesignSystem(palette: .sample))
+    ExportSheet(system: DesignSystem(palette: .sample), name: "ChromaTheme", scope: .package) { _, _ in }
 }
