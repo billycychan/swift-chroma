@@ -8,11 +8,25 @@ Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a famil
 
 1. Open the palette controls (⌘E) to edit, sample, lock or move swatches and use on-device prompts. Drag a swatch from the strip directly onto an appearance in the inspector.
 2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, component (try “Start hike” or “display name”), platform name, hex, “system” or “pinned” in the current appearance. Search opens separately so all 46 roles keep their places. In narrow windows click the color readout below the map to open the inspector. ⌥⌘F hides the panels. Click a component to bring them back.
-3. Select an appearance, then choose a tone or **Edit**. System colors resolve in the receiving app. Editing a system sample leaves it dynamic until you change the RGB value and choose **Pin RGB**. Click a Swift path to copy it. **Reset** restores that appearance’s automatic value.
-4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. The palette editor shows five roles and six sample AA checks. Select a cell to focus its standard appearance in the inspector. Both editors show whether the color is automatic or pinned. **Pin System** keeps a dynamic reference where supported. Applying a new RGB value pins that exact color. Reset restores the automatic assignment for that appearance. **Reset** in that table clears only those five roles’ standard Light and Dark pins. Other roles and increased-contrast pins stay intact.
-5. Open **Contrast report** with ⇧⌘K to inspect failures, compare a text or surface adjustment, or review automatic fixes. Apply the reviewed changes as one undoable edit. Open **Pair Lab** on a row to try its exact pair and appearance. It compares the unrounded sample ratio with that row’s target and shows AA and AAA text thresholds. System samples still need device verification. **Compare Theme** starts from the selected swatch and can change text, surface, accent and its label in standard Light or Dark. Both show a review before applying changes.
+3. Select an appearance, then choose a tone or **Edit**. Click a Swift path to copy it.
+4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast.
+5. Open **Contrast report** with ⇧⌘K to inspect failures, compare adjustments or review automatic fixes.
+
+### Edit roles
+
+The palette editor shows five roles. Select a cell to focus its standard appearance in the inspector. Both editors show whether the color is automatic or pinned. **Pin System** keeps a dynamic reference where supported. Editing a system sample leaves it dynamic until you change the RGB value and choose **Pin RGB**.
+
+**Reset** in an individual editor restores that appearance’s automatic assignment. **Reset** in the table header clears only the five roles’ standard Light and Dark pins. Other roles and increased-contrast pins stay intact.
+
+### Review contrast
+
+Open **Pair Lab** on a row to try its exact pair and appearance. It compares the unrounded sample ratio with that row’s target and shows AA and AAA text thresholds. System samples still need device verification.
+
+**Compare Theme** starts from the selected swatch and can change text, surface, accent and its label in standard Light or Dark. Both tools show a review before applying changes as one undoable edit.
 
 **Contrast coverage** counts each role pair once per appearance. With no overrides, Chroma measures 8 of 152 checks. The other 144 involve system colors and need verification on device. Choose **Verify** to copy a checklist of unresolved pairs and contrast targets for each appearance. The overall counts stay visible when you filter the report. The palette editor’s six sample AA checks use illustrative colors and are separate from this total.
+
+### Edit sources
 
 Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate, prompts and image input open a review. Locks and pins carry over unless you clear their checkboxes. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
@@ -23,7 +37,6 @@ The five positions supply Primary, Secondary, Tertiary, Accent and Complementary
 ## Organize and share
 
 Choose **Save Snapshot** (⌘S) to create a separate local copy, even when you reuse a name. Edits after opening a snapshot stay in memory until you save another one. **Edit Details** changes the existing entry. The local Library preserves the five inputs, locks, selection, generation options, package name and all four appearances with their pins. Search by name, collection, module or hex. Return opens a single match. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
-
 
 ## Use a theme in Xcode
 
