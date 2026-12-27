@@ -54,7 +54,7 @@ struct SavedPaletteCard: View {
                 .buttonStyle(.borderless)
                 .labelStyle(.iconOnly)
             }
-            .alert("Delete palette?", isPresented: $confirmingDeletion) {
+            .alert("Delete snapshot?", isPresented: $confirmingDeletion) {
                 Button("Delete", role: .destructive, action: remove)
                 Button("Cancel", role: .cancel) {}
             } message: {

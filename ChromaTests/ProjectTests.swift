@@ -7,6 +7,23 @@ import Testing
 
 @MainActor
 struct ProjectTests {
+    @Test func savingAnOpenedSnapshotCreatesAnIndependentCopy() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = PaletteLibrary(directory: directory)
+        let model = StudioModel(provider: ApplePaletteProvider())
+        let first = model.snapshot
+        try library.save(first)
+        model.open(first)
+        model.setToken(.color(.black), for: .surfaceCard, in: .lightHigh)
+        let second = model.snapshot
+        try library.save(second)
+        library.read()
+        #expect(first.name == second.name && first.id != second.id)
+        #expect(first.system != second.system)
+        #expect(library.items == [second, first])
+    }
+
     @Test func libraryKeepsExactPinsChoicesAndLegacyEntries() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

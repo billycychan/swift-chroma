@@ -164,8 +164,8 @@ struct StudioView: View {
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Library", systemImage: "books.vertical") { sheet = .library }
-                .keyboardShortcut("l").help("Open saved palettes")
-            Button("Save", systemImage: "bookmark") {
+                .keyboardShortcut("l").help("Open saved snapshots")
+            Button("Save Snapshot", systemImage: "bookmark") {
                 let entry = model.snapshot
                 sheet = .save(entry)
             }.keyboardShortcut("s").help("Save a project snapshot to the library")

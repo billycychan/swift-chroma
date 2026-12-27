@@ -33,17 +33,17 @@ struct LibrarySheet: View {
                 }
             } else if library.items.isEmpty {
                 ContentUnavailableView {
-                    Label("Save your first palette", systemImage: "swatchpalette")
+                    Label("Save your first snapshot", systemImage: "swatchpalette")
                 } description: {
-                    Text("Keep the five colors and both appearances together on this Mac.")
+                    Text("Save all four appearances on this Mac. Unsaved edits disappear when you quit.")
                 } actions: {
-                    Button("Save Current Palette…", systemImage: "bookmark", action: saveCurrent)
+                    Button("Save Snapshot…", systemImage: "bookmark", action: saveCurrent)
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut("s")
                 }
             } else {
                 HStack {
-                    TextField("Search names, collections or hex values", text: $search)
+                    TextField("Search names, collections, modules or hex values", text: $search)
                         .textFieldStyle(.roundedBorder)
                         .focused($searching)
                         .onAppear { searching = true }
@@ -58,9 +58,9 @@ struct LibrarySheet: View {
                 .controlSize(.large)
                 if matches.isEmpty {
                     ContentUnavailableView {
-                        Label("No matching palettes", systemImage: "magnifyingglass")
+                        Label("No matching snapshots", systemImage: "magnifyingglass")
                     } actions: {
-                        Button("Show All Palettes") {
+                        Button("Show All Snapshots") {
                             search = ""
                             favorites = false
                             searching = true

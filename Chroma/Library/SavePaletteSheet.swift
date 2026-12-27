@@ -22,7 +22,7 @@ struct SavePaletteSheet: View {
         let editing = library.items.contains { $0.id == entry.id }
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text(editing ? "Edit details" : "Save project")
+                Text(editing ? "Edit details" : "Save Snapshot")
                     .font(.system(.title, design: .rounded, weight: .bold))
                 Spacer()
                 Toggle("Favorite", systemImage: entry.favorite ? "star.fill" : "star", isOn: $entry.favorite)
@@ -66,13 +66,16 @@ struct SavePaletteSheet: View {
                     Button("Reload Library", action: library.read)
                 }
             } else if !editing {
-                Label("Saves a new copy on this Mac.", systemImage: "internaldrive")
-                    .foregroundStyle(.secondary)
+                Label(
+                    "Creates a new local snapshot, even if the name matches an earlier one.",
+                    systemImage: "internaldrive"
+                )
+                .foregroundStyle(.secondary)
             }
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save", action: save)
+                Button(editing ? "Save Details" : "Save Snapshot", action: save)
                     .keyboardShortcut(.defaultAction)
                     .disabled(name.isEmpty || library.loadError != nil)
             }

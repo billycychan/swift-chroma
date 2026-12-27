@@ -22,7 +22,7 @@ The five positions supply Primary, Secondary, Tertiary, Accent and Complementary
 
 ## Organize and share
 
-Save a named project snapshot with an optional collection. The local Library preserves the five inputs, locks, selection, generation options, package name and all four appearances with their pins. Search by name, collection, module or hex. Return opens a single match. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
+Choose **Save Snapshot** (⌘S) to create a separate local copy, even when you reuse a name. Edits after opening a snapshot stay in memory until you save another one. **Edit Details** changes the existing entry. The local Library preserves the five inputs, locks, selection, generation options, package name and all four appearances with their pins. Search by name, collection, module or hex. Return opens a single match. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
 
 
 ## Use a theme in Xcode
