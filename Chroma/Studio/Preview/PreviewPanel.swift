@@ -35,13 +35,14 @@ struct PreviewPanel: View {
             devices
         }
         .background {
+            let canvas = style.effective
             LinearGradient(
                 colors: [
-                    model.palette.colors[2].display.opacity(style.glow * 0.42),
-                    model.palette.colors[1].display.opacity(style.glow * 0.23),
+                    model.palette.colors[2].display.opacity(canvas.glow * 0.42),
+                    model.palette.colors[1].display.opacity(canvas.glow * 0.23),
                 ],
                 startPoint: .topLeading, endPoint: .bottomTrailing)
-            if style.grid {
+            if canvas.grid {
                 Canvas { context, size in
                     for y in stride(from: 0, to: size.height, by: 16) {
                         for x in stride(from: 0, to: size.width, by: 16) {

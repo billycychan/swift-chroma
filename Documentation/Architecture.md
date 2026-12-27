@@ -84,7 +84,7 @@ The token browser, canvas, inspector, palette editor and package export read one
 
 The Colors map groups all 46 roles in declaration order. Search opens in a separate popover. In compact windows the map remains visible and the inspector moves into a popover. Hover and keyboard focus temporarily outline the corresponding elements without changing the active selection. The canvas and inspector use token identity even when two resolved values match.
 
-Workspace material, visibility, lighting, palette glow and grid are app preferences. A clear window background lets AppKit composite the desktop behind the workspace. Frosted and Glass use behind-window blending. Clear omits the blur. Reduce Transparency forces a solid workspace without discarding preferences. The background and panels sit behind color samples and device content. These settings stay outside StudioModel, undo, saved projects and export.
+The Settings window manages workspace material, visibility, lighting, palette glow and grid. Neutral workspace temporarily overrides material, glow and grid without clearing their stored values. A clear window background lets AppKit composite the desktop behind the workspace. Frosted and Glass use behind-window blending. Clear omits the blur. Reduce Transparency forces a solid workspace without discarding preferences. The background and panels sit behind color samples and device content. These settings stay outside StudioModel, undo, saved projects and export.
 
 ## Preview
 

@@ -115,7 +115,7 @@ The iPhone illustration uses representative system swatches. The desktop canvas 
 
 ## Customize the workspace
 
-Open **Workspace Appearance** using the layers button in the toolbar. Choose **Solid**, **Frosted**, **Glass** or **Clear**. Background visibility controls how much of the desktop or windows behind Chroma shows through. Wallpaper lighting darkens or brightens that backdrop inside Chroma. Adjust the palette glow or turn off the canvas grid independently. **Reset** restores Frosted and the default lighting. macOS Reduce Transparency uses a solid workspace.
+Open **Chroma → Settings** (⌘,). **Neutral workspace** uses a solid background without glow or grid. Turn it off to restore your preferences. Choose **Solid**, **Frosted**, **Glass** or **Clear**. Background visibility controls how much of the desktop or windows behind Chroma shows through. Wallpaper lighting darkens or brightens that backdrop inside Chroma. Adjust the palette glow or turn off the canvas grid independently. **Reset** restores Frosted and the default lighting. macOS Reduce Transparency uses a solid workspace.
 
 These preferences stay on this Mac and never change the wallpaper, Summit colors, saved themes or exports.
 

@@ -156,9 +156,6 @@ struct StudioView: View {
             }.keyboardShortcut("f", modifiers: [.command, .option])
                 .help("Show or hide the side panels")
         }
-        ToolbarItem(placement: .navigation) {
-            StudioAppearanceButton()
-        }
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Library", systemImage: "books.vertical") { sheet = .library }
                 .keyboardShortcut("l").help("Open saved snapshots")

@@ -7,6 +7,17 @@ import Testing
 
 @MainActor
 struct WorkspaceTests {
+    @Test func neutralWorkspaceSuppressesDecorationWithoutDiscardingCustomSettings() {
+        let style = StudioAppearance.Style(material: .glass, glow: 0.55, grid: true)
+        for reduce in [true, false] {
+            let neutral = style.resolved(neutral: true, reduceTransparency: reduce)
+            #expect(neutral.material == .solid && neutral.glow == 0 && !neutral.grid)
+            let custom = style.resolved(neutral: false, reduceTransparency: reduce)
+            #expect(custom.material == (reduce ? .solid : .glass))
+            #expect(custom.glow == 0.55 && custom.grid)
+        }
+    }
+
     @Test func quickShadesMatchBrandToneOrderAndKeepTheSourceMarker() {
         for color in Palette.sample.colors + [.white, .black] {
             let quick = PerceptualScale(color)

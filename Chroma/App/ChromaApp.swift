@@ -9,5 +9,9 @@ struct ChromaApp: App {
         }
         .defaultSize(width: 1190, height: 810)
         .windowResizability(.contentMinSize)
+
+        Settings {
+            StudioAppearanceControls()
+        }
     }
 }
