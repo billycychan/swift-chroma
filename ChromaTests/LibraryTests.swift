@@ -36,6 +36,30 @@ func libraryRoundTripsWithoutTouchingUserFiles() throws {
 
 @MainActor
 @Test
+func libraryCombinesCollectionAndColorSearchWithFavoritesAcrossVersions() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let library = PaletteLibrary(directory: directory)
+    var legacy = SavedPalette(name: "Coast", palette: .sample)
+    legacy.collection = "Travel"
+    legacy.favorite = true
+    try library.save(legacy)
+    var project = SavedPalette(name: "Old Coast", system: DesignSystem(palette: .sample))
+    project.collection = "Travel"
+    try library.save(project)
+    try library.save(SavedPalette(name: "Coast", palette: .sample))
+    library.read()
+    let before = library.items
+    #expect(library.matching(" travel  COAST\n#277d87 ", favoritesOnly: false) == [project, legacy])
+    #expect(library.matching("Coast Travel", favoritesOnly: true) == [legacy])
+    #expect(library.matching("Travel ChromaTheme", favoritesOnly: false) == [project])
+    #expect(library.matching("Travel ChromaTheme", favoritesOnly: true).isEmpty)
+    #expect(library.matching("   ", favoritesOnly: false) == before)
+    #expect(library.items == before)
+}
+
+@MainActor
+@Test
 func savingBothAppearancesPreservesLegacyPalettes() throws {
     let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: directory) }

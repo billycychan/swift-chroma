@@ -4,7 +4,7 @@ import Foundation
 struct PaletteExport {
     enum Format: String, CaseIterable {
         case catalog = "Xcode assets"
-        case swift = "SwiftUI"
+        case swift = "Standalone SwiftUI"
         case css = "CSS"
         case json = "JSON tokens"
 
@@ -70,6 +70,16 @@ struct PaletteExport {
 
     var isValid: Bool {
         prefix.wholeMatch(of: /[A-Za-z][A-Za-z0-9]{0,39}/) != nil
+    }
+
+    /// Catalog references require the saved assets. Other snippets are the file contents.
+    func copySnippet() throws -> (title: String, text: String) {
+        switch format {
+        case .catalog: ("Copy Asset References", try swiftSource())
+        case .swift: ("Copy SwiftUI", try render())
+        case .css: ("Copy CSS", try render())
+        case .json: ("Copy JSON", try render())
+        }
     }
 
     func render() throws -> String {

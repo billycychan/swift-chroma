@@ -55,6 +55,24 @@ final class StudioModel {
     var allLocked: Bool { locked.count == palette.colors.count }
     var selected: RGB { palette.colors[selection] }
     var prompt = ""
+    static let promptExamples = [
+        "Soft lavender mist over a pine forest",
+        "Bold citrus packaging with a cool blue accent",
+        "A quiet, monochrome ink drawing",
+        "Sunlit sandstone and deep terracotta at dusk",
+    ]
+
+    var hasCustomPrompt: Bool {
+        !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !Self.promptExamples.contains(prompt)
+    }
+
+    func usePromptExample(_ example: String, replacingDraft: Bool = false) {
+        guard availability == .available, !isGenerating, replacingDraft || !hasCustomPrompt else { return }
+        prompt = example
+        failure = nil
+    }
+
     var options = ProjectOptions()
     var exportDirectory: URL?
     var harmony: Harmony? {

@@ -36,7 +36,9 @@ The five positions supply Primary, Secondary, Tertiary, Accent and Complementary
 
 ## Organize and share
 
-Choose **Save Snapshot** (⌘S) to create a separate local copy, even when you reuse a name. Edits after opening a snapshot stay in memory until you save another one. **Edit Details** changes the existing entry. The local Library preserves the five inputs, locks, selection, generation options, package name and all four appearances with their pins. Search by name, collection, module or hex. Return opens a single match. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
+Choose **Save Snapshot** (⌘S) to create a separate local copy, even when you reuse a name. Edits after opening a snapshot stay in memory until you save another one. **Edit Details** changes the existing entry. The local Library preserves the five inputs, locks, selection, generation options, package name and all four appearances with their pins. Search across names, collections, modules and hex values. For example, type “Travel Coast” to find “Coast” in the “Travel” collection. Every word must match. Return opens a single match.
+
+Star a snapshot to enable the **Favorites** filter. Turning it off keeps your search. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
 
 ## Use a theme in Xcode
 
@@ -44,7 +46,7 @@ Choose **Export Design System** (⌥⌘E) to create a dependency-free Swift pack
 
 **Theme snippets** include 5 of 46 roles in standard Light and Dark only. They omit increased-contrast variants and replace system references with fixed sRGB samples. Choose **Export Design System** to keep all roles and adaptive behavior.
 
-Open **Export Snippet → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy SwiftUI** gives you the matching named colors for the app bundle. With the default prefix, use them like this.
+Open **Export Snippet → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy Asset References** copies SwiftUI code that requires those named colors in the app bundle. With the default prefix, use them like this.
 
 ```swift
 Text("Start hike")
@@ -53,7 +55,9 @@ Text("Start hike")
     .background(ChromaTheme.accent, in: .capsule)
 ```
 
-The separate **SwiftUI** export embeds both appearances for iOS 17+ and macOS 14+. Choose either that source or the catalog companion for the same prefix. CSS uses a dark media query and JSON uses light and dark groups. Select **Palette** for the original five swatches in any format.
+Choose **Standalone SwiftUI** for embedded colors without a catalog. Theme output adapts on iOS 17+ and macOS 14+. Use one SwiftUI source per prefix because both declare the same type.
+
+**Copy CSS** gives you custom properties with dark mode overrides. **Copy JSON** gives you color tokens grouped by appearance. For either format or Standalone SwiftUI, the copied text matches the file. Select **Palette** for the original five swatches in any format.
 
 ## Run locally
 
@@ -89,7 +93,11 @@ If the prompt field is unavailable, use Generate. Check Again refreshes model re
 
 ### Prompt controls
 
-Choose **Generation Options** beside Generate in the palette editor. Harmony and selected-base choices work for both local Generate and prompts, including local generation on Macs without Apple Intelligence. With both fixed, Generate repeats the same proposal. Reset Options restores the rotating sequence. Examples appear when prompts are available. You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. The Original option uses the five-swatch harmony with a middle base. The three design directions use that base as the primary unless its slot is locked. Options apply to the next submission.
+Choose **Generation Options** beside Generate in the palette editor. Harmony and selected-base choices work for both local Generate and prompts, including local generation on Macs without Apple Intelligence. With both fixed, Generate repeats the same proposal. Reset Options restores the rotating sequence.
+
+When prompts are available, choose **Examples** beside the description field to fill it without starting a request. Chroma asks before replacing your own text. Choose **Create with AI** or press Return to submit.
+
+You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. The Original option uses the five-swatch harmony with a middle base. The three design directions use that base as the primary unless its slot is locked. Options apply to the next submission.
 
 ## Validate
 

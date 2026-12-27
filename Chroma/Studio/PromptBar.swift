@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PromptBar: View {
     @Bindable var model: StudioModel
+    @State private var replacement: String?
     let review: (DirectionProposal) -> Void
 
     var body: some View {
@@ -10,12 +11,34 @@ struct PromptBar: View {
         case .available:
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    Image(systemName: "sparkles").font(.title3)
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [.indigo, .pink], startPoint: .bottomLeading, endPoint: .topTrailing)
-                        )
-                        .accessibilityHidden(true)
+                    Menu("Examples", systemImage: "sparkles") {
+                        ForEach(StudioModel.promptExamples, id: \.self) { example in
+                            Button(example) {
+                                if model.hasCustomPrompt {
+                                    replacement = example
+                                } else {
+                                    model.usePromptExample(example)
+                                }
+                            }
+                        }
+                    }
+                    .fixedSize()
+                    .disabled(model.isGenerating)
+                    .help("Fill the description without sending it")
+                    .confirmationDialog(
+                        "Replace your description?",
+                        isPresented: Binding(
+                            get: { replacement != nil },
+                            set: { if !$0 { replacement = nil } }
+                        ), titleVisibility: .visible, presenting: replacement
+                    ) { example in
+                        Button("Replace Description", role: .destructive) {
+                            model.usePromptExample(example, replacingDraft: true)
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: { example in
+                        Text(example)
+                    }
                     TextField("Describe a palette, like a quiet ocean at dusk", text: $model.prompt)
                         .textFieldStyle(.plain)
                         .accessibilityLabel("Palette description")

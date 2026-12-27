@@ -16,6 +16,13 @@ final class PaletteLibrary {
         url = directory.appending(path: "Palettes.json")
     }
 
+    func matching(_ query: String, favoritesOnly: Bool) -> [SavedPalette] {
+        let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        return items.filter { item in
+            (!favoritesOnly || item.favorite) && terms.allSatisfy(item.matches)
+        }
+    }
+
     func read() {
         do {
             let data = try Data(contentsOf: url)

@@ -27,6 +27,47 @@ struct StudioModelTests {
     private let intent = PaletteIntent(base: HSL(Palette.sample.colors[1]), harmony: .triadic)
 
     @Test
+    func examplesProtectCustomDraftsAndRequireExplicitSubmission() throws {
+        let model = StudioModel(provider: ControlledProvider())
+        let first = try #require(StudioModel.promptExamples.first)
+        let second = try #require(StudioModel.promptExamples.dropFirst().first)
+        model.usePromptExample(first)
+        model.usePromptExample(second)
+        #expect(model.prompt == second)
+        model.prompt += " at dusk"
+        let custom = model.prompt
+        model.usePromptExample(first)
+        #expect(model.prompt == custom)
+        model.usePromptExample(first, replacingDraft: true)
+        #expect(model.prompt == first && !model.isGenerating)
+        #expect(model.palette == .sample)
+
+        let offline = StudioModel(provider: ControlledProvider(.unavailable(.disabled)))
+        offline.usePromptExample(first)
+        #expect(offline.prompt.isEmpty)
+    }
+
+    @Test
+    func examplesLeavePendingRequestsAloneAndClearOldErrors() async throws {
+        let provider = ControlledProvider()
+        var requests = provider.requests.stream.makeAsyncIterator()
+        let model = StudioModel(provider: provider)
+        let first = try #require(StudioModel.promptExamples.first)
+        let second = try #require(StudioModel.promptExamples.dropFirst().first)
+        model.usePromptExample(first)
+        let pending = try #require(model.submit())
+        let request = try #require(await requests.next())
+        model.usePromptExample(second)
+        #expect(model.prompt == first && !pending.isCancelled)
+        request.resume(throwing: IntentError.refused)
+        await pending.value
+        #expect(model.failure == .refused)
+        model.usePromptExample(second)
+        #expect(model.failure == nil && model.prompt == second)
+        #expect(!model.isGenerating)
+    }
+
+    @Test
     func manualGenerationDoesNotRequireIntelligence() {
         let provider = ControlledProvider(.unavailable(.disabled))
         let a = StudioModel(provider: provider)

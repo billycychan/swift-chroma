@@ -10,13 +10,8 @@ struct LibrarySheet: View {
     @State private var editing: SavedPalette?
     @FocusState private var searching: Bool
 
-    private var results: [SavedPalette] {
-        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return library.items.filter { (!favorites || $0.favorite) && $0.matches(query) }
-    }
-
     var body: some View {
-        let matches = results
+        let matches = library.matching(search, favoritesOnly: favorites)
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("Library").font(.system(.largeTitle, design: .rounded, weight: .bold))
@@ -52,16 +47,20 @@ struct LibrarySheet: View {
                                 open(palette, item: item)
                             }
                         }
-                    Toggle("Favorites", systemImage: "star.fill", isOn: $favorites)
-                        .toggleStyle(.button)
+                    if favorites || library.items.contains(where: \.favorite) {
+                        Toggle("Favorites", systemImage: "star.fill", isOn: $favorites)
+                            .toggleStyle(.button)
+                    }
                 }
                 .controlSize(.large)
                 if matches.isEmpty {
                     ContentUnavailableView {
-                        Label("No matching snapshots", systemImage: "magnifyingglass")
+                        Label(
+                            favorites ? "No matching favorites" : "No matching snapshots",
+                            systemImage: "magnifyingglass")
                     } actions: {
-                        Button("Show All Snapshots") {
-                            search = ""
+                        Button(favorites ? "Turn Off Favorites Filter" : "Show All Snapshots") {
+                            if !favorites { search = "" }
                             favorites = false
                             searching = true
                         }

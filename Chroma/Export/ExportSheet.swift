@@ -56,7 +56,7 @@ struct ExportSheet: View {
     }
 
     private func snippet(_ output: PaletteExport) -> some View {
-        let preview = try? output.render()
+        let snippet = try? output.copySnippet()
         return VStack(alignment: .leading, spacing: 16) {
             if let notice = output.scopeNotice {
                 Label(notice, systemImage: "info.circle")
@@ -86,12 +86,12 @@ struct ExportSheet: View {
                 }
             }
             Group {
-                if let preview {
+                if let snippet {
                     if format == .catalog {
                         CatalogPreview(output: output)
                     } else {
                         ScrollView([.horizontal, .vertical]) {
-                            Text(verbatim: preview)
+                            Text(verbatim: snippet.text)
                                 .font(.body.monospaced())
                                 .textSelection(.enabled)
                                 .padding(16)
@@ -113,16 +113,16 @@ struct ExportSheet: View {
             if let failure {
                 Label(failure, systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
-            } else if preview != nil {
-                guidance.foregroundStyle(.secondary)
+            } else if snippet != nil {
+                guidance.foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                if let copyValue = format == .catalog ? try? output.swiftSource() : preview {
-                    CopyButton(value: copyValue) { status in
+                if let snippet {
+                    CopyButton(value: snippet.text) { status in
                         Label(
-                            status ?? (format == .catalog ? "Copy SwiftUI" : "Copy Code"),
+                            status ?? snippet.title,
                             systemImage: "doc.on.doc")
                     }
                     .help(
@@ -134,7 +134,7 @@ struct ExportSheet: View {
                     Task { await save(output) }
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(preview == nil)
+                .disabled(snippet == nil)
             }
         }
         .onChange(of: prefix) { failure = nil }
@@ -145,7 +145,7 @@ struct ExportSheet: View {
         switch format {
         case .catalog:
             Text(
-                "Add the catalog to your app target in Xcode. Copy SwiftUI gives you matching color properties."
+                "The copied SwiftUI references require this catalog in your app target. For code alone, choose Standalone SwiftUI."
             )
         case .swift:
             useTheme

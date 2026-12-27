@@ -20,15 +20,17 @@ struct SavedPaletteGrid: View {
                     id: \.self
                 ) { group in
                     let items = groups[group] ?? []
-                    HStack {
-                        Text(group.isEmpty ? "Unfiled" : group)
-                            .lineLimit(1)
-                        Text(items.count, format: .number).monospacedDigit()
+                    if !group.isEmpty || groups.count > 1 {
+                        HStack {
+                            Text(group.isEmpty ? "Unfiled" : group)
+                                .lineLimit(1)
+                            Text(items.count, format: .number).monospacedDigit()
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
                     }
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
                     LazyVGrid(
                         columns: [GridItem(.adaptive(minimum: 240), spacing: 18)], spacing: 18
                     ) {

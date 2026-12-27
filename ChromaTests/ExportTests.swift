@@ -126,6 +126,33 @@ func onlyThemeSnippetsDiscloseReducedCoverage(_ format: PaletteExport.Format) th
     #expect(try edited.render() == original.render())
 }
 
+@Test(arguments: [ExportScope.theme, .palette])
+func copyActionsDistinguishCatalogReferencesFromStandaloneFiles(_ scope: ExportScope) throws {
+    let system = DesignSystem(palette: .sample)
+    for format in PaletteExport.Format.allCases {
+        let output = try #require(scope.snippet(for: system, format: format, prefix: "Ocean"))
+        let snippet = try output.copySnippet()
+        if format != .catalog {
+            #expect(try output.render() == snippet.text)
+        }
+        switch format {
+        case .catalog:
+            #expect(snippet.title == "Copy Asset References")
+            for entry in output.entries {
+                #expect(snippet.text.contains("Color(\"\(entry.name)\")"))
+            }
+        case .swift:
+            #expect(snippet.title == "Copy SwiftUI")
+            #expect(snippet.text.contains("Color(.sRGB"))
+            #expect(!snippet.text.contains("Color(\"Ocean"))
+        case .css: #expect(snippet.title == "Copy CSS")
+        case .json: #expect(snippet.title == "Copy JSON")
+        }
+        let invalid = try #require(scope.snippet(for: system, format: format, prefix: "../Unsafe"))
+        #expect(throws: CocoaError.self) { try invalid.copySnippet() }
+    }
+}
+
 @Test func exportScopeSelectsOnlyTheRequestedRepresentation() throws {
     var system = DesignSystem(palette: .sample)
     system.set(.color(.black), for: .surfaceCard, in: .dark)

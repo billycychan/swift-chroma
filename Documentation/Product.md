@@ -13,21 +13,99 @@ Chroma is a local Mac studio for turning colors into an adaptive theme for an Ap
 
 Manual tools work without Apple Intelligence. Chroma has no accounts, analytics, third-party models, cloud library or tracking. Perceptual scales preserve the source and target OKLCH lightness steps. They do not guarantee equal perceived differences. Contrast checks cover opaque pairs. They do not certify an entire interface.
 
-## Decisions that need usage evidence
+## Feature decisions
 
-The repository establishes what each workflow supports. It contains no adoption measurements or observed task outcomes for the choices below. Retain these capabilities for now. The questions below describe research still to do.
+Keep prompts and examples, all existing snippet formats, and optional library organization available. The product decision is to simplify each workflow. Adoption, time saved and effects on quality remain unmeasured.
 
-| Decision | Repository evidence | What would change the decision |
-| --- | --- | --- |
-| Keep prompts optional and deterministic generation independent | [Provider tests](../Packages/ChromaIntelligence/Tests/ChromaIntelligenceTests/ApplePaletteProviderTests.swift) cover validation and availability. [StudioModel](../Chroma/Studio/StudioModel.swift) routes prompt and manual proposals through the same review. | Compare equivalent briefs using Brand, Generate, image and prompt in varied order. Record time to an accepted result, manual corrections and which choices survive export. Give prompts more prominence only if they improve the finished result or reduce effort. Include a Mac without Apple Intelligence. |
-| Keep CSS, JSON, standalone SwiftUI and catalog output alongside the package | [Snippet rendering](../Chroma/Export/PaletteExport.swift) supports several destinations. The [package](Export.md) preserves all roles and native references. [M11](Roadmap.md) explicitly preserves legacy formats. | Observe integration and a second export after an edit. Record which files enter the project and whether reduced scope causes rework. Establish a migration path for any dependent projects before retiring a format. |
-| Keep collections and favorites as optional snapshot metadata | [Library search](../Chroma/Library/LibrarySheet.swift) uses these fields for retrieval. [Library tests](../ChromaTests/LibraryTests.swift) include legacy metadata. | Ask people to find an older variant among similar names. Record library size, retrieval method, time and wrong opens. Simplify controls only if search alone works as well. Preserve stored metadata. |
-| Keep saving explicit | [Project tests](../ChromaTests/ProjectTests.swift) cover reopening and saving separate snapshots. [Storage](../Chroma/Library/PaletteLibrary.swift) writes on explicit changes. | Ask what will return after save, reopen, edit and quit, using disposable work. If expectations diverge, compare an unsaved-work warning with recovery. Decide what may persist and for how long before changing storage. |
+## First Principles Analysis — AI prompts and examples
+
+### 0. Should it exist?
+
+Removing prompts leaves manual generation intact but loses the ability to describe a mood. Removing examples loses editable starting points. Keep both optional.
+
+### 1. The real problem
+
+Someone with a design idea may have no starting hex or harmony. They need to try a description without losing a draft or committing to the result.
+
+### 2. Assumptions challenged
+
+A sample description may help someone get started. That does not mean selecting one grants permission to discard their writing or submit a request. Whether prompts improve finished palettes is unknown.
+
+### 3. Ground truths
+
+- **Technical limit.** The [Apple provider](../Packages/ChromaIntelligence/Sources/ChromaIntelligence/ApplePaletteProvider.swift) depends on device and language availability.
+- **Implementation.** [StudioModel](../Chroma/Studio/StudioModel.swift) captures the prompt at submission. Editing the field cannot change a pending request.
+- **Privacy constraint.** [Project snapshots](../Chroma/Library/ProjectSnapshot.swift) exclude descriptions. Losing the text cannot be remedied by reopening a saved project.
+
+### 4. Solution reasoned upward
+
+Keep examples beside the [prompt field](../Chroma/Studio/PromptBar.swift). Allow switching among examples, ask before replacing custom text and wait for explicit submission. Disable example selection during generation. Harmony and base remain independent controls.
+
+### 5. Conclusion
+
+Protect the draft at the cost of one confirmation when switching away from custom text. Compare equivalent briefs using Brand, Generate, image and prompt in varied order. Record corrections, time to an accepted result and choices retained at export. Include Macs without Apple Intelligence.
+
+## First Principles Analysis — Snippet formats
+
+### 0. Should it exist?
+
+A package alone would remove direct output for stylesheets, token files and SwiftUI projects that embed colors. Keep each destination available.
+
+### 1. The real problem
+
+A developer needs an artifact that works in the destination project. They should know whether the copied code needs accompanying files.
+
+### 2. Assumptions challenged
+
+Two SwiftUI outputs can expose the same names and still require different files. The number of formats implemented tells us nothing about how often each is used.
+
+### 3. Ground truths
+
+- **Technical limit.** [Catalog references](../Chroma/Export/SwiftSource.swift) need matching assets in the app bundle. Standalone SwiftUI embeds color values.
+- **Implementation.** [CSS and JSON](../Chroma/Export/PaletteExport.swift) encode appearance variants differently. CSS uses a media query and JSON uses named groups.
+- **Compatibility constraint.** The [package](Export.md) preserves all roles and native references. Theme snippets flatten five roles to Light and Dark samples.
+
+### 4. Solution reasoned upward
+
+Use one [scope and format picker](../Chroma/Export/ExportSheet.swift) for each export. Name each copy action after its output. Show the asset dependency before copying and use the same text for preview and clipboard in the other formats.
+
+### 5. Conclusion
+
+Keep existing file formats and accept the cost of maintaining their renderers. Observe integration and a second export after an edit. Record which files actually enter the destination project and where reduced scope causes rework.
+
+## First Principles Analysis — Collections and favorites
+
+### 0. Should it exist?
+
+Snapshots survive without grouping, but removing organization would hide saved group membership and the ability to retrieve a marked subset. Retain both as optional metadata.
+
+### 1. The real problem
+
+People need to reopen the intended snapshot even when names are similar. A collection, a color and a star can distinguish otherwise similar results.
+
+### 2. Assumptions challenged
+
+A single search phrase need not occur in one field. An empty collection heading or a filter with no favorites adds a choice without helping distinguish entries. The library size at which organization saves time is unknown.
+
+### 3. Ground truths
+
+- **Implementation.** [SavedPalette](../Chroma/Library/SavedPalette.swift) stores names, colors, collections and favorite status separately.
+- **Compatibility constraint.** [Legacy entries](../ChromaTests/LibraryTests.swift) also carry collection names and favorites.
+- **Technical limit.** The [library](../Chroma/Library/LibrarySheet.swift) opens a result on Return only when exactly one snapshot matches.
+
+### 4. Solution reasoned upward
+
+Let each search word match a different field on the same snapshot and intersect the results with Favorites. Show the filter once a star exists and keep it available while active. Omit a lone Unfiled heading.
+
+### 5. Conclusion
+
+Keep one search field and the existing storage format. Words may match in any order, so a phrase can return more results. Compare retrieval time and wrong opens across library sizes with and without the organization features.
 
 ## Next observations
 
 Begin with the participant’s actual deliverable. Observe where they start and when they consider the task complete before suggesting a tool. Record a task outcome and the observed obstacle separately from the participant’s explanation. Use disposable examples and avoid collecting prompts, images, private project files or library contents.
 
+- Ask what will return after save, reopen, edit and quit. [Saving is explicit](../Chroma/Library/PaletteLibrary.swift). If expectations diverge, compare an unsaved-work warning with recovery and decide what may persist before changing storage.
 - Ask the participant to predict a swatch move, a generated change, a system edit and a table reset. Check whether they can locate and recover the affected role and appearance.
 - Ask which checks the report measured, which examples use samples and what remains to verify on device. Follow through on an unresolved pair in an app.
 - Compare Preview states and Play on a real styling problem. Record issues found only through interaction. Check whether the map, search or a smaller set of roles helps locate the fix.
