@@ -18,6 +18,16 @@ struct WorkspaceTests {
         #expect(system.matching(" ", in: .light) == Token.allCases)
     }
 
+    @Test func searchIncludesSummitComponentsAndHiddenExamples() {
+        let system = DesignSystem(palette: .sample)
+        #expect(system.matching("Start hike", in: .light) == [.actionPrimary, .actionOnPrimary])
+        #expect(system.matching("start hike label", in: .dark) == [.actionOnPrimary])
+        #expect(system.matching("display name", in: .lightHigh) == [.textPlaceholder])
+        #expect(system.matching("swipe bookmark", in: .darkHigh) == [.actionDestructive])
+        #expect(system.matching("Mac sidebar", in: .dark).contains(.selectionForeground))
+        #expect(!system.matching("placeholder #666666", in: .light).contains(.textPlaceholder))
+    }
+
     @Test func inspectionSynchronizesAppearanceWithoutChangingProject() {
         let model = StudioModel(provider: ApplePaletteProvider())
         let original = model.system

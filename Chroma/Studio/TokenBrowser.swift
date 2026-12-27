@@ -7,6 +7,14 @@ extension DesignSystem {
         guard !words.isEmpty else { return Token.allCases }
         return Token.allCases.filter { token in
             var keys = "Theme.\(token.rawValue) \(token.title)"
+            if let usage = token.componentUsage {
+                keys += " " + usage
+                for screen in SummitScreen.allCases where screen.tokens(desktop: true).contains(token) {
+                    keys +=
+                        " " + screen.rawValue + " "
+                        + token.usage(on: screen, desktop: false, session: SummitSession())
+                }
+            }
             if token.group == "action" { keys += " button" }
             if token.group == "text" { keys += " label" }
             if isOverridden(token, mode) { keys += " pinned" }
@@ -39,7 +47,7 @@ struct TokenBrowser: View {
             }.padding(.horizontal, 16).padding(.top, 16)
             HStack(spacing: 5) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Find token or hex", text: $search)
+                TextField("Find role, use or hex", text: $search)
                     .textFieldStyle(.plain).focused($finding)
                     .onSubmit {
                         if let token = matches.first { select(token) }
