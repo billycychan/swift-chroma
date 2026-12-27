@@ -8,6 +8,8 @@ struct AccessibilityReport: View {
     @State private var calculating = false
     @State private var message: String?
     @State private var scratch = false
+    @State private var pair: PairDraft?
+    @State private var pending: DesignSystem?
     @Environment(\.dismiss) private var dismiss
 
     init(model: StudioModel, selected: Bool = false) {
@@ -39,7 +41,10 @@ struct AccessibilityReport: View {
             HStack {
                 Text("Contrast report").font(.title.bold())
                 Spacer()
-                Button("Pair Lab") { scratch = true }.disabled(calculating)
+                Button("Compare Theme…") {
+                    pair = nil
+                    scratch = true
+                }.disabled(calculating)
             }
             Text(
                 "Overall   ·   \(coverage.measured) of \(coverage.total) measured   ·   \(coverage.passed) passed   ·   \(coverage.failed) failed"
@@ -76,15 +81,25 @@ struct AccessibilityReport: View {
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }.padding(22).frame(width: 650).frame(minHeight: 380, idealHeight: 585)
-            .sheet(isPresented: $scratch) {
-                ContrastSheet(
-                    palette: model.palette, selection: model.selection, theme: model.theme,
-                    apply: model.applyComparison)
+            .sheet(
+                isPresented: $scratch,
+                onDismiss: {
+                    draft = pending
+                    pending = nil
+                }
+            ) {
+                if let pair {
+                    PairLab(model: model, pair: pair) { pending = $0 }
+                } else {
+                    ContrastSheet(palette: model.palette, selection: model.selection, theme: model.theme) {
+                        pending = model.comparisonDraft($0)
+                    }
+                }
             }
             .sheet(isPresented: Binding(get: { draft != nil }, set: { if !$0 { draft = nil } })) {
                 if let draft {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Review contrast fixes").font(.title2.bold())
+                        Text("Review contrast changes").font(.title2.bold())
                         SystemChanges(original: system, draft: draft)
                         let pairs = Array(zip(checks, draft.contrastChecks)).filter {
                             $0.0.ratio != $0.1.ratio
@@ -99,13 +114,13 @@ struct AccessibilityReport: View {
                                 }
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }.frame(maxHeight: 110)
-                        Text("These values will be pinned. You can undo all changes together.")
+                        Text("Check pins and automatic changes. You can undo all changes together.")
                             .foregroundStyle(.secondary)
                         HStack {
                             Spacer()
                             Button("Cancel") { self.draft = nil }.keyboardShortcut(.cancelAction)
-                            Button("Apply Fixes") {
-                                model.updateSystem(draft, action: "Repair Contrast")
+                            Button("Apply Changes") {
+                                model.updateSystem(draft, action: "Change Contrast Colors")
                                 self.draft = nil
                             }.keyboardShortcut(.defaultAction)
                         }
@@ -141,6 +156,11 @@ struct AccessibilityReport: View {
                 Text(check.passes == nil ? "Verify on device" : "Pass \(ratio(check))").foregroundStyle(
                     .secondary)
             }
+            Button("Pair Lab", systemImage: "rectangle.split.2x1") {
+                pair = PairDraft(check, in: model.system)
+                scratch = true
+            }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Try this pair in Pair Lab").disabled(
+                calculating)
             Button("Inspect", systemImage: "scope") {
                 model.reveal(check)
                 dismiss()

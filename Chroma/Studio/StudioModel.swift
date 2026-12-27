@@ -192,7 +192,7 @@ final class StudioModel {
         updateSystem(edited, action: "Change Interface Color")
     }
 
-    func applyComparison(_ edited: InterfaceTheme) {
+    func comparisonDraft(_ edited: InterfaceTheme) -> DesignSystem {
         let original = theme
         var result = system
         for dark in [false, true] {
@@ -204,7 +204,7 @@ final class StudioModel {
                 }
             }
         }
-        updateSystem(result, action: "Apply Contrast Comparison")
+        return result
     }
 
     var canResetTheme: Bool {

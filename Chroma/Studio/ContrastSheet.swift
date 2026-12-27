@@ -5,7 +5,7 @@ struct ContrastSheet: View {
     let palette: Palette
     let selection: Int
     let theme: InterfaceTheme
-    let apply: (InterfaceTheme) -> Void
+    let review: (InterfaceTheme) -> Void
     @State private var dark = false
     @State private var foreground: RGB
     @State private var surface: RGB
@@ -13,11 +13,12 @@ struct ContrastSheet: View {
     @State private var customInk: RGB?
     @Environment(\.dismiss) private var dismiss
 
-    init(palette: Palette, selection: Int, theme: InterfaceTheme, apply: @escaping (InterfaceTheme) -> Void) {
+    init(palette: Palette, selection: Int, theme: InterfaceTheme, review: @escaping (InterfaceTheme) -> Void)
+    {
         self.palette = palette
         self.selection = selection
         self.theme = theme
-        self.apply = apply
+        self.review = review
         let color = palette.colors[selection]
         _foreground = State(initialValue: color)
         _surface = State(initialValue: color.contrastingInk)
@@ -38,7 +39,7 @@ struct ContrastSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Contrast Lab").font(.title2.bold())
+                Text("Theme comparison").font(.title2.bold())
                 Spacer()
                 Menu("Start From") {
                     Button("Selected swatch", systemImage: "swatchpalette", action: reset)
@@ -67,6 +68,10 @@ struct ContrastSheet: View {
                             surface: surface.contrastingInk)
                     }
                     Divider()
+                    Text(
+                        "Sample only. Review changes to text, surface, accent and its label. The background stays unchanged."
+                    )
+                    .foregroundStyle(.secondary)
                     results
                 }
             }
@@ -81,8 +86,8 @@ struct ContrastSheet: View {
                 .fixedSize()
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Apply Colors") {
-                    apply(draft)
+                Button("Review Changes…") {
+                    review(draft)
                     dismiss()
                 }
                 .disabled(draft == theme)
@@ -227,6 +232,91 @@ struct ContrastSheet: View {
         }
         .font(.caption.weight(.medium))
         .accessibilityLabel("\(level), \(passes ? "pass" : "fail")")
+    }
+}
+
+struct PairDraft {
+    let check: ContrastCheck
+    private let original: DesignSystem
+    var foreground: RGB
+    var background: RGB
+
+    init(_ check: ContrastCheck, in system: DesignSystem) {
+        self.check = check
+        original = system
+        foreground = system.preview(check.foreground, check.appearance)
+        background = system.preview(check.background, check.appearance)
+    }
+
+    var result: DesignSystem {
+        var draft = original
+        // Resolve the backing color first. An automatic label may already follow it.
+        for (token, color) in [(check.background, background), (check.foreground, foreground)] {
+            if color != draft.preview(token, check.appearance) {
+                draft.set(.color(color), for: token, in: check.appearance)
+            }
+        }
+        return draft
+    }
+}
+
+struct PairLab: View {
+    let model: StudioModel
+    @State var pair: PairDraft
+    let review: (DesignSystem) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let check = pair.check
+        let ratio = pair.foreground.contrastRatio(with: pair.background)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Pair Lab · \(check.appearance.title)").font(.title2.bold())
+            HStack {
+                picker(check.foreground, selection: $pair.foreground)
+                Button("Swap colors", systemImage: "arrow.left.arrow.right") {
+                    (pair.foreground, pair.background) = (pair.background, pair.foreground)
+                }.labelStyle(.iconOnly)
+                picker(check.background, selection: $pair.background)
+            }
+            Text("Field notes").font(.title.bold()).foregroundStyle(pair.foreground.display)
+                .frame(maxWidth: .infinity, minHeight: 90)
+                .background(pair.background.display, in: .rect(cornerRadius: 12))
+            Text(
+                "Sample \(ratio, format: .number.precision(.fractionLength(2)))∶1 · target \(check.minimum.formatted())∶1"
+            )
+            .monospacedDigit()
+            if check.ratio == nil {
+                Text(
+                    "System colors use illustrative samples. Verify on device. Changing a system color pins a fixed RGB value."
+                )
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
+                Button("Reset") { pair = PairDraft(check, in: model.system) }
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Review Changes…") {
+                    review(pair.result)
+                    dismiss()
+                }.disabled(pair.result == model.system).keyboardShortcut(.defaultAction)
+            }
+        }.padding(22).frame(width: 510)
+    }
+
+    private func picker(_ token: Token, selection: Binding<RGB>) -> some View {
+        VStack(alignment: .leading) {
+            Text(token.rawValue).font(.callout.monospaced())
+            Menu(selection.wrappedValue.hex) {
+                let options =
+                    [model.system.preview(token, pair.check.appearance)] + model.palette.colors + [
+                        .black, .white,
+                    ]
+                ForEach(options.indices, id: \.self) { index in
+                    let label = index == 0 ? "Original" : options[index].shadeName
+                    Button("\(label) · \(options[index].hex)") { selection.wrappedValue = options[index] }
+                }
+            }.accessibilityLabel("Choose \(token.title)")
+        }
     }
 }
 

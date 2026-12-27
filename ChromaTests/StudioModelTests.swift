@@ -288,6 +288,26 @@ extension StudioModelTests {
     }
 
     @Test
+    func pairLabPreservesUnchangedSystemReferencesAndScopesEditsToTheReportRow() throws {
+        let model = StudioModel(provider: ControlledProvider())
+        model.setToken(.system, for: .textPrimary, in: .darkHigh)
+        let original = model.system
+        for check in original.contrastChecks {
+            #expect(PairDraft(check, in: original).result == original)
+        }
+        let check = try #require(
+            original.contrastChecks.first {
+                $0.foreground == .textPrimary && $0.background == .surfaceCard && $0.appearance == .darkHigh
+            })
+        var pair = PairDraft(check, in: original)
+        pair.background = pair.background.contrastingInk
+        var expected = original
+        expected.set(.color(pair.background), for: .surfaceCard, in: .darkHigh)
+        #expect(pair.result == expected)
+        #expect(model.system == original)
+    }
+
+    @Test
     func comparisonAndSavedAppearancesUndoAsSingleChanges() {
         let model = StudioModel(provider: ControlledProvider())
         let initial = model.theme
@@ -300,7 +320,7 @@ extension StudioModelTests {
         manager.groupsByEvent = false
         model.undoManager = manager
         manager.beginUndoGrouping()
-        model.applyComparison(comparison)
+        model.updateSystem(model.comparisonDraft(comparison), action: "Change Contrast Colors")
         manager.endUndoGrouping()
         #expect(model.theme == comparison)
         manager.undo()
