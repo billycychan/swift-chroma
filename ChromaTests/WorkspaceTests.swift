@@ -113,6 +113,25 @@ struct SummitTests {
 
 @MainActor
 struct ContrastInspectionTests {
+    @Test func deviceChecklistsIncludeOnlyUnmeasuredPairsOnceInTheirAppearance() throws {
+        var system = DesignSystem(palette: .sample)
+        system.set(.color(.black), for: .textPrimary, in: .light)
+        system.set(.color(.white), for: .surfaceCard, in: .light)
+        let checks = system.contrastChecks
+        let groups = DeviceChecklist.groups(checks)
+        #expect(groups.map(\.id) == Appearance.allCases)
+        #expect(groups.flatMap(\.checks).count == ContrastCoverage(checks).needsVerification)
+        #expect(Set(groups.flatMap(\.checks)) == Set(checks.filter { $0.ratio == nil }))
+        #expect(DeviceChecklist.groups(checks.filter { $0.ratio != nil }).isEmpty)
+        for group in groups {
+            #expect(group.checks.allSatisfy { $0.appearance == group.id })
+            #expect(group.text.hasPrefix("Verify on device · \(group.id.title)"))
+            #expect(group.text.split(separator: "\n").count == group.checks.count + 1)
+            let row = try #require(group.checks.first)
+            #expect(group.text.contains("- [ ] \(row.foreground.rawValue) on \(row.background.rawValue)"))
+        }
+    }
+
     @Test func conditionalElementsRevealWithoutChangingSession() throws {
         let model = StudioModel(provider: ApplePaletteProvider())
         model.summit.favorites.removeAll()

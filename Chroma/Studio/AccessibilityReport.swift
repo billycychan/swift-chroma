@@ -1,6 +1,25 @@
 import ChromaCore
 import SwiftUI
 
+struct DeviceChecklist: Identifiable {
+    let id: Appearance
+    let checks: [ContrastCheck]
+
+    static func groups(_ checks: [ContrastCheck]) -> [Self] {
+        Appearance.allCases.compactMap { mode in
+            let pending = checks.filter { $0.appearance == mode && $0.ratio == nil }
+            return pending.isEmpty ? nil : Self(id: mode, checks: pending)
+        }
+    }
+
+    var text: String {
+        let rows = checks.map {
+            "- [ ] \($0.foreground.rawValue) on \($0.background.rawValue) · target \($0.minimum.formatted())∶1"
+        }
+        return (["Verify on device · \(id.title)"] + rows).joined(separator: "\n")
+    }
+}
+
 struct AccessibilityReport: View {
     let model: StudioModel
     @State private var draft: DesignSystem?
@@ -62,9 +81,26 @@ struct AccessibilityReport: View {
             }.pickerStyle(.segmented).labelsHidden()
             let shown = checks.filter { filter.includes($0, selection: model.inspectedToken) }
             List {
-                ForEach([false, true], id: \.self) { other in
-                    ForEach(shown.filter { ($0.passes != false) == other }, id: \.self) { check in
-                        row(check)
+                if filter == .runtime {
+                    ForEach(DeviceChecklist.groups(shown)) { group in
+                        Section {
+                            ForEach(group.checks, id: \.self) { check in row(check) }
+                        } header: {
+                            HStack {
+                                Text("\(group.id.title) · \(group.checks.count) to verify")
+                                Spacer()
+                                CopyButton(value: group.text) { status in
+                                    Label(status ?? "Copy checklist", systemImage: "doc.on.doc")
+                                }.buttonStyle(.borderless).accessibilityHint(
+                                    "Copy the \(group.id.title) checklist")
+                            }
+                        }
+                    }
+                } else {
+                    ForEach([false, true], id: \.self) { other in
+                        ForEach(shown.filter { ($0.passes != false) == other }, id: \.self) { check in
+                            row(check)
+                        }
                     }
                 }
             }.overlay {
