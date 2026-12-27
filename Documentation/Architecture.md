@@ -94,6 +94,8 @@ Summit shares an ephemeral session across both canvases and reads the active Des
 
 In inspect mode separate hit areas expose ink, fill, dividers and card edges. In interaction mode the controls update the example session only. The map, inspector and canvas share SummitPaint. AppKit references resolve with the requested NSAppearance. Translucent samples use a stable window-colored backing in the map and their actual surface in the preview. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
 
+The Semantic Color Gallery shares the live design system and appearance controls with Summit. The scenarios use AppKit color references in the selected appearance and keep their own inspection and navigation state. Each scene tree describes the painted roles on its elements and drives both rendering and role lookup. The inspector reveals an element from that tree, preferring the current scenario when it has a placement. Coverage is checked against the complete token list, including direct placements for brand colors.
+
 ## Contrast evaluation
 
 Inspecting a report row prefers a screen using both roles. While highlighting a conditional control, Summit uses a temporary example with the relevant badge, placeholder or swipe action exposed. Hiding highlights restores the interactive session, including filters, saved trails and typed text.

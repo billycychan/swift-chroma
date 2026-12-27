@@ -13,7 +13,7 @@ struct TokenMap: View {
     }
 
     var body: some View {
-        let visible = model.visibleTokens
+        let visible = model.canvasVisibleTokens
         VStack(spacing: 0) {
             HStack(spacing: 7) {
                 Text("Colors").font(.title2.bold())
@@ -24,7 +24,7 @@ struct TokenMap: View {
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 13)
-            .help("A dot marks each color visible in Summit.")
+            .help("A dot marks each color used in the current \(model.canvas.rawValue) scene.")
             Divider()
             GeometryReader { proxy in
                 let width = floor((proxy.size.width - 80) / 7)
@@ -57,30 +57,40 @@ struct TokenMap: View {
                     }.contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .help("Open the inspector and find this color in Summit")
+                .help("Open the inspector and find this color")
                 .popover(isPresented: $showingInspector, arrowEdge: .trailing) {
                     TokenInspector(model: model).frame(width: 284, height: 430)
                         .onChange(of: model.example?.token) { showingInspector = false }
+                        .onChange(of: model.gallery.reveal) { showingInspector = false }
                 }
             } else {
                 readout
             }
         }
         .padding(.horizontal, 13)
-        .defaultFocus($focused, model.inspectedToken)
+        .defaultFocus($focused, model.canvasToken)
         .onChange(of: focused) {
-            model.hoveredToken = focused == model.inspectedToken ? nil : focused
+            if model.canvas == .gallery {
+                model.gallery.focused = focused
+            } else {
+                model.hoveredToken = focused == model.inspectedToken ? nil : focused
+            }
         }
         .onChange(of: model.tokenRevealRequest) {
-            model.hoveredToken = nil
+            model.canvasHoveredToken = nil
             focused = nil
         }
-        .onDisappear { model.hoveredToken = nil }
+        .onChange(of: model.canvas) { focused = nil }
+        .onDisappear {
+            model.canvasHoveredToken = nil
+            model.gallery.focused = nil
+        }
     }
 
     private var readout: some View {
-        let token = model.hoveredToken ?? model.inspectedToken
-        let paint = SummitPaint(model.system, token, model.appearance, desktop: model.desktop)
+        let token =
+            (model.canvas == .gallery ? model.gallery.activeToken : model.hoveredToken) ?? model.canvasToken
+        let paint = SummitPaint(model.system, token, model.appearance, desktop: model.canvasPaintsMac)
         return HStack(spacing: 10) {
             RoundedRectangle(cornerRadius: 7).fill(paint.swatch).stroke(.primary.opacity(0.14))
                 .frame(width: 28, height: 28)
@@ -96,15 +106,19 @@ struct TokenMap: View {
     }
 
     private func swatch(_ token: Token, visible: Bool, size: CGFloat) -> some View {
-        let selected = model.inspectedToken == token
-        let hovering = model.hoveredToken == token
+        let selected = model.canvasToken == token
+        let hovering = model.canvasHoveredToken == token
         let pinned = model.system.isOverridden(token, model.appearance)
-        let paint = SummitPaint(model.system, token, model.appearance, desktop: model.desktop)
+        let paint = SummitPaint(model.system, token, model.appearance, desktop: model.canvasPaintsMac)
         let label = "\(token.group.capitalized) · \(token.title)"
         let usage = token == .brandPrimary ? "Primary action and tint source" : token.componentUsage
-        let detail = visible ? "In view" : token.macOnly ? "Mac" : usage ?? "Theme only"
+        let detail =
+            visible
+            ? "In view"
+            : model.canvas == .gallery
+                ? "Available in another scenario" : token.macOnly ? "Mac" : usage ?? "Theme only"
         return Button {
-            model.inspect(token, in: model.appearance, revealInBrowser: false)
+            model.inspectCanvas(token, in: model.appearance, revealInBrowser: false)
             if compact && !visible { showingInspector = true }
         } label: {
             VStack(spacing: 4) {
@@ -143,9 +157,9 @@ struct TokenMap: View {
         }
         .onHover { inside in
             if inside {
-                model.hoveredToken = token
-            } else if model.hoveredToken == token {
-                model.hoveredToken = nil
+                model.canvasHoveredToken = token
+            } else if model.canvasHoveredToken == token {
+                model.canvasHoveredToken = nil
             }
         }
         .accessibilityLabel(label)

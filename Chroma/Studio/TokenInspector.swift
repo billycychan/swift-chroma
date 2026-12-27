@@ -17,10 +17,10 @@ struct TokenInspector: View {
     @State private var editing = false
     @State private var reporting = false
     @State private var family: BrandFamily = .primary
-    private var token: Token { model.inspectedToken }
+    private var token: Token { model.canvasToken }
     private var mode: Appearance { model.appearance }
     private var system: DesignSystem { model.system }
-    private var paint: SummitPaint { SummitPaint(system, token, mode, desktop: model.desktop) }
+    private var paint: SummitPaint { SummitPaint(system, token, mode, desktop: model.canvasPaintsMac) }
     private var sample: RGB { paint.rgb }
     @State private var position = ScrollPosition(edge: .top)
 
@@ -49,7 +49,14 @@ struct TokenInspector: View {
                         .background(paint.swatch, in: .rect(cornerRadius: 13))
                         .overlay { RoundedRectangle(cornerRadius: 13).stroke(.primary.opacity(0.1)) }
                 }.buttonStyle(.plain).help("Edit \(mode.title) color").draggable(sample.hex)
-                SummitUsage(model: model)
+                if model.canvas == .summit {
+                    SummitUsage(model: model)
+                }
+                Button("Show in Gallery", systemImage: "rectangle.on.rectangle") {
+                    model.showInGallery(token)
+                }
+                .buttonStyle(.link)
+                .help("Reveal this color in a gallery scenario")
                 Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Appearances").font(.headline)
@@ -90,7 +97,7 @@ struct TokenInspector: View {
 
     private func appearanceRow(_ variant: Appearance) -> some View {
         let selected = mode == variant
-        let paint = SummitPaint(system, token, variant, desktop: model.desktop)
+        let paint = SummitPaint(system, token, variant, desktop: model.canvasPaintsMac)
         let value = system[token, variant] == .system ? "System" : paint.value
         let pinned = system.isOverridden(token, variant)
         return Button {

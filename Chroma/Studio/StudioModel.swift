@@ -12,6 +12,16 @@ final class StudioModel {
     var increasedContrast = false
     var comparing = false
     var focusedCanvas = false
+    var canvas = StudioCanvas.summit {
+        didSet {
+            if canvas != oldValue {
+                hoveredToken = nil
+                gallery.hovered = nil
+                gallery.focused = nil
+            }
+        }
+    }
+    var gallery = GalleryInspection()
     var screen = SummitScreen.detail {
         didSet { if screen != oldValue { example = nil } }
     }
@@ -28,7 +38,7 @@ final class StudioModel {
     var example: (screen: SummitScreen, desktop: Bool, token: Token)?
     var hoveredToken: Token?
     var inspectedToken: Token = .actionPrimary
-    private(set) var tokenRevealRequest = 0
+    var tokenRevealRequest = 0
     var appearance: Appearance {
         get {
             darkPreview ? (increasedContrast ? .darkHigh : .dark) : (increasedContrast ? .lightHigh : .light)
@@ -197,7 +207,7 @@ final class StudioModel {
     func rename(_ name: String) { title = name }
 
     func inspectThemeRole(_ role: ThemeRole, dark: Bool) {
-        inspect(role.token, in: dark ? .dark : .light)
+        inspectCanvas(role.token, in: dark ? .dark : .light)
     }
 
     func setColor(_ color: RGB, for role: ThemeRole, dark: Bool) {

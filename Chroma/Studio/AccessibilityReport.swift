@@ -79,7 +79,7 @@ struct AccessibilityReport: View {
             Picker("Checks", selection: $filter) {
                 ForEach(Filter.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
             }.pickerStyle(.segmented).labelsHidden()
-            let shown = checks.filter { filter.includes($0, selection: model.inspectedToken) }
+            let shown = checks.filter { filter.includes($0, selection: model.canvasToken) }
             List {
                 if filter == .runtime {
                     ForEach(DeviceChecklist.groups(shown)) { group in
@@ -226,6 +226,7 @@ struct AccessibilityReport: View {
 extension StudioModel {
     /// Prefer an example where the selected ink and its background both occur.
     func reveal(_ check: ContrastCheck) {
+        canvas = .summit
         example = nil
         if check.foreground.macOnly || check.background.macOnly { desktop = true }
         inspect(check.foreground, in: check.appearance)

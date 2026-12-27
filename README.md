@@ -134,6 +134,12 @@ Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Op
 
 The iPhone illustration uses representative system swatches. The desktop canvas resolves AppKit references in a matching appearance. Layouts are rendered locally in SwiftUI. Check real materials, device settings and accessibility behavior in the destination app.
 
+## Explore the Semantic Color Gallery
+
+Choose **Gallery** beside **Summit** and select **Account settings**, **Delete confirmation** or **Sync status**. The three scenarios show all 46 roles in context, including focus and selection in a form, actions in a dialog, and brand and status colors in an activity panel. Use the appearance controls or **Compare** to see the same scenario in light and dark, with or without increased contrast.
+
+Hover or focus a swatch in **Colors** to outline matching elements and reveal the role label. Click an element to select its role and appearance. Choose **Show in Gallery** in the inspector to find a role in the current scenario or open one that uses it. Clear inspection with Escape. Use **Focus Canvas** (⌥⌘F) for more room.
+
 ## Customize the workspace
 
 Open **Chroma → Settings** (⌘,). **Neutral workspace** uses a solid background without glow or grid. Turn it off to restore your preferences. Choose **Solid**, **Frosted**, **Glass** or **Clear**. Background visibility controls how much of the desktop or windows behind Chroma shows through. Wallpaper lighting darkens or brightens that backdrop inside Chroma. Adjust the palette glow or turn off the canvas grid independently. **Reset** restores Frosted and the default lighting. macOS Reduce Transparency uses a solid workspace.

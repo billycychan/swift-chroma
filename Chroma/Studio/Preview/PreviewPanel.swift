@@ -7,32 +7,44 @@ struct PreviewPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Picker("Canvas", selection: $model.canvas) {
+                ForEach(StudioCanvas.allCases, id: \.self) { canvas in
+                    Text(canvas.rawValue).tag(canvas)
+                }
+            }
+            .labelsHidden().pickerStyle(.segmented).fixedSize()
+            .padding(.top, 10)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    screen
+                    scenePicker
                     controls
                 }
                 VStack {
-                    screen
+                    scenePicker
                     controls
                 }
             }
             .padding(9)
             .background { StudioPanel(radius: 17) }
-            .padding(.horizontal, 12).padding(.top, 10)
-            if let example = model.example {
-                Button {
-                    model.stopHighlighting()
-                } label: {
-                    Label(
-                        "Return to \(example.desktop ? "Mac" : "iPhone") · \(example.screen.rawValue)",
-                        systemImage: "arrow.uturn.backward")
+            .padding(.horizontal, 12).padding(.top, 6)
+            if model.canvas == .gallery {
+                galleryInspection
+                GalleryCanvas(model: model)
+            } else {
+                if let example = model.example {
+                    Button {
+                        model.stopHighlighting()
+                    } label: {
+                        Label(
+                            "Return to \(example.desktop ? "Mac" : "iPhone") · \(example.screen.rawValue)",
+                            systemImage: "arrow.uturn.backward")
+                    }
+                    .keyboardShortcut(.cancelAction)
+                    .help("Return to your Summit session (Esc)")
+                    .padding(.top, 8)
                 }
-                .keyboardShortcut(.cancelAction)
-                .help("Return to your Summit session (Esc)")
-                .padding(.top, 8)
+                devices
             }
-            devices
         }
         .background {
             let canvas = style.effective
@@ -83,6 +95,46 @@ struct PreviewPanel: View {
         }
     }
 
+    @ViewBuilder private var scenePicker: some View {
+        if model.canvas == .gallery {
+            Picker(
+                "Scenario",
+                selection: Binding(
+                    get: { model.gallery.scenario },
+                    set: { scenario in
+                        model.gallery.scenario = scenario
+                        model.gallery.reveal = nil
+                        model.clearGalleryInspection()
+                    })
+            ) {
+                ForEach(GalleryScenario.allCases, id: \.self) { scenario in
+                    Text(scenario.rawValue).tag(scenario)
+                }
+            }.labelsHidden().fixedSize()
+        } else {
+            screen
+        }
+    }
+
+    private var galleryInspection: some View {
+        HStack(spacing: 6) {
+            if let token = model.gallery.activeToken, model.gallery.scenario.scene.roles.contains(token) {
+                Text(token.rawValue).font(.caption.monospaced())
+            }
+            if model.gallery.highlighting {
+                Button("Clear Inspection", systemImage: "xmark.circle.fill") {
+                    model.clearGalleryInspection()
+                }
+                .keyboardShortcut(.cancelAction)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.plain)
+                .help("Clear inspection (Esc)")
+            }
+        }
+        .frame(height: 21)
+        .padding(.top, 3)
+    }
+
     private var screen: some View {
         Picker("Screen", selection: $model.screen) {
             ForEach(SummitScreen.allCases, id: \.self) { item in
@@ -93,10 +145,12 @@ struct PreviewPanel: View {
 
     private var controls: some View {
         HStack {
-            Picker("Device", selection: $model.desktop) {
-                Label("iPhone", systemImage: "iphone").tag(false)
-                Label("Mac", systemImage: "desktopcomputer").tag(true)
-            }.pickerStyle(.segmented).frame(width: 84)
+            if model.canvas == .summit {
+                Picker("Device", selection: $model.desktop) {
+                    Label("iPhone", systemImage: "iphone").tag(false)
+                    Label("Mac", systemImage: "desktopcomputer").tag(true)
+                }.pickerStyle(.segmented).frame(width: 84)
+            }
             Picker("Appearance", selection: $model.darkPreview) {
                 Label("Light", systemImage: "sun.max.fill").tag(false)
                 Label("Dark", systemImage: "moon.fill").tag(true)
@@ -106,18 +160,24 @@ struct PreviewPanel: View {
                 .help("Compare Light and Dark side by side (⇧⌘P)")
             Toggle("Increase Contrast", systemImage: "circle.lefthalf.filled", isOn: $model.increasedContrast)
                 .help("Increase Contrast")
-            if model.interacting {
-                Button("Pause", systemImage: "pause.fill") { model.interacting = false }
-                    .help("Pause to inspect colors")
-            } else {
-                Menu("Preview states", systemImage: "rectangle.stack") {
-                    ForEach(SummitExample.allCases, id: \.self) { state in
-                        Button(state.rawValue) { model.showExample(state) }
-                    }
-                    Divider()
-                    Button("Play", systemImage: "play.fill") { model.interacting = true }
-                }.help("Show an example or play with Summit controls")
+            if model.canvas == .summit {
+                summitControls
             }
         }.toggleStyle(.button).labelStyle(.iconOnly).labelsHidden().fixedSize()
+    }
+
+    @ViewBuilder private var summitControls: some View {
+        if model.interacting {
+            Button("Pause", systemImage: "pause.fill") { model.interacting = false }
+                .help("Pause to inspect colors")
+        } else {
+            Menu("Preview states", systemImage: "rectangle.stack") {
+                ForEach(SummitExample.allCases, id: \.self) { state in
+                    Button(state.rawValue) { model.showExample(state) }
+                }
+                Divider()
+                Button("Play", systemImage: "play.fill") { model.interacting = true }
+            }.help("Show an example or play with Summit controls")
+        }
     }
 }

@@ -60,7 +60,7 @@ struct TokenBrowser: View {
             ScrollViewReader { proxy in
                 List(
                     selection: Binding<Token?>(
-                        get: { model.inspectedToken },
+                        get: { model.canvasToken },
                         set: { token in
                             if let token { select(token) }
                         })
@@ -77,7 +77,7 @@ struct TokenBrowser: View {
                     }
                 }.listStyle(.sidebar).scrollContentBackground(.hidden)
                     .onChange(of: model.tokenRevealRequest, initial: true) {
-                        let token = model.inspectedToken
+                        let token = model.canvasToken
                         if matches.contains(token) {
                             pendingReveal = nil
                             proxy.scrollTo(token)
@@ -108,7 +108,7 @@ struct TokenBrowser: View {
 
     private func select(_ token: Token) {
         pendingReveal = nil
-        model.inspect(token, in: model.appearance, revealInBrowser: false)
+        model.inspectCanvas(token, in: model.appearance, revealInBrowser: false)
         finding = false
         didSelect()
     }
@@ -117,7 +117,7 @@ struct TokenBrowser: View {
         let mode = model.appearance
         return HStack {
             RoundedRectangle(cornerRadius: 5).fill(
-                SummitPaint(model.system, token, mode, desktop: model.desktop).swatch
+                SummitPaint(model.system, token, mode, desktop: model.canvasPaintsMac).swatch
             )
             .stroke(.primary.opacity(0.14)).frame(width: 17, height: 17)
             Text(token.title).lineLimit(1).minimumScaleFactor(0.83)
