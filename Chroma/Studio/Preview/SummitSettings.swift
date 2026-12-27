@@ -49,9 +49,9 @@ extension DevicePreview {
                         }
                     }
                 }.padding(12)
-                paint(.separatorStandard).frame(height: 1)
+                divider()
                 setting("Offline maps", icon: "map.fill", token: .statusSuccess, value: $model.summit.offline)
-                paint(.separatorStandard).frame(height: 1)
+                divider()
                 setting(
                     "Trail alerts", icon: "bell.fill", token: .statusInformation, value: $model.summit.alerts)
             }
@@ -70,7 +70,7 @@ extension DevicePreview {
                     }
                     element(.textSecondary) { Text("\(session.favorites.count)  ›") }
                 }.padding(12)
-                paint(.separatorStandard).frame(height: 1)
+                divider()
                 element(.actionDestructive, action: { model.summit.favorites.removeAll() }) {
                     Label("Clear bookmarks", systemImage: "trash").frame(
                         maxWidth: .infinity, alignment: .leading
@@ -85,7 +85,8 @@ extension DevicePreview {
             element(.textSecondary) { Text(title.uppercased()).tracking(0.7).font(.caption.weight(.medium)) }
                 .padding(.leading, 8)
             VStack(spacing: 0) { content() }
-                .background { paint(.backgroundGroupedSecondary) }.clipShape(.rect(cornerRadius: 12))
+                .background { paint(.backgroundGroupedSecondary, radius: 12) }.clipShape(
+                    .rect(cornerRadius: 12))
         }
     }
 

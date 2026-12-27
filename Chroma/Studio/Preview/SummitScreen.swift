@@ -22,14 +22,14 @@ enum SummitScreen: String, CaseIterable {
         }
     }
 
+    static let desktopOnly: Set<Token> = [
+        .selectionBackground, .selectionForeground, .surfaceSecondary, .surfaceElevated,
+    ]
+
     /// Includes controls revealed by interacting with the example.
     func tokens(desktop: Bool) -> Set<Token> {
         var result: Set<Token> = [.textPrimary, .textSecondary, .actionTint, .separatorStandard]
-        if desktop {
-            result.formUnion([
-                .selectionBackground, .selectionForeground, .surfaceSecondary, .surfaceElevated,
-            ])
-        }
+        if desktop { result.formUnion(Self.desktopOnly) }
         switch self {
         case .list:
             result.formUnion([
@@ -47,6 +47,31 @@ enum SummitScreen: String, CaseIterable {
                 .backgroundGrouped, .backgroundGroupedSecondary, .actionDestructive,
                 .textPlaceholder, .statusInformation, .statusSuccess, .brandSecondary,
             ])
+        }
+        return result
+    }
+
+    /// Start with the screen inventory, then remove roles absent from this particular scene.
+    func visibleTokens(in session: SummitSession, desktop: Bool) -> Set<Token> {
+        var result = tokens(desktop: desktop)
+        switch self {
+        case .detail:
+            result.subtract(Trail.routes.map(\.state))
+            result.insert(session.route.state)
+        case .list:
+            let trails = session.filtered
+            result.subtract(Trail.routes.map(\.state))
+            result.remove(.actionDestructive)
+            if trails.isEmpty && !desktop { result.remove(.separatorStandard) }
+            for trail in trails {
+                let revealed = !desktop && session.revealed == trail.id
+                if !revealed { result.insert(trail.state) }
+                if (desktop || revealed) && session.favorites.contains(trail.id) {
+                    result.insert(.actionDestructive)
+                }
+            }
+        case .settings:
+            if !session.name.isEmpty { result.remove(.textPlaceholder) }
         }
         return result
     }

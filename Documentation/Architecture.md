@@ -80,13 +80,17 @@ The authoritative studio state is a DesignSystem value. Every token has a stable
 
 The token browser, canvas, inspector, palette editor and package export read one window-owned StudioModel. Search, selection, appearance, comparison and panel visibility stay outside project history. Inspecting a component selects its token and appearance without changing the system. A committed edit, drop, tone or reset follows the same undo path. Search indexes the resolved values for the active appearance and excludes illustrative RGB samples for native references.
 
-Selecting a row or submitting a search in Colors keeps the list in place. Inspection from the canvas or contrast report reveals the token with minimal scrolling. If a search hides that token, the browser clears the search before revealing it.
+The Colors map groups all 46 roles in declaration order. Search opens in a separate popover. In compact windows the map remains visible and the inspector moves into a popover. Hover and keyboard focus temporarily outline the corresponding elements without changing the active selection. The canvas and inspector use token identity even when two resolved values match.
+
+Workspace material, visibility, lighting, palette glow and grid are app preferences. A clear window background lets AppKit composite the desktop behind the workspace. Frosted and Glass use behind-window blending. Clear omits the blur. Reduce Transparency forces a solid workspace without discarding preferences. The background and panels sit behind color samples and device content. These settings stay outside StudioModel, undo, saved projects and export.
 
 ## Preview
 
 Summit uses the same daylight illustration and thumbnail crops in every palette and appearance. The artwork is independent of semantic tokens. Interface controls, surfaces and text still resolve through the active design system.
 
-Summit shares an ephemeral session across both canvases and reads the active DesignSystem on every edit. The three screens share semantic components and have distinct desktop and phone layouts. A screen inventory drives inspector links and includes conditional content. In inspect mode separate hit areas expose ink and fill. In interaction mode the controls update the example session only. Native AppKit references are resolved with the requested NSAppearance. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
+Summit shares an ephemeral session across both canvases and reads the active DesignSystem on every edit. The three screens share semantic components and have distinct desktop and phone layouts. A screen inventory drives inspector links and includes conditional content. The in-view dots narrow that inventory to the active route, filtered rows, bookmark actions and name field. The phone layouts use 21 roles across states and Mac adds four. Roles without placements are identified separately, including brand inputs that drive unpinned actions.
+
+In inspect mode separate hit areas expose ink, fill, dividers and card edges. In interaction mode the controls update the example session only. The map, inspector and canvas share SummitPaint. AppKit references resolve with the requested NSAppearance. Translucent samples use a stable window-colored backing in the map and their actual surface in the preview. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
 
 ## Contrast evaluation
 

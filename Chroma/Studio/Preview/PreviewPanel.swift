@@ -3,45 +3,45 @@ import SwiftUI
 
 struct PreviewPanel: View {
     @Bindable var model: StudioModel
-    private var comparing: Bool { model.comparing }
+    private var style = StudioAppearance()
 
     var body: some View {
         VStack(spacing: 0) {
             ViewThatFits(in: .horizontal) {
-                HStack {
+                HStack(spacing: 12) {
                     screen
-                    Spacer()
                     controls
                 }
                 VStack {
                     screen
                     controls
                 }
-            }.padding(12)
-            ScrollView([.horizontal, .vertical]) {
-                HStack(spacing: 28) {
-                    if comparing {
-                        DevicePreview(model: model, dark: false)
-                        DevicePreview(model: model, dark: true)
-                    } else {
-                        DevicePreview(model: model, dark: model.darkPreview)
-                    }
+            }
+            .padding(9)
+            .background { StudioPanel(radius: 17) }
+            .padding(.horizontal, 12).padding(.top, 10)
+            if let example = model.example {
+                Button {
+                    model.stopHighlighting()
+                } label: {
+                    Label(
+                        "Return to \(example.desktop ? "Mac" : "iPhone") · \(example.screen.rawValue)",
+                        systemImage: "arrow.uturn.backward")
                 }
-                .padding(.horizontal, 24)
-                .containerRelativeFrame(.vertical) { length, _ in max(model.desktop ? 536 : 624, length) }
-            }.scrollBounceBehavior(.basedOnSize)
-                .defaultScrollAnchor(.center, for: .alignment)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .keyboardShortcut(.cancelAction)
+                .help("Return to your Summit session (Esc)")
+                .padding(.top, 8)
+            }
+            devices
         }
         .background {
-            ZStack {
-                Color(nsColor: .windowBackgroundColor)
-                LinearGradient(
-                    colors: [
-                        model.palette.colors[2].display.opacity(0.15),
-                        model.palette.colors[1].display.opacity(0.08),
-                    ],
-                    startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(
+                colors: [
+                    model.palette.colors[2].display.opacity(style.glow * 0.42),
+                    model.palette.colors[1].display.opacity(style.glow * 0.23),
+                ],
+                startPoint: .topLeading, endPoint: .bottomTrailing)
+            if style.grid {
                 Canvas { context, size in
                     for y in stride(from: 0, to: size.height, by: 16) {
                         for x in stride(from: 0, to: size.width, by: 16) {
@@ -54,6 +54,31 @@ struct PreviewPanel: View {
                         colors: [.clear, .white, .white, .clear], startPoint: .top, endPoint: .bottom)
                 }
             }
+        }
+    }
+
+    private var devices: some View {
+        GeometryReader { space in
+            let device = model.desktop ? CGSize(width: 590, height: 496) : CGSize(width: 298, height: 582)
+            let width = model.comparing ? device.width * 2 + 24 : device.width
+            let scale = max(
+                0.40, min(1, (space.size.width - 34) / width, (space.size.height - 26) / device.height))
+            ScrollView([.horizontal, .vertical]) {
+                HStack(spacing: 24) {
+                    if model.comparing {
+                        DevicePreview(model: model, dark: false)
+                        DevicePreview(model: model, dark: true)
+                    } else {
+                        DevicePreview(model: model, dark: model.darkPreview)
+                    }
+                }
+                .scaleEffect(scale)
+                .frame(width: width * scale, height: device.height * scale)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(.center, for: .alignment)
+            .frame(width: space.size.width, height: space.size.height)
         }
     }
 
@@ -85,7 +110,6 @@ struct PreviewPanel: View {
                 isOn: $model.interacting
             )
             .help(model.interacting ? "Inspect colors on click" : "Try the controls in Summit")
-            .onChange(of: model.interacting) { if model.interacting { model.highlighting = false } }
         }.toggleStyle(.button).labelStyle(.iconOnly).labelsHidden().fixedSize()
     }
 }

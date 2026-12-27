@@ -38,12 +38,12 @@ extension DevicePreview {
             }.lineLimit(1).minimumScaleFactor(0.8)
             HStack(spacing: 0) {
                 metric("Distance", session.distance(route))
-                paint(.separatorStandard).frame(width: 1, height: 25)
+                divider(vertical: true, height: 25)
                 metric(
                     "Ascent",
                     session.metric ? "\(route.ascent) m" : "\(Int((Double(route.ascent)*3.281).rounded())) ft"
                 )
-                paint(.separatorStandard).frame(width: 1, height: 25)
+                divider(vertical: true, height: 25)
                 metric("Time", route.time)
             }.padding(.vertical, 12).background { card }
             VStack(spacing: 6) {
@@ -80,19 +80,34 @@ extension DevicePreview {
     }
 
     private var card: some View {
-        element(.surfaceCard, related: [.borderSubtle]) { color(.surfaceCard) }.clipShape(
-            .rect(cornerRadius: 13)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 13).strokeBorder(color(.borderSubtle)).allowsHitTesting(false)
-        }
+        let shape = RoundedRectangle(cornerRadius: 13)
+        return paint(.surfaceCard, radius: 13).clipShape(shape)
+            .overlay {
+                Button {
+                    model.inspect(.borderSubtle, in: mode)
+                } label: {
+                    shape.strokeBorder(color(.borderSubtle))
+                        .contentShape(shape.inset(by: 2).stroke(lineWidth: 8))
+                }
+                .buttonStyle(.plain)
+                .allowsHitTesting(!model.interacting)
+                .accessibilityHidden(model.interacting)
+                .accessibilityLabel("Inspect card border")
+                .help("Inspect border.subtle · \(mode.title)")
+                if model.outlines(.borderSubtle, in: mode) {
+                    shape.stroke(.white, lineWidth: 4)
+                        .overlay { shape.stroke(.indigo, lineWidth: 2) }
+                        .padding(-3).allowsHitTesting(false)
+                }
+            }
     }
 
     private func action(
         _ fill: Token, _ label: Token, title: String, symbol: String, perform: @escaping () -> Void
     ) -> some View {
         ZStack {
-            element(fill, action: perform) { color(fill).frame(height: 42) }.accessibilityLabel(title)
+            element(fill, action: perform, radius: desktop ? 9 : 21) { color(fill).frame(height: 42) }
+                .accessibilityLabel(title)
             element(label, action: perform) { Label(title, systemImage: symbol).font(.headline) }
         }.clipShape(.rect(cornerRadius: desktop ? 9 : 21))
     }

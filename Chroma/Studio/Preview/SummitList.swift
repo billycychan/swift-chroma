@@ -20,11 +20,13 @@ extension DevicePreview {
                 if model.interacting {
                     TextField("Find a trail", text: $model.summit.query).textFieldStyle(.plain)
                         .foregroundStyle(color(.textPrimary))
-                } else {
+                } else if session.query.isEmpty {
                     element(.textPlaceholder) { Text("Find a trail") }
+                } else {
+                    element(.textPrimary) { Text(session.query).lineLimit(1) }
                 }
                 Spacer()
-            }.padding(9).background { paint(.fillTertiary).clipShape(.rect(cornerRadius: 10)) }
+            }.padding(9).background { paint(.fillTertiary, radius: 10).clipShape(.rect(cornerRadius: 10)) }
             HStack {
                 element(.textSecondary) { Text("WASHINGTON & OREGON").tracking(0.7) }
                 Spacer()
@@ -36,7 +38,7 @@ extension DevicePreview {
                 }
                 ForEach(session.filtered) { trail in
                     trailRow(trail).padding(.vertical, desktop ? 7 : 9)
-                    paint(.separatorStandard).frame(height: 1)
+                    divider()
                 }
             }
             Spacer(minLength: 0)
@@ -107,15 +109,19 @@ extension DevicePreview {
             .contentShape(.rect)
             .simultaneousGesture(
                 DragGesture(minimumDistance: 20).onEnded { drag in
-                    guard !desktop, abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                    guard model.interacting, !desktop,
+                        abs(drag.translation.width) > abs(drag.translation.height)
+                    else { return }
                     model.summit.revealed = drag.translation.width < 0 ? trail.id : nil
                 }
             )
             .contextMenu {
-                Button("Show Detail", action: open)
-                Button(saved ? "Remove Bookmark" : "Bookmark", action: toggle)
-                if !desktop {
-                    Button("Reveal Swipe Action") { model.summit.revealed = trail.id }
+                if model.interacting {
+                    Button("Show Detail", action: open)
+                    Button(saved ? "Remove Bookmark" : "Bookmark", action: toggle)
+                    if !desktop {
+                        Button("Reveal Swipe Action") { model.summit.revealed = trail.id }
+                    }
                 }
             }
     }

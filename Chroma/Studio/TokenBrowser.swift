@@ -108,8 +108,10 @@ struct TokenBrowser: View {
     private func row(_ token: Token) -> some View {
         let mode = model.appearance
         return HStack {
-            RoundedRectangle(cornerRadius: 5).fill(model.system.preview(token, mode).display)
-                .stroke(.primary.opacity(0.14)).frame(width: 17, height: 17)
+            RoundedRectangle(cornerRadius: 5).fill(
+                SummitPaint(model.system, token, mode, desktop: model.desktop).swatch
+            )
+            .stroke(.primary.opacity(0.14)).frame(width: 17, height: 17)
             Text(token.title).lineLimit(1).minimumScaleFactor(0.83)
             Spacer(minLength: 0)
             if model.system.isOverridden(token, mode) {

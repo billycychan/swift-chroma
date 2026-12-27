@@ -12,11 +12,21 @@ final class StudioModel {
     var increasedContrast = false
     var comparing = false
     var focusedCanvas = false
-    var screen = SummitScreen.detail
-    var desktop = false
-    var highlighting = false
-    var interacting = false
+    var screen = SummitScreen.detail {
+        didSet { if screen != oldValue { example = nil } }
+    }
+    var desktop = false {
+        didSet { if desktop != oldValue { example = nil } }
+    }
+    var highlighting = true
+    var interacting = false {
+        didSet {
+            if interacting { stopHighlighting() }
+        }
+    }
     var summit = SummitSession()
+    var example: (screen: SummitScreen, desktop: Bool, token: Token)?
+    var hoveredToken: Token?
     var inspectedToken: Token = .actionPrimary
     private(set) var tokenRevealRequest = 0
     var appearance: Appearance {
@@ -30,10 +40,12 @@ final class StudioModel {
     }
 
     func inspect(_ token: Token, in appearance: Appearance, revealInBrowser: Bool = true) {
-        if inspectedToken != token { highlighting = false }
+        interacting = false
+        let inView = visibleTokens.contains(token)
         inspectedToken = token
         self.appearance = appearance
         focusedCanvas = false
+        highlighting = inView || example != nil || token == .brandPrimary || token == .brandSecondary
         if revealInBrowser { tokenRevealRequest += 1 }
     }
     var selection = 0

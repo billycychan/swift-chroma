@@ -20,7 +20,9 @@ struct TokenInspector: View {
     private var token: Token { model.inspectedToken }
     private var mode: Appearance { model.appearance }
     private var system: DesignSystem { model.system }
-    private var sample: RGB { system.preview(token, mode) }
+    private var paint: SummitPaint { SummitPaint(system, token, mode, desktop: model.desktop) }
+    private var sample: RGB { paint.rgb }
+    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         ScrollView {
@@ -41,12 +43,14 @@ struct TokenInspector: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(system[token, mode] == .system ? "System sample" : sample.shadeName).font(
                             .headline)
-                        Text(sample.hex).monospaced()
+                        Text(paint.value).monospaced()
                     }.frame(maxWidth: .infinity, alignment: .leading).padding(15)
-                        .foregroundStyle(sample.ink)
-                        .background(sample.display, in: .rect(cornerRadius: 13))
+                        .foregroundStyle(paint.ink)
+                        .background(paint.swatch, in: .rect(cornerRadius: 13))
                         .overlay { RoundedRectangle(cornerRadius: 13).stroke(.primary.opacity(0.1)) }
                 }.buttonStyle(.plain).help("Edit \(mode.title) color").draggable(sample.hex)
+                SummitUsage(model: model)
+                Divider()
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Appearances").font(.headline)
                     ForEach(Appearance.allCases, id: \.self) { variant in
@@ -83,10 +87,11 @@ struct TokenInspector: View {
                             systemImage: failures > 0 ? "exclamationmark.triangle" : "circle.lefthalf.filled")
                     }.buttonStyle(.link).help("Review contrast checks for this token")
                 }
-                usage
                 tones
             }.padding(17).frame(maxWidth: .infinity, alignment: .leading)
         }.scrollBounceBehavior(.basedOnSize)
+            .scrollPosition($position)
+            .onChange(of: token) { position.scrollTo(edge: .top) }
             .sheet(isPresented: $reporting) { AccessibilityReport(model: model, selected: true) }
             .sheet(isPresented: $editing) {
                 ColorEditor(color: sample) { model.setToken(.color($0), for: token, in: mode) }
@@ -95,14 +100,14 @@ struct TokenInspector: View {
 
     private func appearanceRow(_ variant: Appearance) -> some View {
         let selected = mode == variant
-        let rgb = system.preview(token, variant)
-        let value = system[token, variant] == .system ? "System" : rgb.hex
+        let paint = SummitPaint(system, token, variant, desktop: model.desktop)
+        let value = system[token, variant] == .system ? "System" : paint.value
         let pinned = system.isOverridden(token, variant)
         return Button {
             model.appearance = variant
         } label: {
             HStack(spacing: 7) {
-                RoundedRectangle(cornerRadius: 5).fill(rgb.display).stroke(.primary.opacity(0.1))
+                RoundedRectangle(cornerRadius: 5).fill(paint.swatch).stroke(.primary.opacity(0.1))
                     .frame(width: 21, height: 21)
                 Text(variant.title)
                 Spacer(minLength: 1)
@@ -119,35 +124,6 @@ struct TokenInspector: View {
                 model.appearance = variant
                 model.setToken(.color(parsed), for: token, in: variant)
             }
-    }
-
-    private var usage: some View {
-        let screens = SummitScreen.allCases.filter { $0.tokens(desktop: model.desktop).contains(token) }
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("Used in Summit").font(.headline)
-            if screens.isEmpty {
-                Text("Available in the package. No usage on this device.").font(.callout).foregroundStyle(
-                    .secondary)
-            } else {
-                HStack {
-                    ForEach(screens, id: \.self) { screen in
-                        Button(screen.rawValue) {
-                            model.screen = screen
-                            model.interacting = false
-                            model.highlighting = true
-                        }
-                    }
-                }
-                Button(model.highlighting ? "Hide Highlights" : "Show Everywhere", systemImage: "scope") {
-                    model.interacting = false
-                    model.highlighting.toggle()
-                    if model.highlighting, !screens.contains(model.screen), let first = screens.first {
-                        model.screen = first
-                    }
-                }.keyboardShortcut(.space, modifiers: []).buttonStyle(.link)
-            }
-            Divider()
-        }
     }
 
     private var tones: some View {

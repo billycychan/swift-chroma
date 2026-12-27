@@ -17,7 +17,7 @@ For manual review on a separate approved run, use an eligible Mac with Apple Int
 
 The app has no remote client, tracking SDK, ads, accounts or analytics. Prompts use the on-device system model. Image sampling uses a local thumbnail. The app stores only explicitly saved project snapshots and metadata under Application Support. Catalog import reads selected color metadata without writing to the source. Export writes generated files and an ownership manifest at user-selected locations. The system clipboard can be shared across the user’s devices. The app does not manage clipboard retention or user-selected sync folders.
 
-The bundled manifest declares no tracking, collection or required-reason API categories. Inspect the final binary and any new dependencies before answering App Store privacy questions. Revisit these declarations for changes in storage or providers.
+Chroma keeps workspace appearance preferences in its own user defaults. The privacy manifest declares this app-only use under CA92.1 and declares no tracking or data collection. The window material is composited by macOS without capturing desktop images. Inspect the final binary and any new dependencies before answering App Store privacy questions. Revisit these declarations for changes in storage or providers.
 
 ## Commercial model
 

@@ -25,9 +25,10 @@ struct StudioView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            if !compact && !model.focusedCanvas {
-                TokenBrowser(model: model, searchRequest: searchRequest)
-                    .frame(width: 204).background(.bar)
+            if !model.focusedCanvas {
+                TokenMap(model: model, compact: compact)
+                    .frame(width: compact ? 292 : 316)
+                    .background { StudioPanel() }
                 Divider()
             }
             VStack(spacing: 0) {
@@ -37,11 +38,13 @@ struct StudioView: View {
                     SourceStrip(model: model, open: { sheet = .palette }, openBrand: { sheet = .brand })
                 }
             }.frame(maxWidth: .infinity)
-            if !model.focusedCanvas {
+            if !compact && !model.focusedCanvas {
                 Divider()
-                TokenInspector(model: model).frame(width: 272).background(.background)
+                TokenInspector(model: model).frame(width: 278).background { StudioPanel() }
             }
         }
+        .background { StudioBackdrop() }
+        .containerBackground(.clear, for: .window)
         .navigationSubtitle(model.title)
         .frame(minWidth: 680, minHeight: 430)
         .onGeometryChange(for: Bool.self) {
@@ -141,11 +144,11 @@ struct StudioView: View {
             Button("Find Color", systemImage: "magnifyingglass") {
                 model.focusedCanvas = false
                 searchRequest += 1
-                browsing = compact
+                browsing = true
             }.keyboardShortcut("f").help("Find a color by name or hex")
                 .popover(isPresented: $browsing) {
                     TokenBrowser(model: model, searchRequest: searchRequest) { browsing = false }
-                        .frame(width: 255, height: 380)
+                        .frame(width: 270, height: 380)
                 }
             Button(
                 model.focusedCanvas ? "Show Panels" : "Focus Canvas",
@@ -155,6 +158,9 @@ struct StudioView: View {
                 model.focusedCanvas.toggle()
             }.keyboardShortcut("f", modifiers: [.command, .option])
                 .help("Show or hide the side panels")
+        }
+        ToolbarItem(placement: .navigation) {
+            StudioAppearanceButton()
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button("Library", systemImage: "books.vertical") { sheet = .library }
@@ -225,3 +231,24 @@ struct StudioView: View {
     StudioView(provider: ApplePaletteProvider())
         .frame(width: 680, height: 450)
 }
+
+#if DEBUG
+    extension StudioView {
+        fileprivate init(example: Token, on screen: SummitScreen) {
+            let model = StudioModel(provider: ApplePaletteProvider())
+            model.inspect(example, in: .light)
+            model.showUsage(on: screen)
+            _model = State(initialValue: model)
+        }
+    }
+
+    #Preview("Mac selection") {
+        StudioView(example: .selectionBackground, on: .detail)
+            .frame(width: 1260, height: 740)
+    }
+
+    #Preview("Bookmark action") {
+        StudioView(example: .actionDestructive, on: .list)
+            .frame(width: 1190, height: 760)
+    }
+#endif

@@ -47,7 +47,7 @@ struct SourceStrip: View {
             Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
                 .labelStyle(.iconOnly).keyboardShortcut("g").disabled(model.allLocked)
                 .help("Generate a new palette locally")
-        }.padding(.horizontal, 14).padding(.vertical, 12).background(.bar)
+        }.padding(.horizontal, 14).padding(.vertical, 12).background { StudioPanel() }
             .sheet(item: $proposal) { candidate in
                 DirectionReview(model: model, proposal: candidate)
             }

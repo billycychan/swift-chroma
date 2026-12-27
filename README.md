@@ -7,7 +7,7 @@ Chroma is a native Mac studio for building adaptive color systems for Apple apps
 Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Choose **Review Directions** to compare treatments before changing the system.
 
 1. Open the palette controls (⌘E) to edit, sample, lock or move swatches and use on-device prompts. Drag a swatch from the strip directly onto an appearance in the inspector.
-2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, use, platform name, hex, “system” or “pinned” in the current appearance. In narrow windows search opens a popover. ⌥⌘F hides the panels. Click a component to bring them back.
+2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, use, platform name, hex, “system” or “pinned” in the current appearance. Search opens separately so all 46 roles keep their places. In narrow windows click the color readout below the map to open the inspector. ⌥⌘F hides the panels. Click a component to bring them back.
 3. Select an appearance, then choose a tone or **Edit**. System samples illustrate adaptive values. Real platform colors resolve in the receiving app. Click a Swift path to copy it. **Reset** restores that appearance’s automatic value.
 4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. The palette editor also retains the original five-role comparison and its six sample AA checks.
 5. Open **Contrast report** with ⇧⌘K to inspect failures, compare a text or surface adjustment, or review automatic fixes. Apply the reviewed changes as one undoable edit. **Pair Lab** lets you experiment with a scratch pair. **Apply Colors** changes four roles in the destination appearance and keeps its background.
@@ -101,9 +101,19 @@ Read the [product brief](Documentation/Product.md), [architecture](Documentation
 
 ## Explore Summit
 
-Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Press Play to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The **Used in Summit** links reveal usages on other screens. **Show Everywhere** (Space) outlines matching elements as you switch screens. Some controls appear only in specific states, such as a closed trail or an empty display name.
+The **Colors** map keeps all 46 roles in ten groups. A dot beneath a swatch means that role is visible in the current scene. Hover a swatch to outline its uses, then click to select it. Click an element in Summit to select the matching swatch and appearance. Try the fill and label of **Start hike** separately. Brand colors can also outline the actions they supply. Pinned actions stop following the brand.
+
+Choose an example in the inspector to reveal another screen, a Mac-only control or a hidden state. Try **Status → Error → Glacier Pass** and then **Action → Destructive → Swipe to remove bookmark**. Escape returns to your previous scene. Space toggles highlights or opens an example. The inspector enlarges card edges and separators. A role without a Summit use stays available for editing and export.
+
+Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Press Play to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The landscape and thumbnails stay the same across all palettes and appearances.
 
 The iPhone illustration uses representative system swatches. The desktop canvas resolves AppKit references in a matching appearance. Layouts are rendered locally in SwiftUI. Check real materials, device settings and accessibility behavior in the destination app.
+
+## Customize the workspace
+
+Open **Workspace Appearance** using the layers button in the toolbar. Choose **Solid**, **Frosted**, **Glass** or **Clear**. Background visibility controls how much of the desktop or windows behind Chroma shows through. Wallpaper lighting darkens or brightens that backdrop inside Chroma. Adjust the palette glow or turn off the canvas grid independently. **Reset** restores Frosted and the default lighting. macOS Reduce Transparency uses a solid workspace.
+
+These preferences stay on this Mac and never change the wallpaper, Summit colors, saved themes or exports.
 
 ## Compare creative directions
 

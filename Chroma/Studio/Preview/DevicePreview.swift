@@ -1,4 +1,3 @@
-import AppKit
 import ChromaCore
 import SwiftUI
 
@@ -9,25 +8,11 @@ struct DevicePreview: View {
         dark ? (model.increasedContrast ? .darkHigh : .dark) : (model.increasedContrast ? .lightHigh : .light)
     }
     var desktop: Bool { model.desktop }
-    var session: SummitSession {
-        guard model.highlighting && !model.interacting else { return model.summit }
-        return model.summit.revealing(model.inspectedToken, on: model.screen)
-    }
+    var session: SummitSession { model.previewSession }
     var route: Trail { session.route }
 
     func color(_ token: Token) -> Color {
-        if desktop, model.system[token, mode] == .system, let reference = token.appKitColor {
-            let name: NSAppearance.Name =
-                dark
-                ? (mode.isHigh ? .accessibilityHighContrastDarkAqua : .darkAqua)
-                : (mode.isHigh ? .accessibilityHighContrastAqua : .aqua)
-            var resolved: NSColor?
-            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
-                resolved = reference.usingColorSpace(.sRGB)
-            }
-            if let resolved { return Color(nsColor: resolved) }
-        }
-        return model.system.preview(token, mode).display
+        SummitPaint(model.system, token, mode, desktop: desktop).color
     }
 
     var body: some View {
@@ -44,11 +29,10 @@ struct DevicePreview: View {
     /// Painted elements and their backgrounds remain independently selectable.
     @ContentBuilder
     func element<Content: View>(
-        _ token: Token, action: (() -> Void)? = nil,
-        related: Set<Token> = [], @ContentBuilder content: () -> Content
+        _ token: Token, action: (() -> Void)? = nil, radius: CGFloat = 6, insetOutline: Bool = false,
+        @ContentBuilder content: () -> Content
     ) -> some View {
-        let highlighted =
-            model.highlighting && (token == model.inspectedToken || related.contains(model.inspectedToken))
+        let highlighted = model.outlines(token, in: mode)
         let label = content()
             .foregroundStyle(color(token))
             .contentShape(.rect)
@@ -56,9 +40,11 @@ struct DevicePreview: View {
                 if highlighted {
                     GeometryReader { bounds in
                         let short = min(bounds.size.width, bounds.size.height) < 36
-                        RoundedRectangle(cornerRadius: 6).strokeBorder(.white, lineWidth: 4)
-                            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.indigo, lineWidth: 2) }
-                            .padding(short ? -4 : 0)
+                        RoundedRectangle(cornerRadius: radius).strokeBorder(.white, lineWidth: 4)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: radius).strokeBorder(.indigo, lineWidth: 2)
+                            }
+                            .padding(short && !insetOutline ? -4 : 0)
                     }.allowsHitTesting(false)
                 }
             }
@@ -76,8 +62,20 @@ struct DevicePreview: View {
         }
     }
 
-    func paint(_ token: Token) -> some View {
-        element(token) { color(token) }.accessibilityLabel("Inspect \(token.rawValue)")
+    func paint(_ token: Token, radius: CGFloat = 6) -> some View {
+        element(token, radius: radius, insetOutline: true) { color(token) }
+            .accessibilityLabel("Inspect \(token.rawValue)")
+    }
+
+    /// Reserve a larger hit area without widening the painted one-point rule.
+    func divider(vertical: Bool = false, height: CGFloat? = nil) -> some View {
+        element(.separatorStandard) {
+            color(.separatorStandard)
+                .frame(width: vertical ? 1 : nil, height: vertical ? height : 1)
+                .padding(vertical ? .horizontal : .vertical, 4)
+        }
+        .frame(width: vertical ? 1 : nil, height: vertical ? height : 1)
+        .accessibilityLabel("Inspect separator")
     }
 
     func landscape(_ index: Int = 0) -> some View {
@@ -85,6 +83,31 @@ struct DevicePreview: View {
             .scaleEffect(index.isMultiple(of: 2) ? 1 : 1.35)
             .scaleEffect(x: index.isMultiple(of: 2) ? 1 : -1, y: 1)
             .clipped()
+            .overlay {
+                if !model.interacting { ArtworkInfo() }
+            }
+    }
+
+    private struct ArtworkInfo: View {
+        @State private var showing = false
+
+        var body: some View {
+            Button {
+                showing = true
+            } label: {
+                Color.clear.contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("About Summit artwork")
+            .help("Fixed artwork · Independent of the palette")
+            .popover(isPresented: $showing) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Summit artwork", systemImage: "photo").font(.headline)
+                    Text("The landscape and thumbnails stay the same across palettes and appearances.")
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }.padding().frame(width: 235)
+            }
+        }
     }
 
     @ViewBuilder private var page: some View {
@@ -103,19 +126,24 @@ struct DevicePreview: View {
     private var phone: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
-                Text(verbatim: "9:41").padding(.leading, 8)
+                element(.textPrimary) { Text(verbatim: "9:41") }.padding(.leading, 8)
                 Spacer()
-                Image(systemName: "cellularbars")
-                Image(systemName: "wifi")
-                Image(systemName: "battery.100percent")
-            }.font(.caption.bold()).foregroundStyle(color(.textPrimary))
+                element(.textPrimary) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "cellularbars")
+                        Image(systemName: "wifi")
+                        Image(systemName: "battery.100percent")
+                    }
+                }
+            }.font(.caption.bold())
                 .padding(.horizontal, 18).frame(height: 35)
                 .overlay { Capsule().fill(.black).frame(width: 82, height: 23) }.accessibilityHidden(true)
             page
-            Capsule().fill(color(.textPrimary)).frame(width: 88, height: 4).padding(.vertical, 8)
+            element(.textPrimary) { Capsule().frame(width: 88, height: 4) }.padding(.vertical, 8)
+                .accessibilityLabel("Home indicator")
         }
         .frame(width: 284, height: 568)
-        .background { paint(background) }
+        .background { paint(background, radius: 38) }
         .clipShape(.rect(cornerRadius: 38))
         .padding(7).background(.black, in: .rect(cornerRadius: 45))
         .overlay {
@@ -136,14 +164,15 @@ struct DevicePreview: View {
                     let chosen = model.screen == screen
                     element(chosen ? .selectionForeground : .textPrimary, action: { model.screen = screen }) {
                         Label(screen.title, systemImage: screen.symbol)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(7)
-                    }.background {
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(7)
+                    .background {
                         if chosen { paint(.selectionBackground).clipShape(.rect(cornerRadius: 7)) }
                     }
                 }
                 Spacer()
             }.padding(10).frame(width: 137).background { paint(.surfaceSecondary) }
-            paint(.separatorStandard).frame(width: 1)
+            divider(vertical: true)
             VStack(spacing: 0) {
                 HStack {
                     element(.actionTint, action: { model.screen = .list }) {
@@ -156,7 +185,7 @@ struct DevicePreview: View {
                     }
                 }.padding(.horizontal, 18).frame(height: 44)
                     .background { paint(.surfaceElevated) }
-                paint(.separatorStandard).frame(height: 1)
+                divider()
                 page.padding(.vertical, 15).background { paint(background) }
             }
         }.frame(width: 590, height: 496)
