@@ -12,7 +12,7 @@ The SwiftUI app imports both local packages. ChromaIntelligence imports ChromaCo
 
 `PaletteIntent` holds an HSL base, a harmony and a bounded creative direction. The engine returns five ordered swatches. The middle color is the base. Monochromatic keeps the hue fixed, analogous steps by 24°, complementary alternates by 180° and triadic uses offsets of ±120°. Vary lightness toward black and white. Extreme inputs can produce repeated colors, so the studio selects by position.
 
-Manual generation advances hue by 137° per step and rotates harmony over a 360-step cycle. It skips a palette equal to the one currently displayed. Prompt generation does not advance this sequence.
+Manual generation advances hue by 137° per step and rotates harmony over a 360-step cycle. Without a selected base it skips a palette equal to the one currently displayed. A fixed base can repeat, especially for grays. Fixing both base and harmony leaves the sequence untouched. Prompt generation does not advance this sequence.
 
 ## Optional intelligence
 

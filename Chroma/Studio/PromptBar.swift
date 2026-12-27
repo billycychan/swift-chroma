@@ -20,7 +20,6 @@ struct PromptBar: View {
                         .textFieldStyle(.plain)
                         .accessibilityLabel("Palette description")
                         .onSubmit { model.submit(review: review) }
-                    PromptOptions(model: model)
                     if model.isGenerating {
                         ProgressView().controlSize(.small).accessibilityLabel("Creating palette")
                         Button("Cancel", action: model.cancel)

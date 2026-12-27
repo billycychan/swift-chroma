@@ -78,6 +78,9 @@ struct PaletteSheet: View {
             HStack {
                 Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
                     .disabled(model.allLocked).keyboardShortcut("g")
+                PromptOptions(model: model)
+                if model.useSelectedBase { Text(model.selected.hex).monospaced() }
+                if let harmony = model.harmony { Text(harmony.name) }
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }.padding().background(.bar)

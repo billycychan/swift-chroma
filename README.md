@@ -76,7 +76,7 @@ If the prompt field is unavailable, use Generate. Check Again refreshes model re
 
 ### Prompt controls
 
-Use the sliders menu in the prompt bar to try an example, set the harmony or use the selected swatch as the base. You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. The Original option uses the five-swatch harmony with a middle base. The three design directions use that base as the primary unless its slot is locked. Options apply to the next submission.
+Choose **Generation Options** beside Generate in the palette editor. Harmony and selected-base choices work for both local Generate and prompts, including local generation on Macs without Apple Intelligence. With both fixed, Generate repeats the same proposal. Reset Options restores the rotating sequence. Examples appear when prompts are available. You can also include a standalone hex like `#277D87` in the description. The selected-base option wins over typed hex. The Original option uses the five-swatch harmony with a middle base. The three design directions use that base as the primary unless its slot is locked. Options apply to the next submission.
 
 ## Validate
 

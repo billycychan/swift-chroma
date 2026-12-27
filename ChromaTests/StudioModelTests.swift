@@ -472,3 +472,19 @@ extension StudioModelTests {
         #expect(BrandFamily.sourceOrder.map { model.system.foundations[$0] } == model.palette.colors)
     }
 }
+
+extension StudioModelTests {
+    @Test func offlineGenerationRespectsSharedConstraints() throws {
+        let model = StudioModel(provider: ControlledProvider(.unavailable(.disabled)))
+        model.selection = 1
+        let base = model.selected
+        model.useSelectedBase = true
+        model.harmony = .triadic
+        var review: DirectionProposal?
+        model.generate { review = $0 }
+        let proposal = try #require(review)
+        #expect(proposal.seed == base && proposal.harmony == .triadic)
+        #expect(proposal.source == Palette(intent: PaletteIntent(base: HSL(base), harmony: .triadic)))
+        #expect(model.palette == .sample && !model.isGenerating)
+    }
+}

@@ -121,11 +121,12 @@ final class StudioModel {
         cancel()
         failure = nil
         guard !allLocked else { return }
-        let next = sequence.next(after: palette)
+        let next = sequence.next(after: palette, base: useSelectedBase ? selected : nil, harmony: harmony)
         if let review {
             review(
                 DirectionProposal(
-                    seed: next.colors[2], source: next, recommended: nil, title: next.suggestedName))
+                    seed: next.colors[2], source: next, harmony: harmony, recommended: nil,
+                    title: next.suggestedName))
         } else {
             applyGenerated(next)
         }

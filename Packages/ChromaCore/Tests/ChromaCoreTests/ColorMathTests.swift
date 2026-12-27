@@ -83,3 +83,13 @@ func preservesM0TriadicPalette() throws {
     let palette = Palette(intent: PaletteIntent(base: red, harmony: .triadic))
     #expect(palette.colors.map(\.hex) == ["#00007A", "#00BD00", "#FF0000", "#5757FF", "#ADFFAD"])
 }
+
+@Test func manualConstraintsAllowNeutralRepeatsAndPreserveUnconstrainedSequence() {
+    var sequence = ManualPaletteSequence()
+    var control = sequence
+    let fixed = sequence.next(after: .sample, base: .white, harmony: .triadic)
+    #expect(sequence.next(after: .sample) == control.next(after: .sample))
+    #expect(sequence.next(after: fixed, base: .white) == fixed)
+    let generated = sequence.next(after: .sample, harmony: .monochromatic)
+    #expect(generated.colors.allSatisfy { abs(HSL($0).hue - HSL(generated.colors[2]).hue) < 2 })
+}
