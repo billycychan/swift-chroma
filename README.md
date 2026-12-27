@@ -42,11 +42,17 @@ Star a snapshot to enable the **Favorites** filter. Turning it off keeps your se
 
 ## Use a theme in Xcode
 
-Choose **Export Design System** (⌥⌘E) to create a dependency-free Swift package with four appearances, platform colors, SwiftUI previews and developer documentation. See [package export](Documentation/Export.md).
+1. Choose **Export Swift Package** (⌥⌘E). In a narrow window, choose **Export**. Keep `ChromaTheme` or name your package, then select the folder where it should live.
+2. In Xcode, add the generated folder as a local package and link its product to your app target. **Show in Finder** reveals the folder.
+3. Choose **Copy Preview** and paste into a new Swift file in your app. Open the canvas to see **Start hike** in your colors.
 
-**Theme snippets** include 5 of 46 roles in standard Light and Dark only. They omit increased-contrast variants and replace system references with fixed sRGB samples. Choose **Export Design System** to keep all roles and adaptive behavior.
+After an edit, use **Update** (⌥⌘E) to refresh the same package. The arrow beside it offers **Use in Xcode**, **Show in Finder** and **Export As**. The [dependency-free package](Documentation/Export.md) preserves all 46 roles, four appearances and dynamic system colors.
 
-Open **Export Snippet → Theme → Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy Asset References** copies SwiftUI code that requires those named colors in the app bundle. With the default prefix, use them like this.
+### Export a snippet
+
+Choose **Export Snippet** (⇧⌘E) from the arrow menu. **Standalone SwiftUI** is selected initially. **Theme** includes 5 of 46 roles in standard Light and Dark only. It omits increased-contrast variants and replaces system references with fixed sRGB samples. Choose **Palette** for the original five swatches.
+
+For a catalog, select **Theme** and **Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy Asset References** copies SwiftUI code that requires those named colors in the app bundle. With the default prefix, use them like this.
 
 ```swift
 Text("Start hike")
@@ -57,7 +63,7 @@ Text("Start hike")
 
 Choose **Standalone SwiftUI** for embedded colors without a catalog. Theme output adapts on iOS 17+ and macOS 14+. Use one SwiftUI source per prefix because both declare the same type.
 
-**Copy CSS** gives you custom properties with dark mode overrides. **Copy JSON** gives you color tokens grouped by appearance. For either format or Standalone SwiftUI, the copied text matches the file. Select **Palette** for the original five swatches in any format.
+**Copy CSS** gives you custom properties with dark mode overrides. **Copy JSON** gives you color tokens grouped by appearance. For either format or Standalone SwiftUI, the copied text matches the file.
 
 ## Run locally
 
@@ -77,12 +83,12 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | In the palette editor, sample a screen color for the current swatch or open edit draft | ⇧⌘I |
 | Preview both appearances together | ⇧⌘P |
 | Save a named snapshot or open the library | ⌘S or ⌘L |
-| Export CSS, SwiftUI, JSON tokens or a new Xcode asset catalog | ⇧⌘E |
+| Export a snippet or Xcode asset catalog | ⇧⌘E |
 | Extract a palette from a local image | ⌘I |
 | Import colors from an Xcode asset catalog | ⌥⌘I |
 | Open the palette editor, then edit the selected swatch | ⌘E |
 | Find a color or focus the canvas | ⌘F or ⌥⌘F |
-| Export Design System | ⌥⌘E |
+| Export or update the Swift package | ⌥⌘E |
 | Undo or redo a palette change | ⌘Z or ⇧⌘Z |
 | Check contrast and preview text, surface and accent colors | ⇧⌘K |
 | Generate without AI | ⌘G |

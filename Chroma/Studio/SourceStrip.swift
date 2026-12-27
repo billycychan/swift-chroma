@@ -91,6 +91,6 @@ struct PaletteSheet: View {
         }
         .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
         .sheet(isPresented: $branding) { BrandEditor(model: model) }
-        .sheet(isPresented: $exporting) { StudioExportSheet(model: model, scope: .theme) }
+        .sheet(isPresented: $exporting) { ExportSheet(system: model.system) }
     }
 }

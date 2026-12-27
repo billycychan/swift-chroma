@@ -2,6 +2,20 @@ import ChromaCore
 import Foundation
 
 extension DesignPackage {
+    var quickPreview: String {
+        """
+        import SwiftUI
+        import \(name)
+
+        #Preview {
+            Text("Start hike")
+                .foregroundStyle(Theme.action.onPrimary)
+                .padding()
+                .background(Theme.action.primary, in: .capsule)
+        }
+        """
+    }
+
     var readme: String {
         """
         # \(name)
@@ -9,18 +23,10 @@ extension DesignPackage {
         Add this folder as a local Swift package in Xcode and link the \(name) product to your app target.
         The package supports iOS and iPadOS 17+, macOS 14+, and Swift 6. It has no external dependencies.
 
-        ```swift
-        import SwiftUI
-        import \(name)
+        Paste this preview into a new Swift file in your app target and open the Xcode canvas.
 
-        struct Welcome: View {
-            var body: some View {
-                Text("Welcome")
-                    .foregroundStyle(Theme.text.primary)
-                    .padding()
-                    .background(Theme.surface.card, in: .rect(cornerRadius: 16))
-            }
-        }
+        ```swift
+        \(quickPreview)
         ```
 
         In UIKit and AppKit, use the same paths on `NativeTheme`, for example `NativeTheme.action.tint`.

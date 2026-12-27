@@ -7,13 +7,24 @@ struct DesignPackage: Sendable {
     let system: DesignSystem
     let name: String
 
-    var isValid: Bool {
-        name.wholeMatch(of: /[A-Z][A-Za-z0-9]{0,39}/) != nil
-            && ![
-                "Self", "Any", "Type", "Protocol", "Swift", "SwiftUI", "AppKit", "UIKit", "Foundation",
-                "Theme", "NativeTheme", "PackageDescription", "Package", "CoreGraphics", "Testing",
-                "XCTest", "Darwin", "Combine",
-            ].contains(name)
+    var isValid: Bool { Self.nameIssue(name) == nil }
+
+    static func nameIssue(_ name: String) -> String? {
+        guard !name.isEmpty else { return "Enter a package name." }
+        guard name.count <= 40 else { return "Use 40 characters or fewer." }
+        guard name.firstMatch(of: /^[A-Z]/) != nil else {
+            return "Start with an uppercase English letter, as in SummitTheme."
+        }
+        guard name.wholeMatch(of: /[A-Za-z0-9]+/) != nil else {
+            return "Use English letters and digits only, without spaces."
+        }
+        switch name {
+        case "Self", "Any", "Type", "Protocol", "Swift", "SwiftUI", "AppKit", "UIKit", "Foundation",
+            "Theme", "NativeTheme", "PackageDescription", "Package", "CoreGraphics", "Testing",
+            "XCTest", "Darwin", "Combine":
+            return "\(name) is reserved. Try SummitTheme."
+        default: return nil
+        }
     }
 
     func generatedFiles() throws -> [String: Data] {

@@ -32,8 +32,8 @@ struct ThemeTable: View {
                 Button("Reset", systemImage: "arrow.counterclockwise", action: model.resetTheme)
                     .disabled(!model.canResetTheme)
                     .help("Reset only the five roles shown here in standard Light and Dark")
-                Button("Export", systemImage: "square.and.arrow.up", action: export)
-                    .help("Export to Xcode, SwiftUI, CSS or JSON")
+                Button("Snippet", systemImage: "square.and.arrow.up", action: export)
+                    .help("Export a snippet of these five colors")
             }
             VStack(spacing: 0) {
                 HStack(spacing: 12) {

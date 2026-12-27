@@ -16,7 +16,19 @@ struct DesignPackageTests {
     func rejectsInvalidModuleNames(_ name: String) {
         let package = DesignPackage(system: system, name: name)
         #expect(!package.isValid)
+        #expect(DesignPackage.nameIssue(name) != nil)
         #expect(throws: CocoaError.self) { try package.files() }
+    }
+
+    @Test func setupUsesTheExportedModuleAndPublicActionColors() throws {
+        let package = DesignPackage(system: system, name: "Acorn2")
+        let files = try package.files()
+        #expect(DesignPackage.nameIssue(package.name) == nil)
+        #expect(package.quickPreview.hasPrefix("import SwiftUI\nimport Acorn2\n\n#Preview"))
+        #expect(package.quickPreview.contains(".foregroundStyle(Theme.action.onPrimary)"))
+        #expect(package.quickPreview.contains(".background(Theme.action.primary, in: .capsule)"))
+        #expect(try text("README.md", in: files).contains(package.quickPreview))
+        #expect(try text("Sources/Acorn2/Theme.swift", in: files).contains("public var onPrimary: Color"))
     }
 
     @Test

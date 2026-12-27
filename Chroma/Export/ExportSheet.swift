@@ -4,13 +4,11 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ExportScope: String, CaseIterable {
-    case package = "Design System"
     case theme = "Theme"
     case palette = "Palette"
 
-    func snippet(for system: DesignSystem, format: PaletteExport.Format, prefix: String) -> PaletteExport? {
+    func snippet(for system: DesignSystem, format: PaletteExport.Format, prefix: String) -> PaletteExport {
         switch self {
-        case .package: nil
         case .theme: PaletteExport(theme: system.sampleTheme, format: format, prefix: prefix)
         case .palette: PaletteExport(palette: system.foundations.palette, format: format, prefix: prefix)
         }
@@ -19,39 +17,24 @@ enum ExportScope: String, CaseIterable {
 
 struct ExportSheet: View {
     let system: DesignSystem
-    let didExport: (String, URL) -> Void
-    @State private var scope: ExportScope
-    @State private var name: String
-    @State private var writing = false
+    @State private var scope = ExportScope.theme
     private var useTheme: Bool { scope == .theme }
-    @State private var format = PaletteExport.Format.catalog
+    @State private var format = PaletteExport.Format.swift
     @State private var prefix = "Chroma"
     @State private var failure: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(system: DesignSystem, name: String, scope: ExportScope, didExport: @escaping (String, URL) -> Void) {
-        self.system = system
-        self.didExport = didExport
-        _scope = State(initialValue: scope)
-        _name = State(initialValue: name)
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Picker("Export", selection: $scope) {
+            Picker("Snippet", selection: $scope) {
                 ForEach(ExportScope.allCases, id: \.self) { option in
                     Text(option.rawValue).tag(option)
                 }
-            }.pickerStyle(.segmented).disabled(writing)
-            if let output = scope.snippet(for: system, format: format, prefix: prefix) {
-                snippet(output)
-            } else {
-                DesignExportSheet(system: system, didExport: didExport, name: $name, writing: $writing)
-            }
+            }.pickerStyle(.segmented)
+            snippet(scope.snippet(for: system, format: format, prefix: prefix))
         }
         .padding(24)
         .frame(minWidth: 530, idealWidth: 616, minHeight: 456, idealHeight: 510)
-        .interactiveDismissDisabled(writing)
         .onChange(of: scope) { failure = nil }
     }
 
@@ -62,14 +45,12 @@ struct ExportSheet: View {
                 Label(notice, systemImage: "info.circle")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             }
-            Picker("Format", selection: $format) {
-                ForEach(PaletteExport.Format.allCases, id: \.self) { type in
-                    Text(type.rawValue).tag(type)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            HStack {
+            HStack(spacing: 16) {
+                Picker("Format", selection: $format) {
+                    ForEach(PaletteExport.Format.allCases, id: \.self) { type in
+                        Text(type.rawValue).tag(type)
+                    }
+                }.fixedSize()
                 LabeledContent("Name prefix") {
                     TextField("Name prefix", text: $prefix, prompt: Text("Chroma"))
                         .labelsHidden()
@@ -198,5 +179,5 @@ struct ExportSheet: View {
 }
 
 #Preview("Export") {
-    ExportSheet(system: DesignSystem(palette: .sample), name: "ChromaTheme", scope: .theme) { _, _ in }
+    ExportSheet(system: DesignSystem(palette: .sample))
 }

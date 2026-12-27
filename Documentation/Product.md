@@ -45,6 +45,35 @@ Keep examples beside the [prompt field](../Chroma/Studio/PromptBar.swift). Allow
 
 Protect the draft at the cost of one confirmation when switching away from custom text. Compare equivalent briefs using Brand, Generate, image and prompt in varied order. Record corrections, time to an accepted result and choices retained at export. Include Macs without Apple Intelligence.
 
+## First Principles Analysis — Swift package export
+
+### 0. Should it exist?
+
+A developer can copy one color from the inspector. A full design system needs a reusable set of names, resources and platform references. Keep the package and remove the separate scope sheet from its path.
+
+### 1. The real problem
+
+The developer wants to use the colors they just designed in a SwiftUI view on iOS or macOS. They should be able to recognize those colors in Xcode and refresh the same package after the next edit.
+
+### 2. Assumptions challenged
+
+The choice of format is already made when someone chooses **Export Swift Package**. Opening Finder automatically locates files but leaves the developer to discover how to use them. A matching package name can belong to a different snapshot, so it cannot by itself establish permission to change that package.
+
+### 3. Ground truths
+
+- **Audience.** Swift and SwiftUI developers on iOS and macOS are the primary audience.
+- **Technical limit.** The [package](Export.md) preserves all 46 roles, four appearances and native system colors. The smaller theme snippet loses information.
+- **Technical limit.** A client must link the package product and import the chosen module before using the same `Theme` paths shown in the inspector.
+- **Privacy constraint.** The user chooses a writable destination. Saved snapshots keep a module name and exclude folder permissions.
+
+### 4. Solution reasoned upward
+
+Put the editable module name and destination preview in the [folder picker](../Chroma/Studio/PackageOptions.swift). Show [the Xcode steps](../Chroma/Studio/PackageSetup.swift) and a copyable SwiftUI preview after export. Keep **Show in Finder** optional. Confirm changes to an existing package selected through the picker. The [toolbar](../Chroma/Studio/PackageExportButton.swift) then updates that destination directly and distinguishes changed files from an unchanged package.
+
+### 5. Conclusion
+
+Keep one main action for the full package. Snippets take one more menu choice by mouse and retain their shortcut. To evaluate the change, observe whether a developer can get Start hike rendering in Xcode and then change its fill without creating a second package. Measure time to the first preview, wrong destinations and unnecessary reimports.
+
 ## First Principles Analysis — Snippet formats
 
 ### 0. Should it exist?
@@ -67,7 +96,7 @@ Two SwiftUI outputs can expose the same names and still require different files.
 
 ### 4. Solution reasoned upward
 
-Use one [scope and format picker](../Chroma/Export/ExportSheet.swift) for each export. Name each copy action after its output. Show the asset dependency before copying and use the same text for preview and clipboard in the other formats.
+Keep the [scope and format picker](../Chroma/Export/ExportSheet.swift) in the snippet sheet. Start with Standalone SwiftUI. Name each copy action after its output. Show the asset dependency before copying and use the same text for preview and clipboard in the other formats.
 
 ### 5. Conclusion
 

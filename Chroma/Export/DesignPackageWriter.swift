@@ -23,12 +23,18 @@ private struct Ownership: Codable, Equatable {
 
 enum PackageConflict: LocalizedError {
     case changed(String)
+    case occupied(String)
+    case nested(String)
     case recovery(URL)
 
     var errorDescription: String? {
         switch self {
         case .changed(let path):
             "Export stopped because \(path) was edited, removed or isn't owned by Chroma. Restore it or export to another folder."
+        case .occupied(let name):
+            "\(name) already exists without a Chroma manifest. Choose another folder or change the package name."
+        case .nested(let name):
+            "This is already a Chroma package. Use \(name) as the package name to update it, or choose another folder."
         case .recovery(let directory):
             "Couldn’t restore every file. Your originals remain in \(directory.path)."
         }
@@ -36,6 +42,30 @@ enum PackageConflict: LocalizedError {
 }
 
 extension DesignPackage {
+    enum WriteResult: Sendable {
+        case created, unchanged, needsConfirmation, updated
+    }
+
+    /// A picker can point to either the parent or the existing generated package.
+    /// Only a fresh selection can create a package. Updates always recheck ownership.
+    @concurrent
+    func export(to selection: URL, fromPicker: Bool) async throws -> (directory: URL, result: WriteResult) {
+        guard isValid else { throw CocoaError(.fileWriteInvalidFileName) }
+        guard fromPicker else { return (selection, try regenerate(in: selection)) }
+
+        let selectedPackage = selection.lastPathComponent == name
+        if !selectedPackage, try fileType(selection.appending(path: Ownership.filename)) != nil {
+            throw PackageConflict.nested(selection.lastPathComponent)
+        }
+        let directory = selectedPackage ? selection.deletingLastPathComponent() : selection
+        let root = directory.appending(path: name, directoryHint: .isDirectory)
+        if !selectedPackage, try fileType(root) == nil {
+            try create(in: directory)
+            return (directory, .created)
+        }
+        return (directory, try regenerate(in: directory, previewOnly: true))
+    }
+
     func files() throws -> [String: Data] {
         var result = try generatedFiles()
         let encoder = JSONEncoder()
@@ -62,17 +92,18 @@ extension DesignPackage {
         return destination
     }
 
-    /// Only the folder picker can create a missing package. A stale quick-export
-    /// destination must never silently create a second copy.
     func regenerate(
-        in directory: URL, installFile: (URL, URL) throws -> Void = FileManager.default.moveItem(at:to:)
-    ) throws -> URL {
+        in directory: URL, previewOnly: Bool = false,
+        installFile: (URL, URL) throws -> Void = FileManager.default.moveItem(at:to:)
+    ) throws -> WriteResult {
         let output = try files()
         let root = directory.appending(path: name, directoryHint: .isDirectory)
-        guard try fileType(root) == .typeDirectory else { throw PackageConflict.changed(name) }
+        guard try fileType(root) == .typeDirectory else {
+            throw previewOnly ? PackageConflict.occupied(name) : PackageConflict.changed(name)
+        }
         let manifest = root.appending(path: Ownership.filename)
         guard try fileType(manifest) == .typeRegular else {
-            throw PackageConflict.changed(Ownership.filename)
+            throw previewOnly ? PackageConflict.occupied(name) : PackageConflict.changed(Ownership.filename)
         }
         let bytes = try Data(contentsOf: manifest)
         guard let previous = try? JSONDecoder().decode(Ownership.self, from: bytes),
@@ -103,10 +134,11 @@ extension DesignPackage {
         let changed = paths.filter { path in
             path != Ownership.filename && output[path].map(Ownership.digest) != old[path]
         }
-        guard !changed.isEmpty || bytes != output[Ownership.filename] else { return root }
+        guard !changed.isEmpty || bytes != output[Ownership.filename] else { return .unchanged }
+        if previewOnly { return .needsConfirmation }
         try install(
             changed + [Ownership.filename], under: root, old: old, output: output, installFile: installFile)
-        return root
+        return .updated
     }
 
     private func fileType(_ url: URL) throws -> FileAttributeType? {

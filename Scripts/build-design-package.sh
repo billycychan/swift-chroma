@@ -19,6 +19,8 @@ var system = DesignSystem(foundations: BrandFoundations(primary: Palette.sample.
 // Exercise catalog-only, system-only and mixed native providers in the same consumer.
 system.set(.color(.white), for: .textPrimary, in: .darkHigh)
 let package = DesignPackage(system: system, name: "SummitTheme")
+let preview = URL(fileURLWithPath: CommandLine.arguments[2])
+try package.quickPreview.write(to: preview, atomically: true, encoding: .utf8)
 for (path, data) in try package.files() {
     let file = root.appending(path: path)
     try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -27,9 +29,8 @@ for (path, data) in try package.files() {
 SWIFT
 xcrun swiftc -swift-version 6 -I "$work" "$work/libChromaCore.a" \
   Chroma/Export/DesignPackage*.swift "$work/main.swift" -o "$work/generate"
-"$work/generate" "$work/SummitTheme"
-
 mkdir -p "$work/Consumer/Sources/ThemeConsumer"
+"$work/generate" "$work/SummitTheme" "$work/Consumer/Sources/ThemeConsumer/QuickPreview.swift"
 cd "$work/Consumer"
 cat > Package.swift <<'SWIFT'
 // swift-tools-version: 6.0

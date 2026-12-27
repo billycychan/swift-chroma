@@ -117,7 +117,7 @@ func onlyThemeSnippetsDiscloseReducedCoverage(_ format: PaletteExport.Format) th
     #expect(notice.contains("5 of 46 roles in standard Light and Dark"))
     #expect(notice.contains("No increased-contrast variants"))
     #expect(notice.contains("fixed sRGB samples"))
-    #expect(notice.contains("Export Design System"))
+    #expect(notice.contains("Export Swift Package"))
     #expect(PaletteExport(palette: .sample, format: format, prefix: "Ocean").scopeNotice == nil)
 
     system.set(.color(.white), for: .textPrimary, in: .lightHigh)
@@ -130,7 +130,7 @@ func onlyThemeSnippetsDiscloseReducedCoverage(_ format: PaletteExport.Format) th
 func copyActionsDistinguishCatalogReferencesFromStandaloneFiles(_ scope: ExportScope) throws {
     let system = DesignSystem(palette: .sample)
     for format in PaletteExport.Format.allCases {
-        let output = try #require(scope.snippet(for: system, format: format, prefix: "Ocean"))
+        let output = scope.snippet(for: system, format: format, prefix: "Ocean")
         let snippet = try output.copySnippet()
         if format != .catalog {
             #expect(try output.render() == snippet.text)
@@ -148,18 +148,18 @@ func copyActionsDistinguishCatalogReferencesFromStandaloneFiles(_ scope: ExportS
         case .css: #expect(snippet.title == "Copy CSS")
         case .json: #expect(snippet.title == "Copy JSON")
         }
-        let invalid = try #require(scope.snippet(for: system, format: format, prefix: "../Unsafe"))
+        let invalid = scope.snippet(for: system, format: format, prefix: "../Unsafe")
         #expect(throws: CocoaError.self) { try invalid.copySnippet() }
     }
 }
 
-@Test func exportScopeSelectsOnlyTheRequestedRepresentation() throws {
+@Test func exportScopeSelectsOnlyTheRequestedRepresentation() {
     var system = DesignSystem(palette: .sample)
     system.set(.color(.black), for: .surfaceCard, in: .dark)
-    #expect(ExportScope.package.snippet(for: system, format: .catalog, prefix: "Demo") == nil)
-    let theme = try #require(ExportScope.theme.snippet(for: system, format: .json, prefix: "Demo"))
+    #expect(ExportScope.allCases == [.theme, .palette])
+    let theme = ExportScope.theme.snippet(for: system, format: .json, prefix: "Demo")
     #expect(theme.entries.first { $0.key == "surface" }?.dark == .black)
-    let palette = try #require(ExportScope.palette.snippet(for: system, format: .css, prefix: "Demo"))
+    let palette = ExportScope.palette.snippet(for: system, format: .css, prefix: "Demo")
     #expect(palette.entries.map(\.light) == Palette.sample.colors)
     #expect(palette.entries.allSatisfy { $0.dark == nil })
 }

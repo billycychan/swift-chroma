@@ -15,9 +15,6 @@ struct StudioView: View {
     @State private var compact = false
     @State private var searchRequest = 0
     @State private var browsing = false
-    @State private var exporting = false
-    @State private var exportError: String?
-    @State private var exported = false
 
     init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
         _model = State(initialValue: StudioModel(provider: provider, darkPreview: darkPreview))
@@ -74,10 +71,8 @@ struct StudioView: View {
                 SavePaletteSheet(library: library, entry: entry) { name in
                     if model.system == entry.system { model.rename(name) }
                 }
-            case .package:
-                StudioExportSheet(model: model, scope: .package)
             case .export:
-                StudioExportSheet(model: model, scope: .theme)
+                ExportSheet(system: model.system)
             case .catalog(let url):
                 CatalogImportSheet(url: url, system: model.system) { draft in
                     model.updateSystem(draft, action: "Import Color Assets")
@@ -103,37 +98,7 @@ struct StudioView: View {
         } message: { error in
             Text(error)
         }
-        .alert("Couldn’t update package", item: $exportError) { _ in
-            Button("Choose Another Folder…") { sheet = .package }
-            Button("Cancel", role: .cancel) {}
-        } message: { message in
-            Text(message)
-        }
-        .task(id: exported) {
-            if exported {
-                try? await Task.sleep(for: .seconds(2))
-                exported = false
-            }
-        }
         .toolbar { actions }
-    }
-
-    private func export() {
-        guard let directory = model.exportDirectory else {
-            sheet = .package
-            return
-        }
-        guard !exporting else { return }
-        exporting = true
-        let package = DesignPackage(system: model.system, name: model.options.module)
-        Task {
-            defer { exporting = false }
-            do {
-                _ = try await Task.detached { try package.regenerate(in: directory) }.value
-                exported = true
-                AccessibilityNotification.Announcement("Package updated").post()
-            } catch { exportError = error.localizedDescription }
-        }
     }
 
     @ToolbarContentBuilder private var actions: some ToolbarContent {
@@ -180,32 +145,10 @@ struct StudioView: View {
                     importing = true
                 }.keyboardShortcut("i", modifiers: [.command, .option])
             }.help("Choose a local image or Xcode asset catalog")
-            Button("Export Snippet", systemImage: "square.and.arrow.up") { sheet = .export }
-                .help("Export palette or interface colors").keyboardShortcut(
-                    "e", modifiers: [.command, .shift])
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
-            Button(
-                exported
-                    ? (compact ? "Updated" : "Package Updated")
-                    : (compact ? "Export" : "Export Design System"),
-                systemImage: exported ? "checkmark" : "shippingbox"
-            ) {
-                export()
-            }
-            .accessibilityLabel(exported ? "Package Updated" : "Export Design System")
-            .disabled(exporting)
-            .contextMenu {
-                Button("Export As…") { sheet = .package }
-            }
-            .labelStyle(.titleAndIcon)
-            .buttonStyle(.borderedProminent)
-            .help(
-                model.exportDirectory.map {
-                    "Update " + $0.appending(path: model.options.module).path + " · Right-click for Export As"
-                } ?? "Create a Swift package"
-            ).keyboardShortcut("e", modifiers: [.command, .option])
+            PackageExportButton(model: model, compact: compact) { sheet = .export }
         }
     }
 }
@@ -246,15 +189,3 @@ struct StudioView: View {
             .frame(width: 1190, height: 760)
     }
 #endif
-
-struct StudioExportSheet: View {
-    let model: StudioModel
-    let scope: ExportScope
-
-    var body: some View {
-        ExportSheet(system: model.system, name: model.options.module, scope: scope) { name, directory in
-            model.options.module = name
-            model.exportDirectory = directory
-        }
-    }
-}

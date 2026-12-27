@@ -82,6 +82,60 @@ struct RegenerationTests {
         return try package.create(in: directory)
     }
 
+    @Test func onlyThePickerCanCreateAndItCanReopenThePackageItself() async throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        await #expect(throws: PackageConflict.self) {
+            try await package.export(to: directory, fromPicker: false)
+        }
+        let created = try await package.export(to: directory, fromPicker: true)
+        #expect(created.result == .created)
+        let folder = directory.appending(path: package.name, directoryHint: .isDirectory)
+        let opened = try await package.export(to: folder, fromPicker: true)
+        #expect(opened.result == .unchanged)
+        #expect(opened.directory.path == directory.path)
+        let other = DesignPackage(system: package.system, name: "Other")
+        await #expect(throws: PackageConflict.self) { try await other.export(to: folder, fromPicker: true) }
+        #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Other").path))
+    }
+
+    @Test func choosingAnExistingDestinationWaitsForConfirmationAndRechecksEdits() async throws {
+        let root = try create()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var edited = package.system
+        edited.set(.color(.white), for: .actionPrimary, in: .dark)
+        let changed = DesignPackage(system: edited, name: package.name)
+        let manifest = root.appending(path: "ChromaManifest.json")
+        let original = try Data(contentsOf: manifest)
+        let pending = try await changed.export(to: directory, fromPicker: true)
+        #expect(pending.result == .needsConfirmation)
+        #expect(try Data(contentsOf: manifest) == original)
+        let source = root.appending(path: "Sources/Atlas/Theme.swift")
+        let bytes = try Data(contentsOf: source)
+        try Data("// mine".utf8).write(to: source)
+        await #expect(throws: PackageConflict.self) {
+            try await changed.export(to: pending.directory, fromPicker: false)
+        }
+        #expect(try String(contentsOf: source, encoding: .utf8) == "// mine")
+        try bytes.write(to: source)
+        let updated = try await changed.export(to: pending.directory, fromPicker: false)
+        #expect(updated.result == .updated)
+        let unchanged = try await changed.export(to: pending.directory, fromPicker: false)
+        #expect(unchanged.result == .unchanged)
+    }
+
+    @Test func selectingAnUnownedFolderNeverCreatesANestedPackage() async throws {
+        let folder = directory.appending(path: package.name, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for selection in [directory, folder] {
+            await #expect(throws: PackageConflict.self) {
+                try await package.export(to: selection, fromPicker: true)
+            }
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+    }
+
     @Test func noOpPreservesIdentityAndUpdateKeepsCustomCode() throws {
         let root = try create()
         defer { try? FileManager.default.removeItem(at: directory) }
