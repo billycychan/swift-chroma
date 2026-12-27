@@ -13,7 +13,6 @@ struct RoleEditor: View {
     private var options: [RGB] { model.palette.colors + [.white, .black] }
 
     var body: some View {
-        let pinned = model.system.isOverridden(role.token, appearance)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Label(role.title, systemImage: role.symbol).font(.headline)
@@ -21,11 +20,7 @@ struct RoleEditor: View {
                 Label(dark ? "Dark" : "Light", systemImage: dark ? "moon.fill" : "sun.max.fill")
                     .foregroundStyle(.secondary)
             }
-            HStack {
-                Text("Theme.\(role.token.rawValue)").monospaced()
-                Spacer()
-                Text(pinned ? "Pinned" : "Automatic")
-            }.font(.callout).foregroundStyle(.secondary)
+            Text("Theme.\(role.token.rawValue)").font(.callout.monospaced()).foregroundStyle(.secondary)
             if model.system[role.token, appearance] == .system {
                 Text("This is a system sample. Choosing a color pins a fixed RGB value for this appearance.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -47,8 +42,8 @@ struct RoleEditor: View {
                             }
                     }
                     .buttonStyle(.plain)
-                    .help(option.hex)
-                    .accessibilityLabel("Use \(option.shadeName), \(option.hex)")
+                    .help("Pin \(option.hex) in \(appearance.title)")
+                    .accessibilityLabel("Pin \(option.shadeName), \(option.hex)")
                     .accessibilityAddTraits(option == color ? .isSelected : [])
                 }
             }
@@ -82,7 +77,8 @@ struct RoleEditor: View {
             if ratio < 4.5 {
                 if let fix = model.theme.suggestedInk(for: text, dark: dark) {
                     Button(
-                        "Set \(text.title.lowercased()) to \(fix.hex) for AA", systemImage: "wand.and.stars"
+                        "Pin \(text.title.lowercased()) to \(fix.hex) for sample AA",
+                        systemImage: "wand.and.stars"
                     ) {
                         model.setColor(fix, for: text, dark: dark)
                     }.buttonStyle(.borderedProminent)

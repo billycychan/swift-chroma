@@ -7,6 +7,19 @@ import Testing
 
 @MainActor
 struct WorkspaceTests {
+    @Test func assignmentLabelsDistinguishNativePinsFromFixedRGBAndGeneratedColors() {
+        var system = DesignSystem(palette: .sample)
+        #expect(system.assignmentLabel(.actionPrimary, in: .light) == "Automatic · Generated")
+        #expect(system.assignmentLabel(.textPrimary, in: .dark) == "Automatic · System")
+        system.set(.system, for: .textPrimary, in: .dark)
+        #expect(system.assignmentLabel(.textPrimary, in: .dark) == "Pinned · System")
+        let sample = system.preview(.textPrimary, .dark)
+        system.set(.color(sample), for: .textPrimary, in: .dark)
+        #expect(system.assignmentLabel(.textPrimary, in: .dark) == "Pinned · Fixed RGB")
+        system.set(nil, for: .textPrimary, in: .dark)
+        #expect(system.assignmentLabel(.textPrimary, in: .dark) == "Automatic · System")
+    }
+
     @Test func neutralWorkspaceSuppressesDecorationWithoutDiscardingCustomSettings() {
         let style = StudioAppearance.Style(material: .glass, glow: 0.55, grid: true)
         for reduce in [true, false] {

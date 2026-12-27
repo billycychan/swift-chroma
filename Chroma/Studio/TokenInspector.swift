@@ -157,6 +157,17 @@ struct TokenInspector: View {
     }
 }
 
+extension DesignSystem {
+    func assignmentLabel(_ token: Token, in mode: Appearance) -> String {
+        switch (isOverridden(token, mode), self[token, mode]) {
+        case (false, .system): "Automatic · System"
+        case (false, .color): "Automatic · Generated"
+        case (true, .system): "Pinned · System"
+        case (true, .color): "Pinned · Fixed RGB"
+        }
+    }
+}
+
 struct TokenAssignmentControls: View {
     let model: StudioModel
     let token: Token
@@ -166,16 +177,20 @@ struct TokenAssignmentControls: View {
 
     var body: some View {
         let system = model.system
-        HStack {
-            Button("Edit…") { editing = true }
-            if system.supportsSystem(token) {
-                Button("System") { model.setToken(.system, for: token, in: mode) }
-                    .help("Pin the platform reference for this appearance")
+        VStack(alignment: .leading, spacing: 6) {
+            Text(system.assignmentLabel(token, in: mode)).font(.callout).foregroundStyle(.secondary)
+            HStack {
+                Button("Edit…") { editing = true }
+                if system.supportsSystem(token) {
+                    Button("Pin System") { model.setToken(.system, for: token, in: mode) }
+                        .disabled(system.isOverridden(token, mode) && system[token, mode] == .system)
+                        .help("Keep the platform reference for this appearance")
+                }
+                Spacer()
+                Button("Reset") { model.setToken(nil, for: token, in: mode) }
+                    .disabled(!system.isOverridden(token, mode))
+                    .help("Restore the automatic value for \(mode.title)")
             }
-            Spacer()
-            Button("Reset") { model.setToken(nil, for: token, in: mode) }
-                .disabled(!system.isOverridden(token, mode))
-                .help("Restore the automatic value for \(mode.title)")
         }
         .sheet(isPresented: $editing) {
             ColorEditor(color: sample, tokenValue: system[token, mode]) {
