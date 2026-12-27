@@ -57,17 +57,8 @@ struct TokenInspector: View {
                         appearanceRow(variant)
                     }
                 }
-                HStack {
-                    Button("Edit…") { editing = true }
-                    if system.supportsSystem(token) {
-                        Button("System") { model.setToken(.system, for: token, in: mode) }
-                            .help("Pin the platform reference for this appearance")
-                    }
-                    Spacer()
-                    Button("Reset") { model.setToken(nil, for: token, in: mode) }
-                        .disabled(!system.isOverridden(token, mode))
-                        .help("Restore the automatic value for \(mode.title)")
-                }
+                TokenAssignmentControls(
+                    model: model, token: token, mode: mode, sample: sample, editing: $editing)
                 if system[token, mode] == .system, let native = token.platformNames {
                     Text("UIKit .\(native.uiKit)\nAppKit .\(native.appKit.rawValue)")
                         .font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
@@ -94,11 +85,7 @@ struct TokenInspector: View {
             .scrollPosition($position)
             .onChange(of: token) { position.scrollTo(edge: .top) }
             .sheet(isPresented: $reporting) { AccessibilityReport(model: model, selected: true) }
-            .sheet(isPresented: $editing) {
-                ColorEditor(color: sample, tokenValue: system[token, mode]) {
-                    model.setToken(.color($0), for: token, in: mode)
-                }
-            }
+
     }
 
     private func appearanceRow(_ variant: Appearance) -> some View {
@@ -166,6 +153,34 @@ struct TokenInspector: View {
             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             Text("Choose a tone or drop a hex on an appearance to pin it.")
                 .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct TokenAssignmentControls: View {
+    let model: StudioModel
+    let token: Token
+    let mode: Appearance
+    let sample: RGB
+    @Binding var editing: Bool
+
+    var body: some View {
+        let system = model.system
+        HStack {
+            Button("Edit…") { editing = true }
+            if system.supportsSystem(token) {
+                Button("System") { model.setToken(.system, for: token, in: mode) }
+                    .help("Pin the platform reference for this appearance")
+            }
+            Spacer()
+            Button("Reset") { model.setToken(nil, for: token, in: mode) }
+                .disabled(!system.isOverridden(token, mode))
+                .help("Restore the automatic value for \(mode.title)")
+        }
+        .sheet(isPresented: $editing) {
+            ColorEditor(color: sample, tokenValue: system[token, mode]) {
+                model.setToken(.color($0), for: token, in: mode)
+            }
         }
     }
 }

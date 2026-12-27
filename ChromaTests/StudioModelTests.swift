@@ -234,6 +234,21 @@ extension StudioModelTests {
     }
 
     @Test
+    func themeSelectionShowsTheCorrespondingStandardTokenEvenFromHighContrast() {
+        let model = StudioModel(provider: ControlledProvider())
+        let before = model.system
+        for role in ThemeRole.allCases {
+            for dark in [false, true] {
+                model.appearance = dark ? .lightHigh : .darkHigh
+                model.inspectThemeRole(role, dark: dark)
+                #expect(model.inspectedToken == role.token)
+                #expect(model.appearance == (dark ? .dark : .light))
+                #expect(model.system == before)
+            }
+        }
+    }
+
+    @Test
     func editingSystemSamplesRequiresAChangedRGBValue() throws {
         let model = StudioModel(provider: ControlledProvider())
         model.setToken(.system, for: .textPrimary, in: .darkHigh)

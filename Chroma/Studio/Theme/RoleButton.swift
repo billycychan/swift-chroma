@@ -38,7 +38,7 @@ struct RoleButton<Content: View>: View {
     var body: some View {
         Button {
             model.cancel()
-            model.darkPreview = dark
+            model.inspectThemeRole(role, dark: dark)
             editing = true
         } label: {
             label().contentShape(.rect)

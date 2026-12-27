@@ -178,6 +178,10 @@ final class StudioModel {
 
     func rename(_ name: String) { title = name }
 
+    func inspectThemeRole(_ role: ThemeRole, dark: Bool) {
+        inspect(role.token, in: dark ? .dark : .light)
+    }
+
     func setColor(_ color: RGB, for role: ThemeRole, dark: Bool) {
         setToken(.color(color), for: role.token, in: dark ? .dark : .light)
     }

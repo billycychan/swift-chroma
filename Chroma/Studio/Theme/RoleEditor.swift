@@ -6,17 +6,14 @@ struct RoleEditor: View {
     let model: StudioModel
     let role: ThemeRole
     let dark: Bool
-    @State private var hex = ""
+    @State private var editing = false
 
     private var color: RGB { model.theme[role, dark: dark] }
     private var appearance: Appearance { dark ? .dark : .light }
-    private var source: ColorEditSource {
-        ColorEditSource(original: color, tokenValue: model.system[role.token, appearance])
-    }
     private var options: [RGB] { model.palette.colors + [.white, .black] }
 
     var body: some View {
-        let proposed = source.colorToApply(hex: hex)
+        let pinned = model.system.isOverridden(role.token, appearance)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Label(role.title, systemImage: role.symbol).font(.headline)
@@ -24,7 +21,12 @@ struct RoleEditor: View {
                 Label(dark ? "Dark" : "Light", systemImage: dark ? "moon.fill" : "sun.max.fill")
                     .foregroundStyle(.secondary)
             }
-            if source.isSystemSample {
+            HStack {
+                Text("Theme.\(role.token.rawValue)").monospaced()
+                Spacer()
+                Text(pinned ? "Pinned" : "Automatic")
+            }.font(.callout).foregroundStyle(.secondary)
+            if model.system[role.token, appearance] == .system {
                 Text("This is a system sample. Choosing a color pins a fixed RGB value for this appearance.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -32,7 +34,7 @@ struct RoleEditor: View {
                 ForEach(options.indices, id: \.self) { index in
                     let option = options[index]
                     Button {
-                        select(option)
+                        model.setColor(option, for: role, dark: dark)
                     } label: {
                         RoundedRectangle(cornerRadius: 9)
                             .fill(option.display)
@@ -53,35 +55,18 @@ struct RoleEditor: View {
             HStack {
                 RoundedRectangle(cornerRadius: 6).fill(color.display).stroke(.quaternary)
                     .frame(width: 24, height: 24)
-                TextField("#RRGGBB", text: $hex)
-                    .font(.body.monospaced())
-                    .accessibilityLabel("Custom hex")
-                    .onSubmit { applyHex() }
-                Button(source.isSystemSample ? "Pin RGB" : "Apply", action: applyHex)
-                    .disabled(proposed == nil || proposed == color)
+                Text(color.hex).monospaced()
                 CopyButton(value: color.hex) { status in
                     Image(systemName: status == "Copied" ? "checkmark" : "doc.on.doc")
                 }.accessibilityLabel("Copy \(color.hex)")
             }
-            if RGB(hex: hex) == nil {
-                Text("Enter six hex digits.").foregroundStyle(.secondary)
-            }
+            TokenAssignmentControls(
+                model: model, token: role.token, mode: appearance, sample: color, editing: $editing)
             Divider()
             contrast
-            Divider()
-            HStack {
-                Text(".\(role.rawValue)").font(.body.monospaced()).foregroundStyle(.secondary)
-                Spacer()
-                Button("Reset Color", systemImage: "arrow.counterclockwise") {
-                    model.setToken(nil, for: role.token, in: appearance)
-                }
-                .disabled(!model.system.isOverridden(role.token, appearance))
-            }
         }
         .padding(18)
         .frame(width: 342)
-        .onAppear { hex = color.hex }
-        .onChange(of: color) { hex = color.hex }
     }
 
     @ContentBuilder private var contrast: some View {
@@ -124,15 +109,6 @@ struct RoleEditor: View {
         }
     }
 
-    private func applyHex() {
-        guard let parsed = source.colorToApply(hex: hex) else { return }
-        select(parsed)
-    }
-
-    private func select(_ color: RGB) {
-        model.setColor(color, for: role, dark: dark)
-        hex = color.hex
-    }
 }
 
 #Preview("Repair a button label") {
