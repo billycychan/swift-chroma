@@ -7,6 +7,20 @@ import Testing
 
 @MainActor
 struct WorkspaceTests {
+    @Test func quickShadesMatchBrandToneOrderAndKeepTheSourceMarker() {
+        for color in Palette.sample.colors + [.white, .black] {
+            let quick = PerceptualScale(color)
+            let indices = quick.lightToDark
+            #expect(indices.count == 5)
+            #expect(indices.filter { quick.colors[$0] == color }.contains(quick.sourceIndex))
+            let lightness = indices.map { OKLCH(quick.colors[$0]).lightness }
+            #expect(lightness == lightness.sorted(by: >))
+            let brand = TonalScale(color)
+            #expect(brand.colors[brand.sourceIndex] == color)
+            #expect(brand.colors == BrandFoundations(primary: color).scale(.primary).colors)
+        }
+    }
+
     @Test func searchByPathAliasPlatformPinAndExactValue() {
         var system = DesignSystem(palette: .sample)
         system.set(.color(RGB(red: 1, green: 17, blue: 211)), for: .actionPrimary, in: .darkHigh)

@@ -24,7 +24,7 @@ struct SwatchInspector: View {
                 let scale = PerceptualScale(color)
                 HStack(spacing: 6) {
                     HStack(spacing: 0) {
-                        ForEach(scale.colors.indices, id: \.self) { index in
+                        ForEach(scale.lightToDark, id: \.self) { index in
                             scale.colors[index].display.frame(width: 12, height: 16)
                         }
                     }

@@ -72,7 +72,7 @@ The inspector derives shade names locally from OKLCH hue, chroma and lightness. 
 
 ## Brand foundations
 
-A hex seed produces five named sRGB swatches and a low-chroma neutral. Companion hues rotate in OKLCH. Grays remain neutral. The eleven-stop scale uses nominal lightness targets from 0.975 to 0.19, assigns the exact seed to the nearest stop and spreads the shift across neighboring stops. Each tone is gamut-mapped before rounding. The original five-stop inspector remains available for quick edits.
+A hex seed produces five named sRGB swatches and a low-chroma neutral. Companion hues rotate in OKLCH. Grays remain neutral. The eleven-stop scale uses nominal lightness targets from 0.975 to 0.19, assigns the exact seed to the nearest stop and spreads the shift across neighboring stops. Each tone is gamut-mapped before rounding. The swatch inspector displays both scales light to dark. It reverses only the presentation of the five quick shades, preserving the order used for image extraction.
 
 ## Semantic resolution
 

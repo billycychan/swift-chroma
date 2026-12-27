@@ -16,7 +16,7 @@ Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a famil
 
 Editing or moving a swatch updates automatic colors. Explicit color assignments stay pinned through edits and Brand changes, even when they match the current default. Reset restores automatic behavior. Generate, prompts and image input open a review. Locks and pins carry over unless you clear their checkboxes. Use Undo to restore the previous workspace or save a snapshot before exploring.
 
-Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
+Select a swatch and open **Scale** to inspect its OKLCH values. Switch between five quick shades and the eleven numbered tones used by brand families. Both run light to dark. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 
 The five positions supply Primary, Secondary, Tertiary, Accent and Complementary. Moving a color with the arrows swaps which families the two swatches supply. Locks move with colors. Pins stay with roles and appearances. Lock a swatch to keep it during generation. Unlock at least one swatch to generate again.
 

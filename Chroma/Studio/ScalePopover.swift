@@ -1,11 +1,40 @@
 import ChromaCore
 import SwiftUI
 
+extension PerceptualScale {
+    // Keep the original indices so the source marker follows the exact seed.
+    var lightToDark: [Int] { Array(colors.indices.reversed()) }
+}
+
+struct CopyToneStrip: View {
+    let scale: TonalScale
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(scale.colors.indices, id: \.self) { index in
+                let color = scale.colors[index]
+                CopyButton(value: color.hex) { status in
+                    VStack {
+                        if index == scale.sourceIndex { Image(systemName: "circle.inset.filled") }
+                        Text(status == nil ? "\(TonalScale.levels[index])" : "✓").monospacedDigit()
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 86).foregroundStyle(color.ink)
+                    .background(color.display, in: .rect(cornerRadius: 7))
+                }.buttonStyle(.plain).help(color.hex)
+                    .accessibilityLabel("Copy tone \(TonalScale.levels[index]), \(color.hex)")
+            }
+        }
+    }
+}
+
 struct ScalePopover: View {
+    let color: RGB
+    @State private var brandTones = false
     let source: OKLCH
     let scale: PerceptualScale
 
     init(color: RGB) {
+        self.color = color
         source = OKLCH(color)
         scale = PerceptualScale(color)
     }
@@ -26,34 +55,44 @@ struct ScalePopover: View {
                     Text("H  —").accessibilityLabel("Neutral, no hue")
                 }
             }.monospacedDigit()
-            HStack(spacing: 6) {
-                ForEach(scale.colors.indices, id: \.self) { index in
-                    let color = scale.colors[index]
-                    let isSource = index == scale.sourceIndex
-                    CopyButton(value: color.hex) { status in
-                        VStack(spacing: 6) {
-                            RoundedRectangle(cornerRadius: 9)
-                                .fill(color.display)
-                                .stroke(.primary.opacity(0.12))
-                                .frame(height: 84)
-                                .overlay {
-                                    if isSource {
-                                        Label("Source", systemImage: "circle.inset.filled")
-                                            .foregroundStyle(color.ink).font(.caption.weight(.semibold))
+            Picker("Scale", selection: $brandTones) {
+                Text("5 quick shades").tag(false)
+                Text("11 brand tones").tag(true)
+            }.pickerStyle(.segmented).labelsHidden()
+            if brandTones {
+                CopyToneStrip(scale: TonalScale(color))
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(scale.lightToDark, id: \.self) { index in
+                        let color = scale.colors[index]
+                        let isSource = index == scale.sourceIndex
+                        CopyButton(value: color.hex) { status in
+                            VStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 9)
+                                    .fill(color.display)
+                                    .stroke(.primary.opacity(0.12))
+                                    .frame(height: 84)
+                                    .overlay {
+                                        if isSource {
+                                            Label("Source", systemImage: "circle.inset.filled")
+                                                .foregroundStyle(color.ink).font(.caption.weight(.semibold))
+                                        }
                                     }
-                                }
-                            Text(status ?? color.hex).font(.system(.caption, design: .monospaced))
+                                Text(status ?? color.hex).font(.system(.caption, design: .monospaced))
+                            }
+                            .frame(maxWidth: .infinity)
+                            .contentShape(.rect)
                         }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(.rect)
+                        .buttonStyle(.plain)
+                        .help("Copy \(color.hex)")
+                        .accessibilityLabel(
+                            "Copy \(isSource ? "source" : "shade") \(scale.colors.count - index) of 5, \(color.hex)"
+                        )
                     }
-                    .buttonStyle(.plain)
-                    .help("Copy \(color.hex)")
-                    .accessibilityLabel(
-                        "Copy \(isSource ? "source" : "shade") \(index + 1) of 5, \(color.hex)")
                 }
             }
-            Text("Choose a shade to copy its hex value.").font(.caption).foregroundStyle(.secondary)
+            Text("Light to dark · The marker shows the source. Click to copy hex.").font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding(18)
         .frame(width: 456)
