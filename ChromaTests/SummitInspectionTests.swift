@@ -21,6 +21,16 @@ struct SummitInspectionTests {
         #expect(!model.visibleTokens.contains(.brandPrimary))
     }
 
+    @Test func inspectorExamplesCoverOnlyRolesOutsideSummit() {
+        let placements = SummitScreen.allCases.reduce(into: Set<Token>()) {
+            $0.formUnion($1.tokens(desktop: true))
+            $0.formUnion($1.tokens(desktop: false))
+        }
+        let samples = Set(Token.allCases.filter { InspectorSample($0) != nil })
+        #expect(samples.count == 21)
+        #expect(samples == Set(Token.allCases).subtracting(placements))
+    }
+
     @Test func everyPlacementRevealsItsRoleWithoutEditingTheProject() {
         let model = StudioModel(provider: ApplePaletteProvider())
         let original = model.system

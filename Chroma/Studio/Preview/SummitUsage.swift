@@ -1,6 +1,36 @@
 import ChromaCore
 import SwiftUI
 
+/// Illustrative combinations only. These do not add screen placements or measured checks.
+enum InspectorSample {
+    case label(on: Token)
+    case surface
+    case outline(on: Token)
+    case divider
+    case symbol
+
+    init?(_ token: Token) {
+        switch token {
+        case .brandPrimary, .brandTertiary, .brandAccent, .brandComplementary:
+            self = .symbol
+        case .textDisabled, .actionDisabled, .textTertiary, .textQuaternary:
+            self = .label(on: .backgroundPrimary)
+        case .textInverse:
+            self = .label(on: .textPrimary)
+        case .backgroundSecondary, .backgroundTertiary, .backgroundGroupedTertiary,
+            .surfacePrimary, .surfaceContainer, .fillPrimary, .fillSecondary, .fillQuaternary:
+            self = .surface
+        case .borderStandard, .borderStrong:
+            self = .outline(on: .surfaceCard)
+        case .borderFocus:
+            self = .outline(on: .backgroundPrimary)
+        case .separatorOpaque:
+            self = .divider
+        default: return nil
+        }
+    }
+}
+
 struct SummitUsage: View {
     let model: StudioModel
     private var token: Token { model.inspectedToken }
@@ -18,6 +48,9 @@ struct SummitUsage: View {
                     Text("Available in the theme").font(.headline)
                     Text("No direct use in the current Summit screens.")
                         .font(.callout).foregroundStyle(.secondary)
+                }
+                if let sample = InspectorSample(token) {
+                    component(sample)
                 }
             } else {
                 HStack {
@@ -90,6 +123,41 @@ struct SummitUsage: View {
             }.padding(.vertical, 2).contentShape(.rect)
         }
         .buttonStyle(.plain).help("Inspect Theme.\(role.rawValue)")
+    }
+
+    private func component(_ sample: InspectorSample) -> some View {
+        let mode = model.appearance
+        func paint(_ role: Token) -> Color {
+            SummitPaint(model.system, role, mode, desktop: model.desktop).color
+        }
+        let selected = paint(token)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text("Example · \(mode.title)").font(.caption).foregroundStyle(.secondary)
+            Group {
+                switch sample {
+                case .label(let base):
+                    Text(token == .actionDisabled ? "Save" : "Trail notes")
+                        .foregroundStyle(selected)
+                        .frame(maxWidth: .infinity, minHeight: 44).background(paint(base))
+                case .surface:
+                    Text("Trail notes").foregroundStyle(paint(.textPrimary))
+                        .frame(maxWidth: .infinity, minHeight: 44).background(selected)
+                case .outline(let base):
+                    Text("Display name").foregroundStyle(paint(.textPrimary))
+                        .frame(maxWidth: .infinity, minHeight: 44).background(paint(base))
+                        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(selected, lineWidth: 2) }
+                case .divider:
+                    HStack {
+                        Text("Distance")
+                        Rectangle().fill(selected).frame(width: 1, height: 26)
+                        Text("Time")
+                    }.foregroundStyle(paint(.textPrimary)).frame(maxWidth: .infinity, minHeight: 44)
+                case .symbol:
+                    Image(systemName: "mountain.2.fill").font(.title).foregroundStyle(selected)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+            }.background(paint(.backgroundPrimary)).clipShape(.rect(cornerRadius: 8))
+        }
     }
 
     private var enlargedDetail: some View {
