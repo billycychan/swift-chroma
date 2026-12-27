@@ -21,7 +21,7 @@ struct DirectionProposal: Identifiable {
         self.title = title ?? seed.shadeName
     }
 
-    func palette(_ direction: CreativeDirection?) -> Palette {
+    private func palette(_ direction: CreativeDirection?) -> Palette {
         if direction == nil, let source { return source }
         return BrandFoundations(primary: seed, direction: direction ?? .essential, harmony: harmony).palette
     }

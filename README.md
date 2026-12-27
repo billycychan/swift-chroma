@@ -123,7 +123,7 @@ These preferences stay on this Mac and never change the wallpaper, Summit colors
 
 Start with Brand (⌘B), Generate (⌘G), a local image (⌘I) or a prompt in the palette editor (⌘E). For an image, pick a sampled swatch as the brand seed. Essential balances the companion colors, Expressive increases separation and saturation, and Tonal softens the companions. Original keeps the extracted or generated palette order when available.
 
-Review the exact result, affected components, four-appearance changes, failures and runtime checks. The proposed colors stay separate until **Apply Direction**. Undo restores the previous system. The selected treatment is saved with the project. The raw description and image are never saved.
+Each direction shows the resulting five source colors, with a lock on every preserved swatch. Turning off **Keep locked swatches** updates all the choices. Review the exact result, affected components, four-appearance changes, failures and runtime checks. The proposed colors stay separate until **Apply Direction**. Undo restores the previous system. The selected treatment is saved with the project. The raw description and image are never saved.
 
 ## Import Xcode colors
 

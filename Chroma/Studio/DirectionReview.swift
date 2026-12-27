@@ -22,9 +22,13 @@ struct DirectionReview: View {
         _direction = State(initialValue: proposal.recommended)
     }
 
+    private func preview(_ treatment: CreativeDirection?) -> DesignSystem {
+        proposal.resolve(
+            treatment, over: model.system, locked: keepLocks ? model.locked : [], keepPins: keepPins)
+    }
+
     var body: some View {
-        let draft = proposal.resolve(
-            direction, over: model.system, locked: keepLocks ? model.locked : [], keepPins: keepPins)
+        let draft = preview(direction)
         let pins = Token.allCases.reduce(0) { count, token in
             count + Appearance.allCases.count { model.system.isOverridden(token, $0) }
         }
@@ -46,7 +50,9 @@ struct DirectionReview: View {
                     Toggle("Keep \(model.locked.count) locked swatches", isOn: $keepLocks)
                 }
             }
-            if keepLocks && model.locked.contains(0) && draft.foundations[.primary] != proposal.seed {
+            if direction != nil && keepLocks && model.locked.contains(0)
+                && draft.foundations[.primary] != proposal.seed
+            {
                 Label(
                     "The first swatch is locked. Clear Keep locked swatches to use the seed as primary.",
                     systemImage: "lock.fill"
@@ -80,7 +86,7 @@ struct DirectionReview: View {
     }
 
     private func option(_ treatment: CreativeDirection?) -> some View {
-        let palette = proposal.palette(treatment)
+        let palette = preview(treatment).foundations.palette
         let chosen = treatment == direction
         let title = treatment?.rawValue.capitalized ?? "Original"
         return Button {
@@ -90,6 +96,12 @@ struct DirectionReview: View {
                 HStack(spacing: 0) {
                     ForEach(palette.colors.indices, id: \.self) { index in
                         palette.colors[index].display.frame(height: 53)
+                            .overlay {
+                                if keepLocks && model.locked.contains(index) {
+                                    Image(systemName: "lock.fill").font(.caption)
+                                        .foregroundStyle(palette.colors[index].ink)
+                                }
+                            }
                     }
                 }.clipShape(.rect(cornerRadius: 8))
                 HStack {
@@ -105,6 +117,8 @@ struct DirectionReview: View {
                     RoundedRectangle(cornerRadius: 13).strokeBorder(
                         chosen ? Color.accentColor : .clear, lineWidth: 2)
                 }
-        }.buttonStyle(.plain).accessibilityAddTraits(chosen ? .isSelected : [])
+        }.buttonStyle(.plain)
+            .accessibilityValue(palette.colors.map(\.hex).joined(separator: ", "))
+            .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

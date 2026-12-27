@@ -439,3 +439,24 @@ extension StudioModelTests {
         #expect(!presented && model.palette == .sample)
     }
 }
+
+extension StudioModelTests {
+    @Test func directionPreviewsMatchApplicationWithAndWithoutProtection() {
+        let proposal = DirectionProposal(seed: .white, source: BrandFoundations(primary: .black).palette)
+        for direction in [nil, CreativeDirection.essential, .expressive, .tonal] {
+            for keep in [true, false] {
+                let model = StudioModel(provider: ControlledProvider())
+                model.toggleLock(0)
+                model.setToken(.color(.black), for: .actionPrimary, in: .darkHigh)
+                let preview = proposal.resolve(
+                    direction, over: model.system,
+                    locked: keep ? model.locked : [], keepPins: keep)
+                let first: RGB = direction == nil ? .black : .white
+                #expect(preview.foundations[.primary] == (keep ? model.selected : first))
+                #expect(preview.isOverridden(.actionPrimary, .darkHigh) == keep)
+                model.accept(proposal, direction: direction, keepLocks: keep, keepPins: keep)
+                #expect(model.system == preview)
+            }
+        }
+    }
+}
