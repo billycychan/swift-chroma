@@ -460,3 +460,15 @@ extension StudioModelTests {
         }
     }
 }
+
+extension StudioModelTests {
+    @Test func sourceLabelsFollowFamilyPositionsWhenLocksMove() {
+        let model = StudioModel(provider: ControlledProvider())
+        let original = model.selected
+        model.toggleLock(0)
+        model.move(0, by: 1)
+        #expect(model.locked == [1])
+        #expect(model.system.foundations[.secondary] == original)
+        #expect(BrandFamily.sourceOrder.map { model.system.foundations[$0] } == model.palette.colors)
+    }
+}

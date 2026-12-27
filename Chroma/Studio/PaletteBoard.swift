@@ -35,6 +35,10 @@ struct PaletteBoard: View {
                 }
             }
             .containerRelativeFrame(.vertical) { height, _ in min(360, max(160, height - 523)) }
+            Text(
+                "Moving swatches swaps brand sources. Locks protect swatches during generation. Pins keep individual appearance values fixed."
+            )
+            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             SwatchInspector(color: model.selected, selection: model.selection)
         }
     }

@@ -1,6 +1,10 @@
 import ChromaCore
 import SwiftUI
 
+extension BrandFamily {
+    static let sourceOrder: [Self] = [.primary, .secondary, .tertiary, .accent, .complementary]
+}
+
 struct Swatch: View {
     let color: RGB
     let index: Int
@@ -21,6 +25,8 @@ struct Swatch: View {
                         if selected { Image(systemName: "checkmark.circle.fill") }
                     }
                     .font(.headline)
+                    Text(BrandFamily.sourceOrder[index].rawValue.capitalized)
+                        .font(.callout.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
                     Spacer()
                     Text(color.shadeName)
                         .font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.74)
@@ -38,7 +44,9 @@ struct Swatch: View {
             }
             .help("Select or drag \(color.hex) onto a light or dark interface color")
             .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
-            .accessibilityLabel("Color \(index + 1), \(color.shadeName), \(color.hex)")
+            .accessibilityLabel(
+                "Color \(index + 1), \(BrandFamily.sourceOrder[index].rawValue), \(color.shadeName), \(color.hex)"
+            )
             .accessibilityAddTraits(selected ? .isSelected : [])
             .contextMenu {
                 Button("Edit Color…", systemImage: "slider.horizontal.3") {

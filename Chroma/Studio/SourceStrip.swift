@@ -31,9 +31,12 @@ struct SourceStrip: View {
                                 }
                             }
                     }
-                    .buttonStyle(.plain).draggable(color.hex).help(color.hex)
+                    .buttonStyle(.plain).draggable(color.hex)
+                    .help("\(BrandFamily.sourceOrder[index].rawValue.capitalized) source · \(color.hex)")
                     .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
-                    .accessibilityLabel("Swatch \(index + 1), \(color.hex)")
+                    .accessibilityLabel(
+                        "Swatch \(index + 1), \(BrandFamily.sourceOrder[index].rawValue), \(color.hex)"
+                    )
                     .accessibilityAddTraits(index == model.selection ? .isSelected : [])
                     .contextMenu {
                         Button(model.locked.contains(index) ? "Unlock" : "Lock") { model.toggleLock(index) }

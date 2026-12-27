@@ -18,7 +18,7 @@ Editing or moving a swatch updates automatic colors. Explicit color assignments 
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 
-Use the arrows to move the selected color. Lock a swatch to keep it during generation. Unlock at least one swatch to generate again.
+The five positions supply Primary, Secondary, Tertiary, Accent and Complementary. Moving a color with the arrows swaps which families the two swatches supply. Locks move with colors. Pins stay with roles and appearances. Lock a swatch to keep it during generation. Unlock at least one swatch to generate again.
 
 ## Organize and share
 
