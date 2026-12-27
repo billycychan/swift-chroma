@@ -215,24 +215,26 @@ struct ContrastSheet: View {
         GridRow {
             Text(label)
             Text("\(contrast.ratio, format: .number.precision(.fractionLength(2)))∶1").monospacedDigit()
-            mark("AA", contrast.normalAA)
-            mark("AA large", contrast.largeAA)
-            mark("AAA", contrast.normalAAA)
-            mark("AAA large", contrast.largeAAA)
+            contrastMark("AA", contrast.normalAA)
+            contrastMark("AA large", contrast.largeAA)
+            contrastMark("AAA", contrast.normalAAA)
+            contrastMark("AAA large", contrast.largeAAA)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private func mark(_ level: String, _ passes: Bool) -> some View {
-        Label {
-            Text(passes ? "Pass" : "Fail")
-        } icon: {
-            Image(systemName: passes ? "checkmark.circle.fill" : "xmark.circle")
-                .foregroundStyle(passes ? Color.green : Color.red)
-        }
-        .font(.caption.weight(.medium))
-        .accessibilityLabel("\(level), \(passes ? "pass" : "fail")")
+}
+
+@MainActor
+private func contrastMark(_ level: String, _ passes: Bool) -> some View {
+    Label {
+        Text(passes ? "Pass" : "Fail")
+    } icon: {
+        Image(systemName: passes ? "checkmark.circle.fill" : "xmark.circle")
+            .foregroundStyle(passes ? Color.green : Color.red)
     }
+    .font(.caption.weight(.medium))
+    .accessibilityLabel("\(level), \(passes ? "pass" : "fail")")
 }
 
 struct PairDraft {
@@ -247,6 +249,9 @@ struct PairDraft {
         foreground = system.preview(check.foreground, check.appearance)
         background = system.preview(check.background, check.appearance)
     }
+
+    var sample: TextContrast { TextContrast(foreground, on: background) }
+    var sampleMeetsTarget: Bool { sample.ratio >= check.minimum }
 
     var result: DesignSystem {
         var draft = original
@@ -268,7 +273,7 @@ struct PairLab: View {
 
     var body: some View {
         let check = pair.check
-        let ratio = pair.foreground.contrastRatio(with: pair.background)
+        let sample = pair.sample
         VStack(alignment: .leading, spacing: 14) {
             Text("Pair Lab · \(check.appearance.title)").font(.title2.bold())
             HStack {
@@ -282,9 +287,24 @@ struct PairLab: View {
                 .frame(maxWidth: .infinity, minHeight: 90)
                 .background(pair.background.display, in: .rect(cornerRadius: 12))
             Text(
-                "Sample \(ratio, format: .number.precision(.fractionLength(2)))∶1 · target \(check.minimum.formatted())∶1"
+                "Sample \(sample.ratio, format: .number.precision(.fractionLength(2)))∶1 · \(pair.sampleMeetsTarget ? "Meets" : "Below") \(check.minimum.formatted())∶1 target"
             )
             .monospacedDigit()
+            Grid(horizontalSpacing: 20) {
+                GridRow {
+                    Text("AA")
+                    Text("AA large")
+                    Text("AAA")
+                    Text("AAA large")
+                }.foregroundStyle(.secondary)
+                GridRow {
+                    contrastMark("AA", sample.normalAA)
+                    contrastMark("AA large", sample.largeAA)
+                    contrastMark("AAA", sample.normalAAA)
+                    contrastMark("AAA large", sample.largeAAA)
+                }
+            }
+            Text("Text thresholds use the unrounded sample ratio.").font(.caption).foregroundStyle(.secondary)
             if check.ratio == nil {
                 Text(
                     "System colors use illustrative samples. Verify on device. Changing a system color pins a fixed RGB value."

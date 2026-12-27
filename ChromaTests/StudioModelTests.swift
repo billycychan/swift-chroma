@@ -303,6 +303,21 @@ extension StudioModelTests {
     }
 
     @Test
+    func pairLabUsesTheRowTargetBeforeRoundingAndLeavesDeviceChecksUnmeasured() throws {
+        let system = DesignSystem(palette: .sample)
+        for minimum in [3.0, 4.5] {
+            let check = try #require(system.contrastChecks.first { $0.minimum == minimum && $0.ratio == nil })
+            var pair = PairDraft(check, in: system)
+            pair.foreground = RGB(red: 119, green: 118, blue: 124)
+            pair.background = .white
+            #expect(pair.sample.ratio >= 4.495 && pair.sample.ratio < 4.5)
+            #expect(pair.sampleMeetsTarget == (minimum == 3))
+            #expect(!pair.sample.normalAA && pair.sample.largeAA)
+            #expect(pair.check.passes == nil)
+        }
+    }
+
+    @Test
     func pairLabPreservesUnchangedSystemReferencesAndScopesEditsToTheReportRow() throws {
         let model = StudioModel(provider: ControlledProvider())
         model.setToken(.system, for: .textPrimary, in: .darkHigh)
