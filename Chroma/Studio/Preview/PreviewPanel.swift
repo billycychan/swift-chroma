@@ -105,11 +105,18 @@ struct PreviewPanel: View {
                 .help("Compare Light and Dark side by side (⇧⌘P)")
             Toggle("Increase Contrast", systemImage: "circle.lefthalf.filled", isOn: $model.increasedContrast)
                 .help("Increase Contrast")
-            Toggle(
-                "Interact", systemImage: model.interacting ? "pause.fill" : "play.fill",
-                isOn: $model.interacting
-            )
-            .help(model.interacting ? "Inspect colors on click" : "Try the controls in Summit")
+            if model.interacting {
+                Button("Pause", systemImage: "pause.fill") { model.interacting = false }
+                    .help("Pause to inspect colors")
+            } else {
+                Menu("Preview states", systemImage: "rectangle.stack") {
+                    ForEach(SummitExample.allCases, id: \.self) { state in
+                        Button(state.rawValue) { model.showExample(state) }
+                    }
+                    Divider()
+                    Button("Play", systemImage: "play.fill") { model.interacting = true }
+                }.help("Show an example or play with Summit controls")
+            }
         }.toggleStyle(.button).labelStyle(.iconOnly).labelsHidden().fixedSize()
     }
 }

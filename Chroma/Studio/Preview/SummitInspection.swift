@@ -1,9 +1,43 @@
 import ChromaCore
 
+enum SummitExample: String, CaseIterable {
+    case error = "Closed trail"
+    case remove = "Remove bookmark on iPhone"
+    case placeholder = "Empty display name"
+    case preferences = "Enabled preferences"
+    case selection = "Selected Mac sidebar item"
+
+    var target: (screen: SummitScreen, token: Token) {
+        switch self {
+        case .error: (.detail, .statusError)
+        case .remove: (.list, .actionDestructive)
+        case .placeholder: (.settings, .textPlaceholder)
+        case .preferences: (.settings, .actionTint)
+        case .selection: (.list, .selectionBackground)
+        }
+    }
+}
+
 extension StudioModel {
+    func showExample(_ state: SummitExample) {
+        let target = state.target
+        let origin = (example?.screen ?? screen, example?.desktop ?? desktop, target.token)
+        if state == .selection { desktop = true }
+        if state == .remove { desktop = false }
+        screen = target.screen
+        example = origin
+        inspect(target.token, in: appearance)
+    }
+
     /// Highlight the example in a copy. A second click can inspect another part of that same example.
     var previewSession: SummitSession {
         guard highlighting, !interacting else { return summit }
+        if screen == .settings, example?.token == .actionTint {
+            var sample = summit
+            sample.alerts = true
+            sample.offline = true
+            return sample
+        }
         let token = example?.token ?? inspectedToken
         guard screen.tokens(desktop: desktop).contains(token),
             !screen.visibleTokens(in: summit, desktop: desktop).contains(token)

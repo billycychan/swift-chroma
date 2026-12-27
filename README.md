@@ -109,7 +109,7 @@ The **Colors** map keeps all 46 roles in ten groups. A dot beneath a swatch mean
 
 Choose an example in the inspector to reveal another screen, a Mac-only control or a hidden state. Try **Status → Error → Glacier Pass** and then **Action → Destructive → Swipe to remove bookmark**. Escape returns to your previous scene. Space toggles highlights or opens an example. The inspector enlarges card edges and separators. For the 21 roles without a direct Summit placement, the inspector shows a small example in the selected appearance. These examples do not count as screen usage or additional contrast checks.
 
-Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Press Play to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The landscape and thumbnails stay the same across all palettes and appearances.
+Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Open **Preview states** to see a closed trail, swipe action, empty field, enabled preferences or Mac selection. Escape restores the original scene. Choose **Play** there to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The landscape and thumbnails stay the same across all palettes and appearances.
 
 The iPhone illustration uses representative system swatches. The desktop canvas resolves AppKit references in a matching appearance. Layouts are rendered locally in SwiftUI. Check real materials, device settings and accessibility behavior in the destination app.
 

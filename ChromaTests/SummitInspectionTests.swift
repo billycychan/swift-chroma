@@ -58,6 +58,36 @@ struct SummitInspectionTests {
         #expect(model.system == original)
     }
 
+    @Test func stateMenuPreviewsAreTemporaryEvenWhenChained() {
+        let model = StudioModel(provider: ApplePaletteProvider())
+        model.desktop = true
+        model.screen = .detail
+        model.appearance = .darkHigh
+        model.summit.favorites = []
+        model.summit.query = "No matches"
+        model.summit.offline = false
+        let original = model.system
+        for state in SummitExample.allCases {
+            model.showExample(state)
+            #expect(model.visibleTokens.contains(state.target.token))
+            #expect(model.inspectedToken == state.target.token)
+            #expect(model.appearance == .darkHigh)
+            switch state {
+            case .error: #expect(model.previewSession.route.state == .statusError)
+            case .remove: #expect(!model.desktop && model.previewSession.revealed != nil)
+            case .placeholder: #expect(model.previewSession.name.isEmpty)
+            case .preferences: #expect(model.previewSession.offline && model.previewSession.alerts)
+            case .selection: #expect(model.desktop)
+            }
+        }
+        model.stopHighlighting()
+        #expect(model.screen == .detail && model.desktop)
+        #expect(!model.summit.offline && !model.summit.alerts)
+        #expect(model.summit.name == "Alex" && model.summit.favorites.isEmpty)
+        #expect(model.summit.query == "No matches" && model.summit.route.id == Trail.cascade.id)
+        #expect(model.system == original)
+    }
+
     @Test func exampleRestoresScreenAndFilteredSessionAcrossRelatedRoles() throws {
         let model = StudioModel(provider: ApplePaletteProvider())
         model.summit.query = "not a trail"

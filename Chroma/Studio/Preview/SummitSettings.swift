@@ -99,7 +99,8 @@ extension DevicePreview {
                 Toggle(title, isOn: value).labelsHidden().toggleStyle(.switch)
             } else {
                 element(.actionTint) {
-                    Toggle(title, isOn: .constant(value.wrappedValue)).labelsHidden().toggleStyle(.switch)
+                    Toggle(title, isOn: .constant(token == .statusSuccess ? session.offline : session.alerts))
+                        .labelsHidden().toggleStyle(.switch)
                         .allowsHitTesting(false)
                 }
             }
