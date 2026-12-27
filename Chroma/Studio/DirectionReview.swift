@@ -34,15 +34,16 @@ struct DirectionReview: View {
         }
         VStack(alignment: .leading, spacing: 15) {
             HStack {
-                Text("Choose a direction").font(.title.bold())
+                Text("Review · \(direction?.rawValue.capitalized ?? "Original")").font(.title.bold())
                 Spacer()
                 Circle().fill(proposal.seed.display).stroke(.primary.opacity(0.12)).frame(
                     width: 16, height: 16)
                 Text(proposal.seed.hex).monospaced()
             }
-            HStack(spacing: 10) {
-                if proposal.source != nil { option(nil) }
-                ForEach(CreativeDirection.allCases, id: \.self) { item in option(item) }
+            DisclosureGroup("Compare directions") {
+                HStack(spacing: 10) {
+                    ForEach(proposal.treatments, id: \.self) { item in option(item) }
+                }
             }
             HStack {
                 if pins > 0 { Toggle("Keep \(pins) pinned values", isOn: $keepPins) }
@@ -62,7 +63,12 @@ struct DirectionReview: View {
                 Text("Result").font(.headline)
                 ForEach(draft.foundations.palette.colors.indices, id: \.self) { index in
                     let color = draft.foundations.palette.colors[index]
-                    Text(color.hex).monospaced().foregroundStyle(color.ink)
+                    HStack(spacing: 3) {
+                        if keepLocks && model.locked.contains(index) {
+                            Image(systemName: "lock.fill").font(.caption2).accessibilityLabel("Locked")
+                        }
+                        Text(color.hex).monospaced()
+                    }.foregroundStyle(color.ink)
                         .frame(maxWidth: .infinity, minHeight: 31).background(
                             color.display, in: .rect(cornerRadius: 7))
                 }

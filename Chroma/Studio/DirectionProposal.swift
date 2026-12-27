@@ -17,8 +17,12 @@ struct DirectionProposal: Identifiable {
         self.seed = seed
         self.source = source
         self.harmony = harmony
-        self.recommended = recommended
+        self.recommended = source == nil ? (recommended ?? .essential) : recommended
         self.title = title ?? seed.shadeName
+    }
+
+    var treatments: [CreativeDirection?] {
+        (source == nil ? [] : [nil]) + CreativeDirection.allCases.map { Optional($0) }
     }
 
     private func palette(_ direction: CreativeDirection?) -> Palette {

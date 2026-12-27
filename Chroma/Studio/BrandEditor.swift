@@ -57,7 +57,7 @@ struct BrandEditor: View {
                 Text("OKLCH · Click a tone to copy").foregroundStyle(.secondary)
             }
             CopyToneStrip(scale: scale).disabled(seed == nil)
-            Text("Review three treatments before applying. The marked tone preserves the source.")
+            Text("Review the result or compare three directions. The marked tone preserves the source.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack {
                 Spacer()

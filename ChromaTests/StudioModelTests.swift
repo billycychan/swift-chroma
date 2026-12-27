@@ -288,6 +288,21 @@ extension StudioModelTests {
     }
 
     @Test
+    func directionReviewAlwaysStartsWithAnAvailableTreatment() {
+        let brand = DirectionProposal(seed: .black, recommended: nil)
+        #expect(brand.recommended == .essential)
+        #expect(!brand.treatments.contains(nil))
+        let original = DirectionProposal(seed: .black, source: .sample, recommended: nil)
+        #expect(original.recommended == nil)
+        let prompt = DirectionProposal(seed: .black, source: .sample, recommended: .tonal)
+        #expect(prompt.recommended == .tonal)
+        for proposal in [brand, original, prompt] {
+            #expect(proposal.treatments.contains(proposal.recommended))
+            #expect(proposal.treatments.compactMap { $0 } == CreativeDirection.allCases)
+        }
+    }
+
+    @Test
     func pairLabPreservesUnchangedSystemReferencesAndScopesEditsToTheReportRow() throws {
         let model = StudioModel(provider: ControlledProvider())
         model.setToken(.system, for: .textPrimary, in: .darkHigh)
