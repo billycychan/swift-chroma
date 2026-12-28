@@ -17,10 +17,17 @@ enum ExportScope: String, CaseIterable {
 
 struct ExportSheet: View {
     let system: DesignSystem
-    @State private var scope = ExportScope.theme
+    init(system: DesignSystem, defaults: SnippetDefaults = SnippetDefaults()) {
+        self.system = system
+        _scope = State(initialValue: defaults.scope)
+        _format = State(initialValue: defaults.format)
+        _prefix = State(initialValue: defaults.prefix)
+    }
+
+    @State private var scope: ExportScope
     private var useTheme: Bool { scope == .theme }
-    @State private var format = PaletteExport.Format.swift
-    @State private var prefix = "Chroma"
+    @State private var format: PaletteExport.Format
+    @State private var prefix: String
     @State private var failure: String?
     @Environment(\.dismiss) private var dismiss
 

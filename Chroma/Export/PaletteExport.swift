@@ -68,7 +68,9 @@ struct PaletteExport {
     var filename: String { prefix + "." + format.fileExtension }
     var namespace: String { prefix + (isTheme ? "Theme" : "Palette") }
 
-    var isValid: Bool {
+    var isValid: Bool { Self.validPrefix(prefix) }
+
+    static func validPrefix(_ prefix: String) -> Bool {
         prefix.wholeMatch(of: /[A-Za-z][A-Za-z0-9]{0,39}/) != nil
     }
 

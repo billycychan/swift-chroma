@@ -1,70 +1,65 @@
+import ChromaCore
 import SwiftUI
 
 struct StudioAppearanceControls: View {
     private var style = StudioAppearance()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            HStack {
-                Text("Workspace Appearance").font(.title3.bold())
-                Spacer()
-                Button("Reset", action: style.reset).buttonStyle(.link)
-            }
-            Toggle("Neutral workspace", isOn: style.$neutral)
-            if style.neutral {
-                Text("Uses a solid background without glow or grid. Turn off to restore your settings.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            } else {
-                Picker("Material", selection: style.$material) {
-                    ForEach(StudioAppearance.Material.allCases, id: \.self) { material in
-                        Text(material.rawValue).tag(material)
-                    }
-                }
-                .pickerStyle(.segmented).labelsHidden().disabled(style.reduceTransparency)
-                if style.reduceTransparency {
+        let solid = style.effectiveMaterial == .solid
+        SettingsForm(isDefault: style.isDefault, reset: style.reset) {
+            Section {
+                Toggle("Neutral workspace", isOn: style.$neutral)
+            } footer: {
+                if style.neutral {
+                    Text("Using a solid background without glow or grid. Turn off to restore your choices.")
+                } else if style.reduceTransparency {
                     Label(
                         "Reduce Transparency is on. Chroma uses a solid background.",
-                        systemImage: "accessibility"
-                    )
-                    .font(.callout).foregroundStyle(.secondary)
+                        systemImage: "accessibility")
                 }
-                adjustment(
-                    "Background visibility", symbol: "rectangle.on.rectangle",
-                    value: style.$visibility
-                )
-                .disabled(style.effectiveMaterial == .solid)
-                adjustment("Wallpaper lighting", symbol: "sun.max", value: style.$lighting, range: -1...1)
-                    .disabled(style.effectiveMaterial == .solid)
-                adjustment("Palette glow", symbol: "paintpalette", value: style.$glow)
-                Toggle("Canvas grid", isOn: style.$grid)
-                    .toggleStyle(.switch).controlSize(.small)
             }
-            Divider()
-            Text(
-                "These settings affect Chroma only. Summit, swatches and exported colors stay unchanged."
-            )
-            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Section("Backdrop") {
+                settingsPicker("Material", style.$material).pickerStyle(.segmented)
+                    .disabled(style.neutral || style.reduceTransparency)
+                adjustment("Background visibility", value: binding(\.visibility)).disabled(solid)
+                adjustment("Wallpaper lighting", value: binding(\.lighting), range: -1...1).disabled(solid)
+            }
+            Section("Canvas") {
+                CanvasBackdrop(palette: .sample, canvas: style.effective)
+                    .frame(height: 50)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                    .overlay {
+                        HStack(spacing: 4) {
+                            ForEach(Palette.sample.colors.indices, id: \.self) { index in
+                                RoundedRectangle(cornerRadius: 4).fill(Palette.sample.colors[index].display)
+                                    .frame(width: 24, height: 28)
+                            }
+                        }.padding(5).background(.background, in: .rect(cornerRadius: 8))
+                    }
+                    .clipShape(.rect(cornerRadius: 8)).accessibilityHidden(true)
+                adjustment("Palette glow", value: binding(\.glow))
+                Toggle("Canvas grid", isOn: style.$grid)
+            }.disabled(style.neutral)
         }
-        .padding(22).frame(width: 384).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func binding(_ key: ReferenceWritableKeyPath<StudioAppearance, Double>) -> Binding<Double> {
+        Binding(get: { style[keyPath: key] }, set: { style[keyPath: key] = $0 })
     }
 
     private func adjustment(
-        _ title: LocalizedStringKey, symbol: String, value: Binding<Double>,
+        _ title: LocalizedStringKey, value: Binding<Double>,
         range: ClosedRange<Double> = 0...1
     ) -> some View {
-        VStack(spacing: 5) {
-            HStack {
-                Label(title, systemImage: symbol)
-                Spacer()
-                Text(value.wrappedValue, format: .percent.precision(.fractionLength(0)))
-                    .monospacedDigit().foregroundStyle(.secondary)
-            }
+        HStack {
+            Text(title).accessibilityHidden(true)
+            Spacer()
             Slider(value: value, in: range, step: 0.05) { Text(title) }
-                .labelsHidden().accessibilityValue(value.wrappedValue.formatted(.percent))
+                .frame(width: 176).labelsHidden()
+                .accessibilityValue(value.wrappedValue.formatted(.percent))
+            Text(value.wrappedValue, format: .percent.precision(.fractionLength(0)))
+                .monospacedDigit().foregroundStyle(.secondary).frame(width: 55, alignment: .trailing)
+                .accessibilityHidden(true)
         }
     }
-}
-
-#Preview("Workspace appearance") {
-    StudioAppearanceControls()
 }

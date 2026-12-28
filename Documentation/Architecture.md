@@ -88,7 +88,9 @@ The token browser, canvas, inspector, palette editor and package export read one
 
 The sidebar groups all 46 roles in declaration order. Search temporarily replaces the map. In compact windows the inspector shares the sidebar and opens on selection. The source strip spans the window. Summit zoom stays local to the canvas. Hover and keyboard focus temporarily outline the corresponding elements without changing the active selection. The canvas and inspector use token identity even when two resolved values match.
 
-The Settings window manages workspace material, visibility, lighting, palette glow and grid. Neutral workspace temporarily overrides material, glow and grid without clearing their stored values. A clear window background lets AppKit composite the desktop behind the workspace. Frosted and Glass use behind-window blending. Clear omits the blur. Reduce Transparency forces a solid workspace without discarding preferences. The background and panels sit behind color samples and device content. These settings stay outside StudioModel, undo, saved projects and export.
+The native Settings scene shares local AppStorage preferences with studio views. ChromaApp injects the on-device provider for availability and applies the app appearance to both scenes. StudioView copies preview defaults into a new model. ExportSheet copies snippet defaults into local editing state. Library sorting runs on filtered results before collection grouping. Copy preferences use the same formatter as the sample. See the [preference inventory](Settings.md).
+
+The Workspace pane manages workspace material, visibility, lighting, palette glow and grid. Neutral workspace temporarily overrides material, glow and grid without clearing their stored values. A clear window background lets AppKit composite the desktop behind the workspace. Frosted and Glass use behind-window blending. Clear omits the blur. Reduce Transparency forces a solid workspace without discarding preferences. The background and panels sit behind color samples and device content. These settings stay outside StudioModel, undo, saved projects and export.
 
 ## Preview
 

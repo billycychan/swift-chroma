@@ -2,6 +2,7 @@ import ChromaCore
 import SwiftUI
 
 struct SourceStrip: View {
+    private var copy = CopyPreferences()
     let model: StudioModel
     let compact: Bool
     let open: () -> Void
@@ -37,7 +38,7 @@ struct SourceStrip: View {
                     .labelStyle(.iconOnly)
                     .help(locked ? "Unlock selected source" : "Keep selected source during generation")
                 }
-                CopyButton(value: model.selected.hex) { status in
+                CopyButton(value: copy.value(model.selected)) { status in
                     Label(
                         status ?? model.selected.hex,
                         systemImage: status == "Copied" ? "checkmark" : "doc.on.doc"
@@ -45,8 +46,8 @@ struct SourceStrip: View {
                     .font(.callout.monospaced())
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
-                .accessibilityLabel("Copy selected source hex, \(model.selected.hex)")
-                .help("Copy selected source hex (⇧⌘C)")
+                .accessibilityLabel("Copy selected source as \(copy.format.rawValue), \(model.selected.hex)")
+                .help("Copy selected source as \(copy.format.rawValue) (⇧⌘C)")
             }.buttonStyle(.plain).frame(width: 90)
         }
         .padding(.horizontal, compact ? 12 : 18).padding(.vertical, 11)

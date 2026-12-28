@@ -1,3 +1,4 @@
+import ChromaCore
 import ChromaIntelligence
 import SwiftUI
 
@@ -72,26 +73,7 @@ struct PreviewPanel: View {
             narrow = $0
         }
         .background {
-            let canvas = style.effective
-            LinearGradient(
-                colors: [
-                    model.palette.colors[2].display.opacity(canvas.glow * 0.42),
-                    model.palette.colors[1].display.opacity(canvas.glow * 0.23),
-                ],
-                startPoint: .topLeading, endPoint: .bottomTrailing)
-            if canvas.grid {
-                Canvas { context, size in
-                    for y in stride(from: 0, to: size.height, by: 16) {
-                        for x in stride(from: 0, to: size.width, by: 16) {
-                            let dot = CGRect(x: x, y: y, width: 1.5, height: 1.5)
-                            context.fill(Path(ellipseIn: dot), with: .color(.primary.opacity(0.10)))
-                        }
-                    }
-                }.mask {
-                    LinearGradient(
-                        colors: [.clear, .white, .white, .clear], startPoint: .top, endPoint: .bottom)
-                }
-            }
+            CanvasBackdrop(palette: model.palette, canvas: style.effective)
         }
     }
 
@@ -222,6 +204,34 @@ struct PreviewPanel: View {
                 }
             }.labelStyle(.iconOnly).menuIndicator(.hidden).fixedSize()
                 .help("Preview a Summit state")
+        }
+    }
+}
+
+struct CanvasBackdrop: View {
+    let palette: Palette
+    let canvas: StudioAppearance.Style
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    palette.colors[2].display.opacity(canvas.glow * 0.42),
+                    palette.colors[1].display.opacity(canvas.glow * 0.23),
+                ],
+                startPoint: .topLeading, endPoint: .bottomTrailing)
+            if canvas.grid {
+                Canvas { context, size in
+                    for y in stride(from: 0, to: size.height, by: 16) {
+                        for x in stride(from: 0, to: size.width, by: 16) {
+                            let dot = CGRect(x: x, y: y, width: 1.5, height: 1.5)
+                            context.fill(Path(ellipseIn: dot), with: .color(.primary.opacity(0.10)))
+                        }
+                    }
+                }.mask {
+                    LinearGradient(
+                        colors: [.clear, .white, .white, .clear], startPoint: .top, endPoint: .bottom)
+                }
+            }
         }
     }
 }
