@@ -94,7 +94,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Action | Shortcut |
 | --- | --- |
 | Select a swatch | ⌘1 through ⌘5 |
-| Copy the selected hex in the studio or use the chosen copy format in the palette editor | ⇧⌘C |
+| Quick Copy the selected color using your preferred format or the palette editor’s override | ⇧⌘C |
 | In the palette editor, sample a screen color for the current swatch or open edit draft | ⇧⌘I |
 | Preview both appearances together | ⇧⌘P |
 | Save a named snapshot or open the library | ⌘S or ⌘L |
@@ -165,9 +165,14 @@ The native SwiftUI samples show how macOS applies the action tint. Click a sampl
 
 ## Customize the workspace
 
-Open **Chroma → Settings** (⌘,). **Neutral workspace** uses a solid background without glow or grid. Turn it off to restore your preferences. Choose **Solid**, **Frosted**, **Glass** or **Clear**. Background visibility controls how much of the desktop or windows behind Chroma shows through. Wallpaper lighting darkens or brightens that backdrop inside Chroma. Adjust the palette glow or turn off the canvas grid independently. **Reset** restores Frosted and the default lighting. macOS Reduce Transparency uses a solid workspace.
+Open **Chroma → Settings** (⌘,). Chroma remembers the last pane. **Restore Defaults** changes only that pane. [See every default and when it takes effect](Documentation/Settings.md).
 
-These preferences stay on this Mac and never change the wallpaper, Summit colors, saved themes or exports.
+- **General** follows macOS by default. Choose Light or Dark independently of your previews, sort snapshots within collections and check Apple Intelligence availability.
+- **Workspace** controls the backdrop, glow and grid. **Neutral workspace** temporarily hides all three. Choose Solid, Frosted, Glass or Clear. Background visibility and wallpaper lighting adjust the desktop behind Chroma without changing your wallpaper. Reduce Transparency forces Solid.
+- **Previews** sets the starting canvas, Summit device and screen, preview appearance, comparison and contrast for the next launch. Gallery card width changes immediately.
+- **Copy & Export** previews the exact text for ⇧⌘C. Choose Hex, SwiftUI or UIColor. Set the content, format and filename prefix for new snippets. Individual exports can still override these choices.
+
+Preferences stay on this Mac. They leave saved palettes, color assignments and Swift package settings alone.
 
 ## Compare creative directions
 

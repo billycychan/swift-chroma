@@ -2,6 +2,7 @@ import ChromaCore
 import SwiftUI
 
 struct GalleryCanvas: View {
+    @AppStorage("gallery.spacing") private var spacing = GallerySpacing.standard
     let model: StudioModel
 
     // Scrolling updates the bookmark, but only a column change needs to read it.
@@ -12,7 +13,7 @@ struct GalleryCanvas: View {
         GeometryReader { space in
             let width =
                 model.comparing ? max(314, (space.size.width - 48) / 2) : max(314, space.size.width - 32)
-            let columns = max(1, Int(width / 260))
+            let columns = spacing.columns(in: width)
             let rows = GalleryRow.rows(columns: columns)
             let colors = GalleryColors(system: model.system)
             ScrollViewReader { proxy in

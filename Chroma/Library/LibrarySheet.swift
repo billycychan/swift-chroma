@@ -2,6 +2,7 @@ import ChromaCore
 import SwiftUI
 
 struct LibrarySheet: View {
+    @AppStorage("library.order") private var order = LibraryOrder.newest
     let library: PaletteLibrary
     let model: StudioModel
     @Environment(\.dismiss) private var dismiss
@@ -11,7 +12,7 @@ struct LibrarySheet: View {
     @FocusState private var searching: Bool
 
     var body: some View {
-        let matches = library.matching(search, favoritesOnly: favorites)
+        let matches = order.arranged(library.matching(search, favoritesOnly: favorites))
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("Library").font(.system(.largeTitle, design: .rounded, weight: .bold))

@@ -5,7 +5,9 @@ struct SwatchInspector: View {
     let color: RGB
     let selection: Int
     @State private var showingScale = false
-    @State private var format = CopyFormat.hex
+    private var copy = CopyPreferences()
+    @State private var override: CopyFormat?
+    private var format: CopyFormat { override ?? copy.format }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -39,15 +41,15 @@ struct SwatchInspector: View {
             .onChange(of: color) { showingScale = false }
             .onChange(of: selection) { showingScale = false }
             HStack(spacing: 4) {
-                CopyButton(value: format.value(color)) { status in
+                CopyButton(value: copy.value(color, as: format)) { status in
                     Label(
                         status ?? "Copy \(format.rawValue)",
                         systemImage: status == "Copied" ? "checkmark" : "doc.on.doc")
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
-                .help(format.value(color))
+                .help(copy.value(color, as: format))
                 Menu {
-                    Picker("Copy as", selection: $format) {
+                    Picker("Copy as", selection: Binding(get: { format }, set: { override = $0 })) {
                         ForEach(CopyFormat.allCases, id: \.self) { option in
                             Text(option.rawValue).tag(option)
                         }

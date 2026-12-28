@@ -25,8 +25,10 @@ struct StudioView: View {
         case colors, search, inspector
     }
 
-    init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
-        _model = State(initialValue: StudioModel(provider: provider, darkPreview: darkPreview))
+    init(provider: any PaletteIntentProvider, darkPreview: Bool = false, startup: PreviewDefaults? = nil) {
+        let studio = StudioModel(provider: provider, darkPreview: darkPreview)
+        startup?.apply(to: studio)
+        _model = State(initialValue: studio)
     }
 
     var body: some View {
