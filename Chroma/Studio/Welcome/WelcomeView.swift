@@ -131,14 +131,14 @@ struct WelcomeView: View {
                 RoundedRectangle(cornerRadius: 20).strokeBorder(
                     .primary.opacity(contrast == .increased ? 0.7 : 0.13))
             }
-            CopyButton(value: "Theme.action.primary") { status in
+            CopyButton(value: ".appActionPrimary") { status in
                 Label(
-                    status ?? "Theme.action.primary", systemImage: status == nil ? "doc.on.doc" : "checkmark"
+                    status ?? ".appActionPrimary", systemImage: status == nil ? "doc.on.doc" : "checkmark"
                 )
                 .font(.callout.monospaced())
             }
             .buttonStyle(.plain).foregroundStyle(.secondary)
-            .help("Copy the SwiftUI color from the exported package")
+            .help("Copy the SwiftUI reference for the default AppColors.swift file")
         }
     }
 

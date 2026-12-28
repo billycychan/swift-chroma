@@ -14,6 +14,7 @@ extension Appearance {
 
 struct TokenInspector: View {
     let model: StudioModel
+    @State private var exporting = false
     @State private var editing = false
     @State private var reporting = false
     @State private var family: BrandFamily = .primary
@@ -30,12 +31,32 @@ struct TokenInspector: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(token.group.capitalized).font(.callout.weight(.medium)).foregroundStyle(.secondary)
                     Text(token.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
-                    CopyButton(value: "Theme.\(token.rawValue)") { state in
-                        HStack {
-                            Text(state ?? "Theme.\(token.rawValue)").font(.callout.monospaced())
-                            Image(systemName: "doc.on.doc")
-                        }
-                    }.buttonStyle(.link).help("Copy the SwiftUI accessor")
+                    let selection =
+                        model.swiftFile?.record.selection ?? SwiftSelection(focusing: .role(token))
+                    let packaged =
+                        model.exportDirectory != nil
+                        || model.packages.packages.contains { $0.id == model.options.packageID }
+                    let path = packaged ? "Theme.\(token.rawValue)" : selection.accessor(.role(token))
+                    let included = selection.colors.contains(.role(token))
+                    if packaged || included {
+                        CopyButton(value: path) { state in
+                            HStack {
+                                Text(state ?? path).font(.callout.monospaced())
+                                Image(systemName: "doc.on.doc")
+                            }
+                        }.buttonStyle(.link)
+                            .help(
+                                packaged
+                                    ? "Copy reference for use with import \(model.options.module)"
+                                    : "Copy SwiftUI reference. Include this role in your Swift file."
+                            )
+                            .accessibilityLabel("Copy reference \(path)")
+                    }
+                    let command =
+                        model.swiftFile == nil
+                        ? "Use in Xcode…" : included ? "Edit Swift File…" : "Add to Swift File…"
+                    Button(command, systemImage: "swift") { exporting = true }
+                        .controlSize(.small)
                 }
                 HStack(spacing: 10) {
                     Button {
@@ -58,7 +79,7 @@ struct TokenInspector: View {
                         .background(paint.ink.opacity(0.12), in: .circle)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Copy RGB hex \(sample.hex)")
+                    .accessibilityLabel("Copy \(mode.title) RGB hex \(sample.hex)")
                     .help(
                         system[token, mode] == .system
                             ? "Copy sample RGB only, without opacity or the system reference"
@@ -110,6 +131,7 @@ struct TokenInspector: View {
         }.scrollBounceBehavior(.basedOnSize)
             .scrollPosition($position)
             .onChange(of: token) { position.scrollTo(edge: .top) }
+            .sheet(isPresented: $exporting) { SwiftFileSheet(model: model, including: .role(token)) }
             .sheet(isPresented: $reporting) { AccessibilityReport(model: model, selected: true) }
 
     }

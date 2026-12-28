@@ -1,10 +1,10 @@
 # Chroma
 
-Chroma is a native Mac studio for building adaptive color systems for Apple apps. Explore colors on a live canvas and export a self-contained Swift package.
+Chroma is a native Mac studio for building adaptive color systems for Apple apps. Explore colors on a live canvas and add the ones you need to your app in one Swift file.
 
 ## Your first palette
 
-Choose a starting color, enter a six-digit hex value or use the eyedropper (⇧⌘I). Click an outer card to build a new palette from that color. The center card copies the primary hex. Click either **Start hike** preview to compare text contrast in light and dark. Click `Theme.action.primary` to copy the SwiftUI path used by the exported package.
+Choose a starting color, enter a six-digit hex value or use the eyedropper (⇧⌘I). Click an outer card to build a new palette from that color. The center card copies the primary hex. Click either **Start hike** preview to compare text contrast in light and dark. Click `.appActionPrimary` to copy the SwiftUI reference for the default file.
 
 **Use This Palette** opens the same colors in Studio with Compare on. Save a snapshot (⌘S) to keep the project. **Skip** or Escape opens the sample project. Both choices dismiss the experience for future launches.
 
@@ -55,17 +55,32 @@ Choose **Save Snapshot** (⌘S) to create a separate local copy, even when you r
 
 Star a snapshot to enable the **Favorites** filter. Turning it off keeps your search. Older palettes and paired themes remain readable. Saving a project upgrades the library to version 3, which older Chroma builds cannot open.
 
-## Use a theme in Xcode
+## Use colors in Xcode
 
-1. Choose **Export Swift Package** (⌥⌘E). In a narrow window, choose **Export**. Keep `ChromaTheme` or name your package, then select the folder where it should live.
-2. In Xcode, add the generated folder as a local package and link its product to your app target. **Show in Finder** reveals the folder.
-3. Choose **Copy Preview** and paste into a new Swift file in your app. Open the canvas to see **Start hike** in your colors.
+1. Inspect the **Start hike** button and choose **Use in Xcode** (⌥⌘E). In a narrow window, choose **Xcode**.
+2. Keep **Primary** and **On primary** selected. Check the light and dark previews, then choose **Save Swift File**.
+3. Include `AppColors.swift` in your app target. Choose **Copy Example** and paste it into a SwiftUI view.
 
-After an edit, use **Update** (⌥⌘E) to refresh the same package. The arrow beside it offers **Use in Xcode**, **Show in Finder** and **Export As**. The [dependency-free package](Documentation/Export.md) preserves all 46 roles, four appearances and dynamic system colors.
+```swift
+Button {} label: {
+    Label("Start hike", systemImage: "figure.hiking")
+        .font(.headline)
+        .foregroundStyle(.appActionOnPrimary)
+        .padding(.horizontal, 22).padding(.vertical, 10)
+        .background(.appActionPrimary, in: .capsule)
+}
+.buttonStyle(.plain)
+```
+
+Mix **Roles** and **Palette** in the same file. Roles adapt to light, dark and increased contrast. System colors resolve in the app. Palette swatches keep their sRGB values across appearances.
+
+After a change, choose **Review** (⌥⌘E) and **Update File**. Select **Remember this Swift file on this Mac** when saving to reconnect across launches. Chroma never updates files automatically.
+
+For a shared module with all 46 roles, scales, adaptive assets and reports, choose **Export Swift Package** from the arrow menu. Existing package connections keep their toolbar action. See the [Xcode guide](Documentation/Export.md) for setup and safe updates.
 
 ### Export a snippet
 
-Choose **Export Snippet** (⇧⌘E) from the arrow menu. **Standalone SwiftUI** is selected initially. **Theme** includes 5 of 46 roles in standard Light and Dark only. It omits increased-contrast variants and replaces system references with fixed sRGB samples. Choose **Palette** for the original five swatches.
+Choose **Make a Copy** (⇧⌘E) from the arrow menu. **Standalone SwiftUI** is selected initially. **Theme** includes 5 of 46 roles in standard Light and Dark only. It omits increased-contrast variants and replaces system references with fixed sRGB samples. Choose **Palette** for the original five swatches.
 
 For a catalog, select **Theme** and **Xcode assets**, choose a unique prefix and create a catalog in a folder. Add it to your app target. **Copy Asset References** copies SwiftUI code that requires those named colors in the app bundle. With the default prefix, use them like this.
 
@@ -103,7 +118,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Import colors from an Xcode asset catalog | ⌥⌘I |
 | Open the palette editor, then edit the selected swatch | ⌘E |
 | Find a color or focus the canvas | ⌘F or ⌥⌘F |
-| Export or update the Swift package | ⌥⌘E |
+| Use in Xcode or review file or package changes | ⌥⌘E |
 | Undo or redo a palette change | ⌘Z or ⇧⌘Z |
 | Check contrast and preview text, surface and accent colors | ⇧⌘K |
 | Generate without AI | ⌘G |

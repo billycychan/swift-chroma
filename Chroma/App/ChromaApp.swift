@@ -8,8 +8,11 @@ struct ChromaApp: App {
 
     var body: some Scene {
         Window("Chroma", id: "studio") {
-            StudioView(provider: provider, startup: PreviewDefaults())
-                .preferredColorScheme(scheme.scheme)
+            StudioView(
+                provider: provider, startup: PreviewDefaults(),
+                packages: PackageBookmarks(defaults: .standard)
+            )
+            .preferredColorScheme(scheme.scheme)
         }
         .defaultSize(width: 1190, height: 810)
         .windowResizability(.contentMinSize)

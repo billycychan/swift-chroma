@@ -3,6 +3,7 @@ import SwiftUI
 /// The draft belongs to the panel. Only a successful export changes the project.
 @MainActor @Observable
 final class PackageExportPanel: NSObject, NSOpenSavePanelDelegate {
+    var remember = false
     var name: String
     var selectedFolder: URL?
 
@@ -17,8 +18,9 @@ final class PackageExportPanel: NSObject, NSOpenSavePanelDelegate {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.directoryURL = selectedFolder
-        panel.prompt = "Export"
-        panel.message = "Choose a folder for your Swift package."
+        panel.prompt = "Continue"
+        panel.message =
+            "Choose a folder to create a Swift package, or select an existing package to review changes."
         panel.delegate = self
         let accessory = NSHostingView(rootView: PackageOptions(draft: self))
         accessory.setFrameSize(accessory.fittingSize)

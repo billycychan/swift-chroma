@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build a separate SwiftPM client that imports the actual exported package.
+# Compile both the generated Swift file and the shared package in a separate client.
 # No app or test bundle is launched. All scratch files are disposable.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +21,18 @@ system.set(.color(.white), for: .textPrimary, in: .darkHigh)
 let package = DesignPackage(system: system, name: "SummitTheme")
 let preview = URL(fileURLWithPath: CommandLine.arguments[2])
 try package.quickPreview.write(to: preview, atomically: true, encoding: .utf8)
+let standalone = SwiftColors(system: system, selection: SwiftSelection(Set(SwiftColor.roles + SwiftColor.swatches)))
+let sources = preview.deletingLastPathComponent()
+try standalone.source().write(to: sources.appending(path: "AppColors.swift"), atomically: true, encoding: .utf8)
+let example = """
+    import SwiftUI
+    struct StandaloneButton: View {
+        var body: some View {
+            \(standalone.selection.example)
+        }
+    }
+    """
+try example.write(to: sources.appending(path: "StandaloneButton.swift"), atomically: true, encoding: .utf8)
 for (path, data) in try package.files() {
     let file = root.appending(path: path)
     try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -28,7 +40,7 @@ for (path, data) in try package.files() {
 }
 SWIFT
 xcrun swiftc -swift-version 6 -I "$work" "$work/libChromaCore.a" \
-  Chroma/Export/DesignPackage*.swift "$work/main.swift" -o "$work/generate"
+  Chroma/Export/DesignPackage*.swift Chroma/Export/SwiftColors.swift "$work/main.swift" -o "$work/generate"
 mkdir -p "$work/Consumer/Sources/ThemeConsumer"
 "$work/generate" "$work/SummitTheme" "$work/Consumer/Sources/ThemeConsumer/QuickPreview.swift"
 cd "$work/Consumer"
@@ -60,6 +72,10 @@ func labelColor() -> NSColor { NativeTheme.text.primary }
 public struct Welcome: View {
     public init() {}
     public var body: some View {
+        StandaloneButton()
+            .tint(.appActionPrimary)
+            .background(.appSurfaceCard)
+            .border(.appSourcePrimary)
         Text("Welcome")
             .foregroundStyle(Theme.text.primary)
             .background(Theme.surface.secondary)
@@ -70,7 +86,7 @@ public struct Welcome: View {
 SWIFT
 
 for destination in 'platform=macOS' 'generic/platform=iOS'; do
-  echo "Building the exported package and consumer for $destination"
+  echo "Building the Swift file, exported package and consumer for $destination"
   xcodebuild -scheme ThemeConsumer -destination "$destination" \
     -derivedDataPath "$work/DerivedData" CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY=1,2 build
 done

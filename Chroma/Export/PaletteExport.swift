@@ -61,7 +61,7 @@ struct PaletteExport {
         guard isTheme else { return nil }
         return """
             Only \(entries.count) of \(Token.allCases.count) roles in standard Light and Dark. No increased-contrast variants. \
-            System colors become fixed sRGB samples. Choose Export Swift Package for the full adaptive theme.
+            System colors become fixed sRGB samples. Choose Use in Xcode for the full adaptive theme.
             """
     }
 

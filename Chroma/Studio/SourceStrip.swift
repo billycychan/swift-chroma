@@ -7,6 +7,7 @@ struct SourceStrip: View {
     let compact: Bool
     let open: () -> Void
     let openBrand: () -> Void
+    @State private var exportingSource = false
     @State private var proposal: DirectionProposal?
     @State private var editing = false
 
@@ -52,6 +53,9 @@ struct SourceStrip: View {
         }
         .padding(.horizontal, compact ? 12 : 18).padding(.vertical, 11)
         .background { StudioPanel() }
+        .sheet(isPresented: $exportingSource) {
+            SwiftFileSheet(model: model, including: .swatch(BrandFamily.sourceOrder[model.selection]))
+        }
         .sheet(item: $proposal) { candidate in
             DirectionReview(model: model, proposal: candidate)
         }
@@ -74,7 +78,7 @@ struct SourceStrip: View {
         let selected = index == model.selection
         let locked = model.locked.contains(index)
         return Button {
-            model.selection = index
+            model.selectSource(index)
         } label: {
             sourceLabel(color, index: index, selected: selected, locked: locked)
         }
@@ -84,17 +88,21 @@ struct SourceStrip: View {
         .accessibilityValue(locked ? "Locked" : "Unlocked")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityAction(named: "Edit") {
-            model.selection = index
+            model.selectSource(index)
             editing = true
         }
         .accessibilityAction(named: Text(locked ? "Unlock" : "Lock")) { model.toggleLock(index) }
         .help("\(name) · \(color.hex)\nSelect or drag to an appearance")
         .contextMenu {
             Button("Edit Color…") {
-                model.selection = index
+                model.selectSource(index)
                 editing = true
             }
             Button(locked ? "Unlock" : "Lock") { model.toggleLock(index) }
+            Button("Use in Xcode…", systemImage: "swift") {
+                model.selectSource(index)
+                exportingSource = true
+            }
             CopyButton(value: color.hex) { _ in Text("Copy \(color.hex)") }
         }
     }
@@ -166,6 +174,11 @@ struct PaletteSheet: View {
         }
         .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
         .sheet(isPresented: $branding) { BrandEditor(model: model) }
-        .sheet(isPresented: $exporting) { ExportSheet(system: model.system) }
+        .sheet(isPresented: $exporting) {
+            let file = model.swiftFile
+            let roles = ThemeRole.allCases.map { SwiftColor.role($0.token) }
+            let selection = roles.reduce(file?.record.selection ?? SwiftSelection([])) { $0.including($1) }
+            SwiftFileSheet(model: model, location: file, initial: selection)
+        }
     }
 }
