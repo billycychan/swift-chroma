@@ -5,7 +5,11 @@ import UniformTypeIdentifiers
 
 struct StudioView: View {
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.undoManager) private var undoManager
+    @AppStorage("studio.didFinishWelcome") private var didFinishWelcome = false
+    @State private var revisiting = false
     @State private var library = PaletteLibrary()
     @State private var sheet: StudioSheet?
     @State private var importing = false
@@ -26,47 +30,19 @@ struct StudioView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                if !model.focusedCanvas {
-                    sidebarContent
-                        .frame(width: compact ? 292 : 316)
-                        .background { StudioPanel() }
-                    Divider()
+        Group {
+            if let welcome = WelcomeMode(completed: didFinishWelcome, revisiting: revisiting) {
+                WelcomeView(mode: welcome, reduceMotion: reduceMotion, contrast: contrast) { proposal in
+                    sheet = welcome.finish(proposal, in: model, increasedContrast: contrast == .increased)
+                    didFinishWelcome = true
+                    revisiting = false
                 }
-                PreviewPanel(model: model)
-                if !compact && !model.focusedCanvas {
-                    Divider()
-                    TokenInspector(model: model).frame(width: 292).background { StudioPanel() }
-                }
-            }
-            if !model.focusedCanvas {
-                Divider()
-                SourceStrip(
-                    model: model, compact: compact, open: { sheet = .palette }, openBrand: { sheet = .brand })
+            } else {
+                workspace
             }
         }
-        .background { StudioBackdrop() }
-        .containerBackground(.clear, for: .window)
-        .navigationSubtitle(savedSnapshot == nil ? model.title : "Snapshot saved · \(model.title)")
-        .task(id: savedSnapshot) {
-            guard savedSnapshot != nil else { return }
-            do {
-                try await Task.sleep(for: .seconds(2))
-                savedSnapshot = nil
-            } catch { return }
-        }
-        .onChange(of: model.system) { savedSnapshot = nil }
         .frame(minWidth: 680, minHeight: 430)
-        .onGeometryChange(for: Bool.self) {
-            $0.size.width < 1000
-        } action: {
-            compact = $0
-            if !compact && sidebar == .inspector { sidebar = .colors }
-        }
-        .onChange(of: model.tokenRevealRequest) {
-            sidebar = compact ? .inspector : .colors
-        }
+        .focusedSceneValue(\.showWelcome, canRevisit ? $revisiting : nil)
         .onChange(of: phase) {
             if phase == .active { model.refreshAvailability() }
         }
@@ -77,6 +53,8 @@ struct StudioView: View {
         .onDisappear { model.cancel() }
         .sheet(item: $sheet) { route in
             switch route {
+            case .welcomeReview(let proposal):
+                DirectionReview(model: model, proposal: proposal)
             case .palette:
                 PaletteSheet(model: model)
             case .brand:
@@ -118,6 +96,53 @@ struct StudioView: View {
             Button("OK", role: .cancel) {}
         } message: { error in
             Text(error)
+        }
+    }
+
+    private var canRevisit: Bool {
+        didFinishWelcome && !revisiting && sheet == nil && !importing && !model.isGenerating
+    }
+
+    private var workspace: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if !model.focusedCanvas {
+                    sidebarContent
+                        .frame(width: compact ? 292 : 316)
+                        .background { StudioPanel() }
+                    Divider()
+                }
+                PreviewPanel(model: model)
+                if !compact && !model.focusedCanvas {
+                    Divider()
+                    TokenInspector(model: model).frame(width: 292).background { StudioPanel() }
+                }
+            }
+            if !model.focusedCanvas {
+                Divider()
+                SourceStrip(
+                    model: model, compact: compact, open: { sheet = .palette }, openBrand: { sheet = .brand })
+            }
+        }
+        .background { StudioBackdrop() }
+        .containerBackground(.clear, for: .window)
+        .navigationSubtitle(savedSnapshot == nil ? model.title : "Snapshot saved · \(model.title)")
+        .task(id: savedSnapshot) {
+            guard savedSnapshot != nil else { return }
+            do {
+                try await Task.sleep(for: .seconds(2))
+                savedSnapshot = nil
+            } catch { return }
+        }
+        .onChange(of: model.system) { savedSnapshot = nil }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width < 1000
+        } action: {
+            compact = $0
+            if !compact && sidebar == .inspector { sidebar = .colors }
+        }
+        .onChange(of: model.tokenRevealRequest) {
+            sidebar = compact ? .inspector : .colors
         }
         .toolbar { actions }
     }

@@ -2,6 +2,14 @@
 
 Chroma is a native Mac studio for building adaptive color systems for Apple apps. Explore colors on a live canvas and export a self-contained Swift package.
 
+## Your first palette
+
+Choose a starting color, enter a six-digit hex value or use the eyedropper (⇧⌘I). Click an outer card to build a new palette from that color. The center card copies the primary hex. Click either **Start hike** preview to compare text contrast in light and dark. Click `Theme.action.primary` to copy the SwiftUI path used by the exported package.
+
+**Use This Palette** opens the same colors in Studio with Compare on. Save a snapshot (⌘S) to keep the project. **Skip** or Escape opens the sample project. Both choices dismiss the experience for future launches.
+
+Choose **Help → Welcome to Chroma** to try another palette. **Review Theme** lets you compare it with your current work before applying any changes.
+
 ## Design a theme
 
 Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Choose **Review Directions** to compare treatments before changing the system.
