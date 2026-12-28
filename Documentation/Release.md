@@ -4,6 +4,8 @@ Use a [local archive](#local-archive) to inspect a build. For the Mac App Store,
 
 ## Build and check
 
+Each push to `main` triggers the **Default** workflow in Xcode Cloud. It builds the **Chroma** scheme for macOS.
+
 - [ ] Record the commit, macOS version, Xcode version, and any skipped environments.
 - [ ] Run `./Scripts/check.sh` for lint, compilation, and tests. For compilation and lint alone, run `./Scripts/check.sh --build-only`.
 - [ ] Run `./Scripts/build-design-package.sh` to compile the generated Swift file and package in a separate client.
