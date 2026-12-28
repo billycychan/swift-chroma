@@ -596,3 +596,76 @@ extension StudioModelTests {
         #expect(model.palette == .sample && !model.isGenerating)
     }
 }
+
+extension StudioModelTests {
+    @Test func firstLaunchOnlyReturnsOnRequest() {
+        #expect(WelcomeMode(completed: false, revisiting: false) == .firstLaunch)
+        #expect(WelcomeMode(completed: true, revisiting: false) == nil)
+        #expect(WelcomeMode(completed: true, revisiting: true) == .replay)
+    }
+
+    @Test func incompleteHexKeepsTheLastPreviewButCannotBeApplied() throws {
+        var draft = FirstPalette()
+        draft.hex = " #993366 "
+        let expected = try #require(RGB(hex: "993366"))
+        #expect(draft.seed == expected)
+        let last = draft.system
+        for edit in ["", "#99", "ZZ3366", "#993366FF"] {
+            draft.hex = edit
+            #expect(draft.system == last)
+            #expect(draft.proposal == nil)
+        }
+        draft.hex = "008375"
+        let proposal = try #require(draft.proposal)
+        #expect(proposal.seed.hex == "#008375")
+        #expect(draft.system != last)
+    }
+
+    @Test(arguments: FirstPalette.starters + [.black, .white])
+    func firstPaletteMatchesTheStudioAndCanBeUndone(seed: RGB) throws {
+        let model = StudioModel(provider: ControlledProvider(.unavailable(.disabled)))
+        let original = model.system
+        let draft = FirstPalette(seed: seed)
+        let proposal = try #require(draft.proposal)
+        let manager = UndoManager()
+        model.undoManager = manager
+        manager.groupsByEvent = false
+        manager.beginUndoGrouping()
+        let route = WelcomeMode.firstLaunch.finish(
+            proposal, in: model, increasedContrast: true)
+        manager.endUndoGrouping()
+        #expect(route == nil)
+        #expect(model.system == draft.system)
+        #expect(model.selected == seed)
+        #expect(model.comparing && model.increasedContrast)
+        #expect(!model.isGenerating)
+        for mode in Appearance.allCases {
+            let ink = model.system.preview(.actionOnPrimary, mode)
+            let background = model.system.preview(.actionPrimary, mode)
+            #expect(TextContrast(ink, on: background).normalAA)
+        }
+        manager.undo()
+        #expect(model.system == original)
+    }
+
+    @Test func skipAndReplayLeaveExistingWorkIntact() {
+        let model = StudioModel(provider: ControlledProvider())
+        model.toggleLock(0)
+        model.setToken(.color(.black), for: .actionPrimary, in: .dark)
+        let original = model.system
+        let title = model.title
+        for mode in [WelcomeMode.firstLaunch, .replay] {
+            #expect(mode.finish(nil, in: model, increasedContrast: true) == nil)
+        }
+        let draft = FirstPalette()
+        let next = WelcomeMode.replay.finish(draft.proposal, in: model, increasedContrast: true)
+        guard case .welcomeReview(let proposal) = next else {
+            Issue.record("Revisiting should require direction review")
+            return
+        }
+        #expect(proposal.seed == draft.seed)
+        #expect(model.system == original && model.title == title)
+        #expect(model.locked == [0])
+        #expect(!model.comparing && !model.increasedContrast)
+    }
+}

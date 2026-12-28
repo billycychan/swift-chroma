@@ -80,6 +80,10 @@ The authoritative studio state is a DesignSystem value. Every token has a stable
 
 ## Workspace
 
+The first launch shows `WelcomeView` in the studio window. `FirstPalette` uses the expressive brand treatment locally. It keeps the last valid preview during hex edits and only produces a direction proposal for a valid input. The paired Summit actions use the same semantic colors and opaque text contrast calculation as the studio. No prompt or provider request is involved.
+
+Applying a first palette uses the normal undoable direction workflow. Applying or skipping sets `studio.didFinishWelcome` in app preferences. Closing the window before either choice leaves onboarding available on the next launch. The draft stays in memory and only an explicit snapshot saves a project. The Help command opens a separate draft and routes it through direction review to protect existing locks and pins.
+
 The token browser, canvas, inspector, palette editor and package export read one window-owned StudioModel. Search, selection, appearance, comparison and panel visibility stay outside project history. Inspecting a component selects its token and appearance without changing the system. A committed edit, drop, tone or reset follows the same undo path. Search indexes the resolved values for the active appearance and excludes illustrative RGB samples for native references.
 
 The sidebar groups all 46 roles in declaration order. Search temporarily replaces the map. In compact windows the inspector shares the sidebar and opens on selection. The source strip spans the window. Summit zoom stays local to the canvas. Hover and keyboard focus temporarily outline the corresponding elements without changing the active selection. The canvas and inspector use token identity even when two resolved values match.
