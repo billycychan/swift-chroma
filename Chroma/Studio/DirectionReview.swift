@@ -29,6 +29,7 @@ struct DirectionReview: View {
 
     var body: some View {
         let draft = preview(direction)
+        let unchanged = draft == model.system && (keepLocks || model.locked.isEmpty)
         let pins = Token.allCases.reduce(0) { count, token in
             count + Appearance.allCases.count { model.system.isOverridden(token, $0) }
         }
@@ -59,24 +60,18 @@ struct DirectionReview: View {
                     systemImage: "lock.fill"
                 ).font(.callout)
             }
-            HStack {
-                Text("Result").font(.headline)
-                ForEach(draft.foundations.palette.colors.indices, id: \.self) { index in
-                    let color = draft.foundations.palette.colors[index]
-                    HStack(spacing: 3) {
-                        if keepLocks && model.locked.contains(index) {
-                            Image(systemName: "lock.fill").font(.caption2).accessibilityLabel("Locked")
-                        }
-                        Text(color.hex).monospaced()
-                    }.foregroundStyle(color.ink)
-                        .frame(maxWidth: .infinity, minHeight: 31).background(
-                            color.display, in: .rect(cornerRadius: 7))
-                }
+            VStack(spacing: 5) {
+                paletteRow("Current", model.palette, result: false)
+                paletteRow("Result", draft.foundations.palette, result: true)
             }
             Divider()
             SystemChanges(original: model.system, draft: draft)
             HStack {
-                Text("One undo restores the previous system.").font(.callout).foregroundStyle(.secondary)
+                Text(
+                    unchanged
+                        ? "No changes. Try a different direction." : "One undo restores the previous system."
+                )
+                .font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button(back == nil ? "Cancel" : "Back") {
                     if let back { back() } else { dismiss() }
@@ -85,10 +80,31 @@ struct DirectionReview: View {
                     model.accept(proposal, direction: direction, keepLocks: keepLocks, keepPins: keepPins)
                     dismiss()
                     applied()
-                }.keyboardShortcut(.defaultAction).disabled(
-                    draft == model.system && (keepLocks || model.locked.isEmpty))
+                }.keyboardShortcut(.defaultAction).disabled(unchanged)
             }
         }.padding(22).frame(width: 620).frame(minHeight: 400, idealHeight: 565)
+    }
+
+    private func paletteRow(_ title: String, _ palette: Palette, result: Bool) -> some View {
+        HStack(spacing: 6) {
+            Text(title).font(.callout.weight(.semibold)).frame(width: 56, alignment: .leading)
+            ForEach(palette.colors.indices, id: \.self) { index in
+                let color = palette.colors[index]
+                let locked = (!result || keepLocks) && model.locked.contains(index)
+                HStack(spacing: 3) {
+                    if locked {
+                        Image(systemName: "lock.fill").font(.caption2)
+                    }
+                    Text(color.hex).font(.callout.monospaced())
+                }
+                .foregroundStyle(color.ink)
+                .frame(maxWidth: .infinity, minHeight: 30)
+                .background(color.display, in: .rect(cornerRadius: 7))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(title) \(BrandFamily.sourceOrder[index].rawValue)")
+                .accessibilityValue(color.hex + (locked ? ", locked" : ""))
+            }
+        }
     }
 
     private func option(_ treatment: CreativeDirection?) -> some View {

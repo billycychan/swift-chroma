@@ -7,13 +7,18 @@ struct LinearSRGB {
     let blue: Double
 
     init(_ color: RGB) {
-        func decode(_ byte: UInt8) -> Double {
-            let value = Double(byte) / 255
+        self.init(
+            sRGBRed: Double(color.red) / 255, green: Double(color.green) / 255, blue: Double(color.blue) / 255
+        )
+    }
+
+    init(sRGBRed red: Double, green: Double, blue: Double) {
+        func decode(_ value: Double) -> Double {
             return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
-        red = decode(color.red)
-        green = decode(color.green)
-        blue = decode(color.blue)
+        self.red = decode(red)
+        self.green = decode(green)
+        self.blue = decode(blue)
     }
 
     // Inverse of the D65 transform in OKLab.

@@ -11,7 +11,7 @@ Chroma is a local Mac studio for turning colors into an adaptive theme for an Ap
 
 ## Boundaries
 
-Manual tools work without Apple Intelligence. Chroma has no accounts, analytics, third-party models, cloud library or tracking. Perceptual scales preserve the source and target OKLCH lightness steps. They do not guarantee equal perceived differences. Contrast checks cover opaque pairs. They do not certify an entire interface.
+Manual tools work without Apple Intelligence. Chroma has no accounts, analytics, third-party models, cloud library or tracking. Perceptual scales preserve the source and target OKLCH lightness steps. They do not guarantee equal perceived differences. Contrast Assistant measures opaque pairs and estimates dynamic colors on known surfaces. These results cannot certify an entire interface.
 
 ## Feature decisions
 
@@ -136,7 +136,7 @@ Begin with the participant’s actual deliverable. Observe where they start and 
 
 - Ask what will return after save, reopen, edit and quit. [Saving is explicit](../Chroma/Library/PaletteLibrary.swift). If expectations diverge, compare an unsaved-work warning with recovery and decide what may persist before changing storage.
 - Ask the participant to predict a swatch move, a generated change, a system edit and a table reset. Check whether they can locate and recover the affected role and appearance.
-- Ask which checks the report measured, which examples use samples and what remains to verify on device. Follow through on an unresolved pair in an app.
+- Set Light action.tint to white on the sample palette. Find the affected components, distinguish estimates from exact results, review a fix and undo it. Check whether the native backgrounds remain dynamic.
 - Compare Preview states and Play on a real styling problem. Record issues found only through interaction. Check whether the map, search or a smaller set of roles helps locate the fix.
 - Observe whether alternate directions, quick shades, Compare Theme and custom workspace settings affect completion, visual comfort or accessibility before reducing those options.
 

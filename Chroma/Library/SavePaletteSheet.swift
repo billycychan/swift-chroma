@@ -87,7 +87,10 @@ struct SavePaletteSheet: View {
 
     private func save() {
         do {
+            let editing = library.items.contains { $0.id == entry.id }
             try library.save(entry)
+            AccessibilityNotification.Announcement(editing ? "Details saved" : "Snapshot saved, \(name)")
+                .post()
             onSave(name)
             dismiss()
         } catch {

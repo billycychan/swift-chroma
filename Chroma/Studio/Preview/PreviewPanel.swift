@@ -3,30 +3,49 @@ import SwiftUI
 
 struct PreviewPanel: View {
     @Bindable var model: StudioModel
+    @State private var zoom = Zoom.fit
+    @State private var narrow = false
+
+    private enum Zoom: String, CaseIterable {
+        case fit = "Fit"
+        case actual = "100%"
+        case large = "125%"
+
+        func scale(fitting space: CGSize, content: CGSize) -> CGFloat {
+            switch self {
+            case .fit:
+                max(0.4, min(1, (space.width - 32) / content.width, (space.height - 24) / content.height))
+            case .actual: 1
+            case .large: 1.25
+            }
+        }
+    }
+
     private var style = StudioAppearance()
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Canvas", selection: $model.canvas) {
-                ForEach(StudioCanvas.allCases, id: \.self) { canvas in
-                    Text(canvas.rawValue).tag(canvas)
-                }
-            }
-            .labelsHidden().pickerStyle(.segmented).fixedSize()
-            .padding(.top, 10)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Picker("Canvas", selection: $model.canvas) {
+                        ForEach(StudioCanvas.allCases, id: \.self) { canvas in
+                            Text(canvas.rawValue).tag(canvas)
+                        }
+                    }
+                    .labelsHidden().pickerStyle(.segmented).fixedSize()
+                    Spacer(minLength: 0)
                     scenePicker
-                    controls
+                    if model.canvas == .summit {
+                        Spacer(minLength: 0)
+                        summitControls
+                    }
                 }
-                VStack {
-                    scenePicker
-                    controls
-                }
+                controls
             }
-            .padding(9)
-            .background { StudioPanel(radius: 17) }
-            .padding(.horizontal, 12).padding(.top, 6)
+            .controlSize(narrow ? .small : .regular)
+            .padding(.horizontal, narrow ? 8 : 12).padding(.vertical, 10)
+            .background { StudioPanel() }
+            Divider()
             if model.canvas == .gallery {
                 galleryInspection
                 GalleryCanvas(model: model)
@@ -45,6 +64,12 @@ struct PreviewPanel: View {
                 }
                 devices
             }
+        }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width < 460
+        } action: {
+            narrow = $0
         }
         .background {
             let canvas = style.effective
@@ -74,24 +99,32 @@ struct PreviewPanel: View {
         GeometryReader { space in
             let device = model.desktop ? CGSize(width: 590, height: 496) : CGSize(width: 298, height: 582)
             let width = model.comparing ? device.width * 2 + 24 : device.width
-            let scale = max(
-                0.40, min(1, (space.size.width - 34) / width, (space.size.height - 26) / device.height))
-            ScrollView([.horizontal, .vertical]) {
-                HStack(spacing: 24) {
-                    if model.comparing {
-                        DevicePreview(model: model, dark: false)
-                        DevicePreview(model: model, dark: true)
-                    } else {
-                        DevicePreview(model: model, dark: model.darkPreview)
+            let content = CGSize(width: width, height: device.height)
+            let scale = zoom.scale(fitting: space.size, content: content)
+            ScrollViewReader { proxy in
+                ScrollView([.horizontal, .vertical]) {
+                    HStack(spacing: 24) {
+                        if model.comparing {
+                            DevicePreview(model: model, dark: false).id(false)
+                            DevicePreview(model: model, dark: true).id(true)
+                        } else {
+                            DevicePreview(model: model, dark: model.darkPreview)
+                        }
+                    }
+                    .frame(width: width, height: device.height)
+                    .scaleEffect(scale)
+                    .frame(width: width * scale, height: device.height * scale)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .defaultScrollAnchor(.center, for: .alignment)
+                .onChange(of: model.appearance) {
+                    if model.comparing && width * scale > space.size.width {
+                        proxy.scrollTo(model.darkPreview, anchor: .top)
                     }
                 }
-                .scaleEffect(scale)
-                .frame(width: width * scale, height: device.height * scale)
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .frame(width: space.size.width, height: space.size.height)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .defaultScrollAnchor(.center, for: .alignment)
-            .frame(width: space.size.width, height: space.size.height)
         }
     }
 
@@ -112,7 +145,10 @@ struct PreviewPanel: View {
                 }
             }.labelsHidden().fixedSize()
         } else {
-            screen
+            ViewThatFits(in: .horizontal) {
+                screen.pickerStyle(.segmented).fixedSize()
+                screen.pickerStyle(.menu).fixedSize()
+            }
         }
     }
 
@@ -140,44 +176,61 @@ struct PreviewPanel: View {
             ForEach(SummitScreen.allCases, id: \.self) { item in
                 Text(item.rawValue).tag(item)
             }
-        }.labelsHidden().pickerStyle(.segmented).fixedSize()
+        }.labelsHidden()
     }
 
     private var controls: some View {
-        HStack {
+        HStack(spacing: 8) {
             if model.canvas == .summit {
                 Picker("Device", selection: $model.desktop) {
                     Label("iPhone", systemImage: "iphone").tag(false)
                     Label("Mac", systemImage: "desktopcomputer").tag(true)
-                }.pickerStyle(.segmented).frame(width: 84)
+                }.pickerStyle(.segmented).frame(width: 82).labelStyle(.iconOnly)
+                Spacer(minLength: 0)
             }
             Picker("Appearance", selection: $model.darkPreview) {
                 Label("Light", systemImage: "sun.max.fill").tag(false)
                 Label("Dark", systemImage: "moon.fill").tag(true)
-            }.pickerStyle(.segmented).frame(width: 78)
-            Toggle("Compare", systemImage: "rectangle.split.2x1", isOn: $model.comparing)
-                .keyboardShortcut("p", modifiers: [.command, .shift])
-                .help("Compare Light and Dark side by side (⇧⌘P)")
-            Toggle("Increase Contrast", systemImage: "circle.lefthalf.filled", isOn: $model.increasedContrast)
-                .help("Increase Contrast")
-            if model.canvas == .summit {
-                summitControls
+            }.pickerStyle(.segmented).frame(width: 78).labelStyle(.iconOnly)
+            Toggle(isOn: $model.comparing) {
+                if narrow {
+                    Image(systemName: "rectangle.split.2x1")
+                } else {
+                    Label("Compare", systemImage: "rectangle.split.2x1")
+                }
             }
-        }.toggleStyle(.button).labelStyle(.iconOnly).labelsHidden().fixedSize()
+            .accessibilityLabel("Compare light and dark")
+            .keyboardShortcut("p", modifiers: [.command, .shift])
+            .help("Compare Light and Dark side by side (⇧⌘P)")
+            Toggle("Increase Contrast", systemImage: "circle.lefthalf.filled", isOn: $model.increasedContrast)
+                .labelStyle(.iconOnly).help("Preview increased contrast")
+            if model.canvas == .summit {
+                Spacer(minLength: 0)
+                Picker("Preview zoom", selection: $zoom) {
+                    ForEach(Zoom.allCases, id: \.self) { size in Text(size.rawValue).tag(size) }
+                }.fixedSize().help("Fit the device or zoom in and scroll")
+            }
+        }.toggleStyle(.button).labelsHidden()
     }
 
-    @ViewBuilder private var summitControls: some View {
-        if model.interacting {
-            Button("Pause", systemImage: "pause.fill") { model.interacting = false }
-                .help("Pause to inspect colors")
-        } else {
+    private var summitControls: some View {
+        HStack(spacing: 5) {
+            Button(
+                model.interacting ? "Pause" : "Play",
+                systemImage: model.interacting ? "pause.fill" : "play.fill"
+            ) {
+                model.interacting.toggle()
+            }
+            .fixedSize()
+            .help(
+                model.interacting
+                    ? "Pause to inspect colors" : "Interact with Summit without changing your theme")
             Menu("Preview states", systemImage: "rectangle.stack") {
                 ForEach(SummitExample.allCases, id: \.self) { state in
                     Button(state.rawValue) { model.showExample(state) }
                 }
-                Divider()
-                Button("Play", systemImage: "play.fill") { model.interacting = true }
-            }.help("Show an example or play with Summit controls")
+            }.labelStyle(.iconOnly).menuIndicator(.hidden).fixedSize()
+                .help("Preview a Summit state")
         }
     }
 }

@@ -6,11 +6,11 @@ Chroma is a native Mac studio for building adaptive color systems for Apple apps
 
 Choose **Brand** (⌘B) to build from one hex or a sampled color. Select a family to copy its 50–950 tones. Choose **Review Directions** to compare treatments before changing the system.
 
-1. Open the palette controls (⌘E) to edit, sample, lock or move swatches and use on-device prompts. Drag a swatch from the strip directly onto an appearance in the inspector.
-2. Click a component, browse **Colors**, or press ⌘F to search by Swift path, component (try “Start hike” or “display name”), platform name, hex, “system” or “pinned” in the current appearance. Search opens separately so all 46 roles keep their places. In narrow windows click the color readout below the map to open the inspector. ⌥⌘F hides the panels. Click a component to bring them back.
-3. Select an appearance, then choose a tone or **Edit**. Click a Swift path to copy it.
-4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast.
-5. Open **Contrast report** with ⇧⌘K to inspect failures, compare adjustments or review automatic fixes.
+1. Select a source in the bottom strip to edit, lock or copy its hex. Open **Palette** (⌘E) for screen sampling, reordering, prompts and the five-role editor.
+2. Click a component or choose a swatch in the role map. Press ⌘F to search by Swift path, component (try “Start hike” or “display name”), platform name, hex, “generated”, “system” or “pinned” in the current appearance. Use the arrow keys to highlight a match, Return to inspect it or Escape to return to the map.
+3. In narrow windows, **Colors** and **Inspector** share the sidebar. Selecting a role opens **Inspector**. Choose an appearance and use **Pin selected source**, choose a tone, drag a swatch onto an appearance or choose **Edit**. Click the Swift path to copy it. The copy button on a system sample copies only the RGB hex.
+4. Use ⇧⌘P to compare light and dark. The half-circle control switches both to increased contrast. Choose **Fit**, **100%** or **125%** for Summit. Press ⌥⌘F for more space. Click a component while inspecting to bring the panels back.
+5. Open **Contrast Assistant** with ⇧⌘K to find and fix low-contrast components. The contrast link in the inspector opens **Selection** for the active role and appearance.
 
 ### Edit roles
 
@@ -20,11 +20,18 @@ The palette editor shows five roles. Select a cell to focus its standard appeara
 
 ### Review contrast
 
-Open **Pair Lab** on a row to try its exact pair and appearance. It compares the unrounded sample ratio with that row’s target and shows AA and AAA text thresholds. System samples still need device verification.
+Start with **All roles**. The assistant groups below-target pairs by the role you can change. For example, setting Light `action.tint` to white on the sample palette creates five low-contrast checks. One **Review Fix** shows the proposed tint across all five. **Inspect** reveals the component on the canvas. **Selection** limits the view and repair to the current appearance.
 
-**Compare Theme** starts from the selected swatch and can change text, surface, accent and its label in standard Light or Dark. Both tools show a review before applying changes as one undoable edit.
+- **Exact** uses two opaque sRGB assignments, including generated colors.
+- **Preview estimate** uses representative colors for dynamic references. The iPhone canvas and exported Markdown use this source.
+- **Mac estimate** uses AppKit colors resolved on this Mac for the requested appearance. Mac and Gallery start here. Switch sources to compare. A missing native sample falls back to a labeled preview estimate.
+- **Unavailable** means the underlying surface is unknown. Chroma gives no ratio or verdict.
 
-**Contrast coverage** counts each role pair once per appearance. With no overrides, Chroma measures 8 of 152 checks. The other 144 involve system colors and need verification on device. Choose **Verify** to copy a checklist of unresolved pairs and contrast targets for each appearance. The overall counts stay visible when you filter the report. The palette editor’s six sample AA checks use illustrative colors and are separate from this total.
+The sample palette has 152 checks across four appearances. In Preview, 8 are exact and 144 are estimates. Expand **Meets target** for passing custom pairs or **Platform defaults** for untouched system pairs. Optional device checklists live under **How contrast is calculated**. Estimates help design a palette and cannot certify accessibility.
+
+**Review Fix** adjusts an editable role while preserving native references. **Review All Fixes** can change several roles. Review the before-and-after colors, ratios and pins, then choose **Apply Changes** or **Cancel**. Undo reverses the whole edit. A fix can leave conflicting pairs unresolved.
+
+Use **Pair Lab** to try either side manually. Choosing a different color for a dynamic role creates an opaque pin in that appearance upon approval. **Compare Theme** explores the selected swatch in standard Light or Dark. The palette editor’s six sample AA checks are separate from component coverage.
 
 ### Edit sources
 
@@ -32,7 +39,7 @@ Editing or moving a swatch updates automatic colors. Explicit color assignments 
 
 Select a swatch and open **Scale** to inspect its OKLCH values. Switch between five quick shades and the eleven numbered tones used by brand families. Both run light to dark. Choose a shade to copy its hex without changing the palette. The source marker moves toward the ends for very light or dark colors.
 
-The five positions supply Primary, Secondary, Tertiary, Accent and Complementary. Moving a color with the arrows swaps which families the two swatches supply. Locks move with colors. Pins stay with roles and appearances. Lock a swatch to keep it during generation. Unlock at least one swatch to generate again.
+The five positions supply Primary, Secondary, Tertiary, Accent and Complementary. Moving a color with the arrows swaps which families the two swatches supply. Locks move with colors. Pins stay with roles and appearances. Lock a swatch to keep it during generation. If every swatch is locked, use **Unlock** on the strip to free the selected color and generate again.
 
 ## Organize and share
 
@@ -79,7 +86,7 @@ open .build/Xcode/Build/Products/Debug/Chroma.app
 | Action | Shortcut |
 | --- | --- |
 | Select a swatch | ⌘1 through ⌘5 |
-| In the palette editor, copy the selected color as Hex, SwiftUI or UIColor using the copy menu selection | ⇧⌘C |
+| Copy the selected hex in the studio or use the chosen copy format in the palette editor | ⇧⌘C |
 | In the palette editor, sample a screen color for the current swatch or open edit draft | ⇧⌘I |
 | Preview both appearances together | ⇧⌘P |
 | Save a named snapshot or open the library | ⌘S or ⌘L |
@@ -116,7 +123,7 @@ You can also include a standalone hex like `#277D87` in the description. The sel
 | `./Scripts/test.sh app` | Run studio orchestration tests |
 | `./Scripts/check.sh` | Lint, build and run all three suites |
 
-Scripts locate the root from their own paths. The same full check can run on a future macOS CI runner with Xcode selected and a GUI session for the hosted app tests. No model access is needed. Agents must follow the [approval rules](AGENTS.md) before any test run.
+Scripts locate the root from their own paths. The same full check can run on a macOS CI runner with Xcode selected and a GUI session for the hosted app tests. No model access is needed. See [AGENTS.md](AGENTS.md#validation) for how agents select and run checks.
 
 For a local ad hoc archive use `./Scripts/archive.sh`. See the [release checklist](Documentation/Release.md) for signing, privacy review and distribution.
 
@@ -132,11 +139,11 @@ Read the [product brief](Documentation/Product.md), [architecture](Documentation
 
 ## Explore Summit
 
-The **Colors** map keeps all 46 roles in ten groups. A dot beneath a swatch means that role is visible in the current scene. Hover a swatch to outline its uses, then click to select it. Click an element in Summit to select the matching swatch and appearance. Try the fill and label of **Start hike** separately. Brand colors can also outline the actions they supply. Pinned actions stop following the brand.
+The role map keeps all 46 roles in ten groups. A dot beneath a swatch means that role is visible in the current scene. Hover a swatch to outline its uses, then click to select it. Click an element in Summit to select the matching swatch and appearance. Try the fill and label of **Start hike** separately. Brand colors can also outline the actions they supply. Pinned actions stop following the brand.
 
 Choose an example in the inspector to reveal another screen, a Mac-only control or a hidden state. Try **Status → Error → Glacier Pass** and then **Action → Destructive → Swipe to remove bookmark**. Escape returns to your previous scene. Space toggles highlights or opens an example. The inspector enlarges card edges and separators. For the 21 roles without a direct Summit placement, the inspector shows a small example in the selected appearance. These examples do not count as screen usage or additional contrast checks.
 
-Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Open **Preview states** to see a closed trail, swipe action, empty field, enabled preferences or Mac selection. Escape restores the original scene. Choose **Play** there to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The landscape and thumbnails stay the same across all palettes and appearances.
+Use **List**, **Detail** and **Settings** to try one system on iPhone or Mac. Open **Preview states** to see a closed trail, swipe action, empty field, enabled preferences or Mac selection. Escape restores the original scene. Choose **Play** beside the screen picker to search trails, swipe a phone row left or open its context menu, save a route, change units and adjust preferences. These interactions affect only the example app. Pause to inspect a component. The landscape and thumbnails stay the same across all palettes and appearances.
 
 The iPhone illustration uses representative system swatches. The desktop canvas resolves AppKit references in a matching appearance. Layouts are rendered locally in SwiftUI. Check real materials, device settings and accessibility behavior in the destination app.
 
@@ -144,7 +151,7 @@ The iPhone illustration uses representative system swatches. The desktop canvas 
 
 Choose **Gallery** beside **Summit** and select **Account settings**, **Delete confirmation** or **Sync status**. The three scenarios show all 46 roles in context, including focus and selection in a form, actions in a dialog, and brand and status colors in an activity panel. Use the appearance controls or **Compare** to see the same scenario in light and dark, with or without increased contrast.
 
-Hover or focus a swatch in **Colors** to outline matching elements and reveal the role label. Click an element to select its role and appearance. Choose **Show in Gallery** in the inspector to find a role in the current scenario or open one that uses it. Clear inspection with Escape. Use **Focus Canvas** (⌥⌘F) for more room.
+Hover or focus a swatch in the role map to outline matching elements and reveal the role label. Click an element to select its role and appearance. Choose **Show in Gallery** in the inspector to find a role in the current scenario or open one that uses it. Clear inspection with Escape. Use **Focus Canvas** (⌥⌘F) for more room.
 
 ## Customize the workspace
 
@@ -156,7 +163,7 @@ These preferences stay on this Mac and never change the wallpaper, Summit colors
 
 Start with Brand (⌘B), Generate (⌘G), a local image (⌘I) or a prompt in the palette editor (⌘E). For an image, pick a sampled swatch as the brand seed. Essential balances the companion colors, Expressive increases separation and saturation, and Tonal softens the companions. Original keeps the extracted or generated palette order when available.
 
-Review starts with a single result. Expand **Compare directions** to see the alternatives. Each direction shows the resulting five source colors, with a lock on every preserved swatch. Turning off **Keep locked swatches** updates all the choices. Review the exact result, affected components, four-appearance changes, failures and runtime checks. The proposed colors stay separate until **Apply Direction**. Undo restores the previous system. The selected treatment is saved with the project. The raw description and image are never saved.
+Review shows the current and proposed palettes together. Expand **Compare directions** to see the alternatives. Each direction shows the resulting five source colors, with a lock on every preserved swatch. Turning off **Keep locked swatches** updates all the choices. Review the exact result, affected components, four-appearance changes, failures and runtime checks. The proposed colors stay separate until **Apply Direction**. Undo restores the previous system. The selected treatment is saved with the project. The raw description and image are never saved.
 
 ## Import Xcode colors
 

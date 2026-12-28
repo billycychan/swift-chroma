@@ -31,7 +31,7 @@ struct ThemeCell: View {
         }
         .onHover { hovering = $0 }
         .dropDestination(for: String.self, isEnabled: true) { items, _ in
-            guard let text = items.first, let color = RGB(hex: text) else { return }
+            guard let text = items.first, let color = RGB(userInput: text) else { return }
             model.inspectThemeRole(role, dark: dark)
             model.setColor(color, for: role, dark: dark)
         }

@@ -3,57 +3,124 @@ import SwiftUI
 
 struct SourceStrip: View {
     let model: StudioModel
+    let compact: Bool
     let open: () -> Void
     let openBrand: () -> Void
     @State private var proposal: DirectionProposal?
+    @State private var editing = false
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button("Brand", action: openBrand).fixedSize().keyboardShortcut("b")
-            Spacer(minLength: 0)
-            HStack(spacing: 5) {
+        HStack(spacing: compact ? 8 : 14) {
+            VStack(alignment: .leading, spacing: 5) {
+                Button("Palette", systemImage: "slider.horizontal.3", action: open)
+                    .font(.headline)
+                    .keyboardShortcut("e").help("Edit the palette, use prompts or assign interface colors")
+                HStack(spacing: 6) {
+                    Button("Brand", action: openBrand).keyboardShortcut("b")
+                        .help("Build from one color")
+                    generate
+                }.buttonStyle(.bordered).controlSize(.small)
+            }.buttonStyle(.plain).fixedSize()
+            HStack(spacing: 6) {
                 ForEach(model.palette.colors.indices, id: \.self) { index in
-                    let color = model.palette.colors[index]
-                    Button {
-                        model.selection = index
-                    } label: {
-                        RoundedRectangle(cornerRadius: 8).fill(color.display).stroke(.primary.opacity(0.13))
-                            .frame(minWidth: 22, maxWidth: 32, minHeight: 32, maxHeight: 32)
-                            .overlay {
-                                if model.locked.contains(index) {
-                                    Image(systemName: "lock.fill").foregroundStyle(color.ink)
-                                }
-                            }
-                            .padding(2)
-                            .overlay {
-                                if index == model.selection {
-                                    RoundedRectangle(cornerRadius: 10).stroke(.primary, lineWidth: 1.5)
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain).draggable(color.hex)
-                    .help("\(BrandFamily.sourceOrder[index].rawValue.capitalized) source · \(color.hex)")
-                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
-                    .accessibilityLabel(
-                        "Swatch \(index + 1), \(BrandFamily.sourceOrder[index].rawValue), \(color.hex)"
-                    )
-                    .accessibilityAddTraits(index == model.selection ? .isSelected : [])
-                    .contextMenu {
-                        Button(model.locked.contains(index) ? "Unlock" : "Lock") { model.toggleLock(index) }
-                        CopyButton(value: color.hex) { _ in Text("Copy \(color.hex)") }
-                    }
+                    swatch(index)
                 }
             }
-            Spacer(minLength: 0)
-            Button("Palette", systemImage: "slider.horizontal.3", action: open).labelStyle(.iconOnly)
-                .keyboardShortcut("e").help("Edit palette, prompt and interface colors")
+            VStack(alignment: .leading, spacing: 5) {
+                let locked = model.locked.contains(model.selection)
+                HStack(spacing: 10) {
+                    Button("Edit", systemImage: "pencil") { editing = true }
+                        .help("Edit selected source color")
+                    Button(locked ? "Unlock" : "Lock", systemImage: locked ? "lock.fill" : "lock.open") {
+                        model.toggleLock(model.selection)
+                    }
+                    .labelStyle(.iconOnly)
+                    .help(locked ? "Unlock selected source" : "Keep selected source during generation")
+                }
+                CopyButton(value: model.selected.hex) { status in
+                    Label(
+                        status ?? model.selected.hex,
+                        systemImage: status == "Copied" ? "checkmark" : "doc.on.doc"
+                    )
+                    .font(.callout.monospaced())
+                }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .accessibilityLabel("Copy selected source hex, \(model.selected.hex)")
+                .help("Copy selected source hex (⇧⌘C)")
+            }.buttonStyle(.plain).frame(width: 90)
+        }
+        .padding(.horizontal, compact ? 12 : 18).padding(.vertical, 11)
+        .background { StudioPanel() }
+        .sheet(item: $proposal) { candidate in
+            DirectionReview(model: model, proposal: candidate)
+        }
+        .sheet(isPresented: $editing) { ColorEditor(color: model.selected, apply: model.edit) }
+    }
+
+    @ViewBuilder private var generate: some View {
+        if model.allLocked {
+            Button("Unlock") { model.toggleLock(model.selection) }
+                .help("All sources are locked. Unlock this color to generate again.")
+        } else {
             Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
-                .labelStyle(.iconOnly).keyboardShortcut("g").disabled(model.allLocked)
-                .help("Generate a new palette locally")
-        }.padding(.horizontal, 14).padding(.vertical, 12).background { StudioPanel() }
-            .sheet(item: $proposal) { candidate in
-                DirectionReview(model: model, proposal: candidate)
+                .keyboardShortcut("g").help("Review a new palette generated on this Mac")
+        }
+    }
+
+    private func swatch(_ index: Int) -> some View {
+        let color = model.palette.colors[index]
+        let name = BrandFamily.sourceOrder[index].rawValue.capitalized
+        let selected = index == model.selection
+        let locked = model.locked.contains(index)
+        return Button {
+            model.selection = index
+        } label: {
+            sourceLabel(color, index: index, selected: selected, locked: locked)
+        }
+        .buttonStyle(.plain).draggable(color.hex)
+        .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
+        .accessibilityLabel("\(name) source, \(color.shadeName), \(color.hex)")
+        .accessibilityValue(locked ? "Locked" : "Unlocked")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAction(named: "Edit") {
+            model.selection = index
+            editing = true
+        }
+        .accessibilityAction(named: Text(locked ? "Unlock" : "Lock")) { model.toggleLock(index) }
+        .help("\(name) · \(color.hex)\nSelect or drag to an appearance")
+        .contextMenu {
+            Button("Edit Color…") {
+                model.selection = index
+                editing = true
             }
+            Button(locked ? "Unlock" : "Lock") { model.toggleLock(index) }
+            CopyButton(value: color.hex) { _ in Text("Copy \(color.hex)") }
+        }
+    }
+
+    private func sourceLabel(_ color: RGB, index: Int, selected: Bool, locked: Bool) -> some View {
+        let name = BrandFamily.sourceOrder[index].rawValue.capitalized
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) {
+                Text(compact ? "0\(index + 1)" : name)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                if locked { Image(systemName: "lock.fill") }
+                if selected { Image(systemName: "checkmark.circle.fill") }
+            }.font(.callout.weight(.semibold))
+            Text(color.hex).font(.callout.monospaced()).lineLimit(1).minimumScaleFactor(0.85)
+        }
+        .foregroundStyle(color.ink)
+        .padding(.horizontal, compact ? 7 : 12)
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .background(color.display, in: .rect(cornerRadius: 10))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.13)) }
+        .overlay {
+            if selected {
+                RoundedRectangle(cornerRadius: 13).strokeBorder(.primary, lineWidth: 2).padding(-3)
+            }
+        }
+        .contentShape(.rect)
     }
 }
 
@@ -76,11 +143,18 @@ struct PaletteSheet: View {
         .frame(minWidth: 660, idealWidth: 860, minHeight: 372, idealHeight: 704)
         .safeAreaInset(edge: .bottom) {
             HStack {
-                Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
-                    .disabled(model.allLocked).keyboardShortcut("g")
+                if model.allLocked {
+                    Button("Unlock Selected") { model.toggleLock(model.selection) }
+                    Text("Unlock a color to generate.").foregroundStyle(.secondary)
+                } else {
+                    Button("Generate", systemImage: "shuffle") { model.generate { proposal = $0 } }
+                        .keyboardShortcut("g")
+                }
                 PromptOptions(model: model)
-                if model.useSelectedBase { Text(model.selected.hex).monospaced() }
-                if let harmony = model.harmony { Text(harmony.name) }
+                if !model.allLocked {
+                    if model.useSelectedBase { Text(model.selected.hex).monospaced() }
+                    if let harmony = model.harmony { Text(harmony.name) }
+                }
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }.padding().background(.bar)
