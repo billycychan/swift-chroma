@@ -130,20 +130,11 @@ struct PreviewPanel: View {
 
     @ViewBuilder private var scenePicker: some View {
         if model.canvas == .gallery {
-            Picker(
-                "Scenario",
-                selection: Binding(
-                    get: { model.gallery.scenario },
-                    set: { scenario in
-                        model.gallery.scenario = scenario
-                        model.gallery.reveal = nil
-                        model.clearGalleryInspection()
-                    })
-            ) {
-                ForEach(GalleryScenario.allCases, id: \.self) { scenario in
-                    Text(scenario.rawValue).tag(scenario)
+            Menu("Jump to") {
+                ForEach(GallerySection.catalog, id: \.title) { section in
+                    Button(section.title) { model.jumpToGallery(section) }
                 }
-            }.labelsHidden().fixedSize()
+            }.fixedSize()
         } else {
             ViewThatFits(in: .horizontal) {
                 screen.pickerStyle(.segmented).fixedSize()
@@ -154,7 +145,7 @@ struct PreviewPanel: View {
 
     private var galleryInspection: some View {
         HStack(spacing: 6) {
-            if let token = model.gallery.activeToken, model.gallery.scenario.scene.roles.contains(token) {
+            if let token = model.gallery.activeToken {
                 Text(token.rawValue).font(.caption.monospaced())
             }
             if model.gallery.highlighting {

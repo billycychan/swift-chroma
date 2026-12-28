@@ -105,7 +105,7 @@ struct TokenInspector: View {
                     model.showInGallery(token)
                 }
                 .buttonStyle(.link)
-                .help("Reveal this color in a gallery scenario")
+                .help("Reveal this color in the Gallery")
             }.padding(17).frame(maxWidth: .infinity, alignment: .leading)
         }.scrollBounceBehavior(.basedOnSize)
             .scrollPosition($position)

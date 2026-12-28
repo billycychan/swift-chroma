@@ -16,17 +16,74 @@ struct GalleryInspectionTests {
     }
 
     @Test func scenePaintCoversEverySemanticRole() {
-        let scenes = GalleryScenario.allCases
-        let placedRoles = scenes.reduce(into: Set<Token>()) { $0.formUnion($1.scene.roles) }
-        #expect(placedRoles == Set(Token.allCases))
-        for scene in scenes {
-            let linkedRoles = Set(Token.allCases.filter { scene.placement(of: $0) != nil })
-            #expect(linkedRoles == scene.scene.roles)
+        #expect(GallerySection.roles == Set(Token.allCases))
+        let catalog = GallerySection.catalog
+        #expect(Set(catalog.map(\.title)).count == catalog.count)
+        for section in catalog {
+            #expect(!section.samples.isEmpty)
+            #expect(Set(section.samples.map(\.title)).count == section.samples.count)
+        }
+        #expect(
+            GallerySection.buttonStates.samples.map(\.title) == [
+                "Default", "Hovered", "Pressed", "Focused", "Selected", "Disabled", "Loading",
+            ])
+    }
+
+    @Test func everyButtonConfigurationShowsTheFullStateSet() throws {
+        let samples = GallerySection.configurations.samples
+        for name in [
+            "Plain", "Gray", "Tinted", "Filled", "Borderless", "Bordered", "Bordered tinted",
+            "Bordered prominent", "Glass", "Prominent glass", "Clear glass", "Prominent clear glass",
+        ] {
+            for state in ["Default", "Hovered", "Pressed", "Focused", "Selected", "Disabled", "Loading"] {
+                let sample = try #require(samples.first { $0.title == "\(name) · \(state)" })
+                if state == "Focused" { #expect(sample.node.roles.contains(.borderFocus)) }
+                if state == "Disabled" {
+                    #expect(sample.node.roles.isSuperset(of: [.textDisabled, .actionDisabled]))
+                }
+            }
+        }
+    }
+
+    @Test func accessoriesDistinguishDisclosureFromDetail() throws {
+        let samples = GallerySection.accessories.samples
+        let disclosure = try #require(samples.first { $0.title == "Disclosure indicator" })
+        let detail = try #require(samples.first { $0.title == "Detail disclosure" })
+        #expect(disclosure.node.roles == [.textPrimary, .textTertiary])
+        #expect(detail.node.roles == [.textPrimary, .textTertiary, .actionTint])
+    }
+
+    @Test func paletteEditsAndAppearancesKeepIndependentColors() {
+        var system = DesignSystem(palette: .sample)
+        let light = RGB(red: 23, green: 41, blue: 59)
+        let dark = RGB(red: 180, green: 204, blue: 219)
+        system.set(.color(light), for: .actionTint, in: .light)
+        system.set(.color(dark), for: .actionTint, in: .dark)
+        let initial = GalleryColors(system: system)
+        #expect(initial.resolve(.actionTint, in: .light) == light.display)
+        #expect(initial.resolve(.actionTint, in: .dark) == dark.display)
+        system.set(.color(dark), for: .actionTint, in: .light)
+        #expect(GalleryColors(system: system).resolve(.actionTint, in: .light) == dark.display)
+        #expect(initial.resolve(.actionTint, in: .light) == light.display)
+    }
+
+    @Test func controlStatesUseDistinctPaints() throws {
+        let samples = GallerySection.controlStates.samples
+        for family in [
+            "Checkbox", "Radio", "Segment", "Tab", "Menu item", "Sidebar row", "Link", "Disclosure",
+        ] {
+            for (state, token) in [
+                ("Hovered", Token.fillTertiary), ("Pressed", .fillPrimary), ("Focused", .borderFocus),
+                ("Selected", .selectionBackground), ("Disabled", .textDisabled),
+            ] {
+                let sample = try #require(samples.first { $0.title == "\(family) · \(state)" })
+                #expect(sample.node.roles.contains(token))
+            }
         }
     }
 
     @Test(arguments: Appearance.allCases)
-    func everyPlacementPaintsItsAssignedColor(appearance: Appearance) throws {
+    func contextScenesPaintTheirAssignedColors(appearance: Appearance) throws {
         let model = StudioModel(provider: OfflineProvider())
         model.canvas = .gallery
         model.appearance = appearance
@@ -39,17 +96,19 @@ struct GalleryInspectionTests {
             system.set(.color(color), for: token, in: appearance)
         }
         model.load(system, title: "Gallery")
-        for scenario in GalleryScenario.allCases {
-            model.gallery.scenario = scenario
+        for sample in GallerySection.contexts.samples {
             let renderer = ImageRenderer(
-                content: GalleryCanvas(model: model).scene(dark: appearance.isDark, width: 524))
+                content: GalleryCanvas(model: model).specimen(
+                    sample, appearance: appearance, colors: GalleryColors(system: model.system)
+                ).frame(
+                    width: 524))
             renderer.scale = 3
             let image = try #require(renderer.cgImage)
             let counts = try opaquePixelCounts(image)
-            for token in scenario.scene.roles {
+            for token in sample.node.roles {
                 let color = system.preview(token, appearance)
                 // Ignore isolated matches along antialiased edges.
-                #expect(counts[color, default: 0] >= 100, "\(scenario.rawValue) · \(token.rawValue)")
+                #expect(counts[color, default: 0] >= 100, "\(sample.title) · \(token.rawValue)")
             }
         }
     }
@@ -76,7 +135,7 @@ struct GalleryInspectionTests {
     }
 
     @Test(arguments: Appearance.allCases)
-    func showInGalleryRevealsEachRoleInTheCurrentAppearance(appearance: Appearance) {
+    func showInGalleryRevealsEachRoleInTheCurrentAppearance(appearance: Appearance) throws {
         let model = StudioModel(provider: OfflineProvider())
         model.appearance = appearance
         let original = model.system
@@ -85,7 +144,10 @@ struct GalleryInspectionTests {
             #expect(model.canvas == .gallery)
             #expect(model.canvasToken == token && model.gallery.activeToken == token)
             #expect(model.gallery.reveal?.appearance == appearance)
-            #expect(model.gallery.reveal?.path == model.gallery.scenario.placement(of: token))
+            let reveal = try #require(model.gallery.reveal)
+            let section = try #require(GallerySection.catalog.first { $0.title == reveal.section })
+            try #require(section.samples.indices.contains(reveal.index))
+            #expect(section.samples[reveal.index].node.roles.contains(token))
             #expect(model.canvasVisibleTokens.contains(token))
         }
         #expect(model.system == original)
@@ -96,7 +158,7 @@ struct GalleryInspectionTests {
         model.summit.name = "Sam"
         model.showExample(.remove)
         model.showInGallery(.brandComplementary)
-        #expect(model.gallery.scenario == .sync)
+        #expect(model.gallery.activeToken == .brandComplementary)
         #expect(model.example?.token == .actionDestructive)
         #expect(model.inspectedToken == .actionDestructive)
         model.clearGalleryInspection()
@@ -106,20 +168,20 @@ struct GalleryInspectionTests {
         #expect(model.summit.name == "Sam")
     }
 
-    @Test func selectingAnOffSceneRoleKeepsTheSceneUntilExplicitReveal() {
+    @Test func selectionDoesNotScrollUntilExplicitReveal() {
         let model = StudioModel(provider: OfflineProvider())
         model.interacting = true
         model.canvas = .gallery
         model.inspectCanvas(.actionDestructive, in: .light)
-        #expect(model.gallery.scenario == .account)
-        #expect(!model.canvasVisibleTokens.contains(.actionDestructive))
+        #expect(model.gallery.reveal == nil)
+        #expect(model.canvasVisibleTokens.contains(.actionDestructive))
         #expect(model.canvasVisibleTokens.contains(.statusError))
         model.gallery.focused = .statusError
         #expect(model.gallery.activeToken == .statusError)
         model.gallery.hovered = .selectionBackground
         #expect(model.gallery.activeToken == .selectionBackground)
         model.showInGallery(.actionDestructive)
-        #expect(model.gallery.scenario == .confirmation && model.gallery.activeToken == .actionDestructive)
+        #expect(model.gallery.reveal?.section == "Buttons" && model.gallery.activeToken == .actionDestructive)
         #expect(model.interacting)
     }
 }

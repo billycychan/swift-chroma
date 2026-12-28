@@ -20,11 +20,15 @@ struct TokenMap: View {
                 Text("\(Token.allCases.count)").foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
                 Circle().frame(width: 5, height: 5).accessibilityHidden(true)
-                Text("\(visible.count) in view").font(.callout.monospacedDigit())
+                Text(model.canvas == .gallery ? "\(visible.count) in gallery" : "\(visible.count) in view")
+                    .font(.callout.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 10)
-            .help("A dot marks each color used in the current \(model.canvas.rawValue) scene.")
+            .help(
+                model.canvas == .gallery
+                    ? "A dot marks each color used in the Gallery."
+                    : "A dot marks each color used in the current Summit scene.")
             Button(action: find) {
                 HStack {
                     Image(systemName: "magnifyingglass")
@@ -116,9 +120,9 @@ struct TokenMap: View {
         let usage = token == .brandPrimary ? "Primary action and tint source" : token.componentUsage
         let detail =
             visible
-            ? "In view"
+            ? (model.canvas == .gallery ? "In gallery" : "In view")
             : model.canvas == .gallery
-                ? "Available in another scenario" : token.macOnly ? "Mac" : usage ?? "Theme only"
+                ? "No gallery sample" : token.macOnly ? "Mac" : usage ?? "Theme only"
         return Button {
             model.inspectCanvas(token, in: model.appearance, revealInBrowser: false)
             didSelect()
