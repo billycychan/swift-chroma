@@ -1,5 +1,7 @@
 # Gallery coverage
 
+In **Gallery**, use **Jump to** to select a family. To find which examples use a role, search the [sample matrix](#sample-matrix) for its path, such as `action.primary`.
+
 Each row is available in Light, Dark, Light High and Dark High. Every example sits on `background.primary`. The table lists additional explicit paints, including any nested background. Native SwiftUI controls receive `action.tint`. macOS decides which parts use it and applies its own system settings to internal colors and materials.
 
 The custom examples show the palette in fixed visual states. UIKit previews approximate their iOS counterparts. They do not run UIKit or reproduce platform event handling. The catalog covers common app controls. It omits system-owned experiences such as keyboards, web content, permission prompts, platform-specific styles for watchOS and tvOS, and some combinations of style and state.

@@ -1,31 +1,57 @@
 # Chroma 1.0 release checklist
 
+Use a [local archive](#local-archive) to inspect a build. For the Mac App Store, [configure signing in Xcode](#archive-in-xcode) and validate the intended distribution archive separately.
+
+## Build and check
+
+- [ ] Record the commit, macOS version, Xcode version, and any skipped environments.
+- [ ] Run `./Scripts/check.sh` for lint, compilation, and tests. For compilation and lint alone, run `./Scripts/check.sh --build-only`.
+- [ ] Run `./Scripts/build-design-package.sh` to compile the generated Swift file and package in a separate client.
+- [ ] Check dynamic colors, materials, and increased contrast on the target devices.
+
 ## Local archive
 
-Review the current diff and run `./Scripts/check.sh`. Use `./Scripts/archive.sh` for a universal Release archive in `.build/Archives`. The script verifies local code signing, the icon and the privacy manifest. It never uploads anything. The default ad hoc archive uses `local.chroma.Chroma` and is for local review only. Xcode disables hardened runtime when signing ad hoc.
+Run `./Scripts/archive.sh` from the repository root. Find the universal Release archive in `.build/Archives`. The script checks the signature, app icon, and privacy manifest. It never uploads anything.
 
-For manual review on a separate approved run, use an eligible Mac with Apple Intelligence and a Mac where it is unavailable. Check macOS 26 and the current macOS, light and dark appearances, VoiceOver, keyboard shortcuts, narrow windows and resizing. Try editing and undo, locked generation, copying scales, contrast, saving and reopening, prompts, all exports, cancellation and image extraction. Import a generated catalog in a disposable project and build the generated SwiftUI source. Record the exact build and any skipped environments.
+The default ad hoc build uses `local.chroma.Chroma` for local review. A different bundle ID uses a separate sandbox. Saved palettes, preferences, and file permissions do not transfer automatically.
 
-## Signing and submission
+To use the intended team, first confirm the bundle ID is registered and the signing assets are available in Xcode. Then run the following command.
 
-- Choose a registered bundle identifier and confirm the team before distribution. Changing the identifier changes the sandbox. Plan a library migration before moving real users or data between identifiers.
-- For a local team archive, select an account in Xcode and configure existing signing assets. Provide `CHROMA_TEAM` and `CHROMA_BUNDLE_ID` together when invoking `./Scripts/archive.sh`. Check the signing identity, entitlements and hardened runtime in the resulting archive. Increment the build number for each submitted build.
-- Use Xcode Organizer to validate the intended distribution archive. Inspect the privacy report against [Apple’s required reason guidance](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest). Check the sandbox, user-selected file access, SDK requirements and app metadata. Supply real support and privacy URLs, screenshots, review notes and accessibility details.
-- Store validation, uploads, TestFlight distribution and publication require a separate authorized release decision. The local script performs none of these actions.
+```sh
+CHROMA_TEAM=RG2VZ3WQZW CHROMA_BUNDLE_ID=com.billycychan.chroma ./Scripts/archive.sh
+```
+
+## Archive in Xcode
+
+1. Select the **Chroma** scheme and **Any Mac**. Open the app target’s **Signing & Capabilities** tab.
+2. Enable automatic signing. Select team `RG2VZ3WQZW` and set the bundle ID to `com.billycychan.chroma`. Confirm the App Store Connect record uses that ID.
+3. In **General**, check the version and increment the build number for each new submission.
+4. Choose **Product → Archive**. In Organizer, check the version, build, and signing team.
+5. Verify Apple silicon and Intel support, hardened runtime, App Sandbox, user-selected file access, and app-scoped bookmarks.
+
+## Manual checks
+
+- [ ] Try macOS 26 and the current macOS. Include Macs with and without Apple Intelligence.
+- [ ] Inspect Summit’s List, Detail, and Settings on phone and desktop layouts. Check light and dark mode, narrow windows, keyboard focus, and VoiceOver.
+- [ ] Try screen sampling, image extraction, copying shades, locked generation, prompt cancellation, and contrast fixes. Undo a change and check the prior values.
+- [ ] Save and reopen snapshots. Use disposable files for migration and corrupt library checks.
+- [ ] Try each export. Import a generated catalog into a disposable project. Verify the original files stay intact.
+- [ ] Check missing destinations, external edits, and unrelated files during updates. Exercise the sandbox file picker and remembered permissions.
 
 ## Privacy review
 
-The app has no remote client, tracking SDK, ads, accounts or analytics. Prompts use the on-device system model. Image sampling uses a local thumbnail. The app stores only explicitly saved project snapshots and metadata under Application Support. Catalog import reads selected color metadata without writing to the source. Export writes generated files and an ownership manifest at user-selected locations. The system clipboard can be shared across the user’s devices. The app does not manage clipboard retention or user-selected sync folders.
+Compare the final binary, dependencies, and Organizer privacy report with the [privacy manifest](../Chroma/PrivacyInfo.xcprivacy) and [Apple’s required reason guidance](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest).
 
-Chroma keeps workspace appearance preferences in its own user defaults. The privacy manifest declares this app-only use under CA92.1 and declares no tracking or data collection. The window material is composited by macOS without capturing desktop images. Inspect the final binary and any new dependencies before answering App Store privacy questions. Revisit these declarations for changes in storage or providers.
+| Area | Expected behavior |
+| --- | --- |
+| Network | No remote client, accounts, analytics, tracking SDKs, or ads. |
+| Input | Prompts use the on-device model. Images use local thumbnails. macOS composites the window without capturing desktop images. |
+| Storage | Explicit snapshots live in Application Support. Preferences and optional destination bookmarks use local defaults. The manifest lists CA92.1 and declares no tracking or data collection. |
+| Files | Catalog import reads the source. Exports write to user-selected locations, which may sync through other services. |
+| Clipboard | The system can share copied content across devices. Chroma does not manage clipboard retention. |
 
-## Commercial model
+## Before submission
 
-The proposed launch model is one paid download with every tool included. The binary has no paywall, subscriptions, purchase flow or remote entitlement check. The owner can also release the same build free. Confirm demand, territories, price, support capacity and the [Paid Apps Agreement](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements) before choosing paid distribution. No price or agreement has been set by the project.
-
-## Design system release checks
-
-- Compile the generated Swift package in an independent iOS, iPadOS and macOS client with the build-only script. Verify dynamic colors on real supported destinations, including increased contrast.
-- Inspect List, Detail and Settings for both device families. Check keyboard focus, VoiceOver labels, side-by-side appearances, inspection, interaction mode and narrow windows.
-- Use disposable files for library migration, corrupt input protection, catalog mapping and regeneration. Exercise a missing destination, user-modified generated files and unrelated developer code. Verify one undo after applying a direction, repaired pairs or imported assets.
-- Keep live on-device prompt quality, sandbox picker behavior and assistive-technology checks separate from deterministic suite results.
+- [ ] Confirm SDK requirements, support and privacy URLs, screenshots, review notes, and accessibility details.
+- [ ] Decide whether to offer a free or paid download. The proposed paid version includes all tools. There are no in-app purchases or subscriptions. Confirm territories, price, support capacity, and the [Paid Apps Agreement](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements) for a paid release.
+- [ ] Obtain separate authorization for Store validation, uploads, TestFlight distribution, and publication. Use Organizer to validate the intended distribution archive before upload.

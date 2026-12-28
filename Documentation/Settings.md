@@ -1,8 +1,10 @@
-# Chroma Settings
+# Chroma settings
 
-Open Settings with ⌘,. The window remembers its last pane. Restore Defaults affects only the visible pane and is disabled when its values match the defaults. All preferences use local user defaults. The original six workspace keys are unchanged, so existing choices carry forward without a migration.
+Choose **Chroma → Settings** (⌘,). The window reopens to the last pane you used. **Restore Defaults** resets only that pane. Your snapshots, color choices, and export destinations stay intact.
 
-## Inventory
+To see your colors against a plain background, turn on **Neutral workspace**. Turn it off to restore your material, glow, and grid. Reduce Transparency takes priority over translucent materials.
+
+## Defaults by pane
 
 | Pane | Preference and default | When it applies |
 | --- | --- | --- |
@@ -17,7 +19,7 @@ Open Settings with ⌘,. The window remembers its last pane. Restore Defaults af
 | Copy & Export | Quick Copy **Hex**, lowercase **off** | Studio ⇧⌘C and the palette editor until overridden there. Casing applies only to hex. Explicit hex commands and drag payloads keep their existing formats. |
 | Copy & Export | Content **Theme**, format **Standalone SwiftUI**, prefix **Chroma** | New snippet sheets. Use 1–40 ASCII letters or digits starting with a letter. Invalid edits retain the last valid prefix. |
 
-General reports the local provider’s availability on appearance and activation. It sends no prompt. Onboarding completion is independent of pane resets.
+Open **General** to check Apple Intelligence availability without sending a prompt. Resetting a pane leaves Welcome unchanged.
 
 ## What stays in the workflow
 
@@ -26,7 +28,7 @@ General reports the local provider’s availability on appearance and activation
 - Package configuration, import sources and export destinations remain explicit. The snippet prefix cannot rename a Swift package or change a saved project.
 - Welcome remains accessible from its existing menu command. System accessibility settings take precedence and need no matching preference.
 
-## Design decisions
+## Design notes for contributors
 
 [Apple’s Settings guidance](https://sosumi.ai/design/human-interface-guidelines/settings) and the [SwiftUI Settings scene](https://sosumi.ai/documentation/swiftui/settings) informed the toolbar, keyboard shortcut and pane restoration. [Things](https://culturedcode.com/things/support/articles/2785159/) groups a shortcut with its task. [Raycast](https://manual.raycast.com/settings) supports searching a larger inventory. [Xcode](https://sosumi.ai/documentation/xcode/customizing-your-workspace-using-themes) and [Sketch](https://www.sketch.com/docs/interface-and-settings/mac-app-settings/canvas/) informed the separation of workspace appearance from content. [Final Cut Pro](https://support.apple.com/guide/final-cut-pro/playback-settings-verb8e60ab7/mac), [Logic Pro](https://support.apple.com/en-kw/guide/logicpro/lgcp53689108/10.7/mac/11.0) and [Pixelmator Pro](https://support.apple.com/en-ca/guide/pixelmator-pro/pix9147b23db/4.4/mac/26) provided examples of task-specific settings and project boundaries.
 
