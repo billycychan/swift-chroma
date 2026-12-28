@@ -117,9 +117,7 @@ struct CatalogImportSheet: View {
             Label(
                 "Resulting theme",
                 systemImage: failed.isEmpty ? "circle.lefthalf.filled" : "exclamationmark.triangle")
-            Text(
-                "\(coverage.measured)/\(coverage.total) measured · \(coverage.failed) failed · \(coverage.needsVerification) to verify"
-            )
+            Text(coverage.summary)
             Spacer()
             Button("Changes") { showingChanges = true }
                 .popover(isPresented: $showingChanges) {
@@ -135,12 +133,10 @@ struct CatalogImportSheet: View {
                                     let check = failed[index]
                                     let slot = CatalogAssetRow.name(check.appearance)
                                     Text("\(check.foreground.rawValue) on \(check.background.rawValue)")
-                                    if let ratio = check.ratio {
-                                        Text(
-                                            "\(slot) · \(ratio, format: .number.precision(.fractionLength(2)))∶1, target \(check.minimum, format: .number)∶1"
-                                        )
-                                        .foregroundStyle(.secondary)
-                                    }
+                                    Text(
+                                        "\(slot) · \(check.confidence.title) · \(check.ratioText), target \(check.minimum.formatted())∶1"
+                                    )
+                                    .foregroundStyle(.secondary)
                                     Divider()
                                 }
                             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)

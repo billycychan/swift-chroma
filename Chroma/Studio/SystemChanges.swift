@@ -28,22 +28,29 @@ struct SystemChange: Identifiable {
 struct SystemChanges: View {
     let original: DesignSystem
     let draft: DesignSystem
+    var samples: ContrastSamples = [:]
 
     var body: some View {
         let changes = SystemChange.between(original, draft)
         let changed = Set(changes.map(\.token))
         let screens = SummitScreen.allCases.filter { !$0.tokens(desktop: true).isDisjoint(with: changed) }
-        let old = ContrastCoverage(original.contrastChecks)
-        let new = ContrastCoverage(draft.contrastChecks)
+        let before = original.contrastChecks(using: samples)
+        let after = draft.contrastChecks(using: samples)
+        let old = ContrastCoverage(before)
+        let new = ContrastCoverage(after)
+        let wasLow = before.count { !$0.isPlatformDefault && $0.passes == false }
+        let nowLow = after.count { !$0.isPlatformDefault && $0.passes == false }
         VStack(alignment: .leading, spacing: 10) {
-            Text("\(changed.count) tokens · \(changes.count) appearance changes").font(.headline)
+            Text(
+                "\(changed.count) \(changed.count == 1 ? "token" : "tokens") · \(changes.count) appearance \(changes.count == 1 ? "change" : "changes")"
+            ).font(.headline)
             Text(
                 screens.isEmpty
                     ? "No Summit screens affected" : screens.map(\.rawValue).joined(separator: " · ")
             )
             .foregroundStyle(.secondary)
             Text(
-                "Measured \(old.measured)/\(old.total) → \(new.measured)/\(new.total) · Failed \(old.failed) → \(new.failed) · Verify on device \(old.needsVerification) → \(new.needsVerification)"
+                "Custom pairs below target \(wasLow) → \(nowLow) · Exact \(old.measured) → \(new.measured) · Estimates \(old.estimated) → \(new.estimated) · Unavailable \(old.unavailable) → \(new.unavailable)"
             )
             ScrollView {
                 LazyVStack(spacing: 8) {

@@ -56,6 +56,50 @@ struct WorkspaceTests {
         #expect(system.matching(" ", in: .light) == Token.allCases)
     }
 
+    @Test func editorAcceptsPastedHexWithoutChangingTheSystemSampleRule() {
+        let edit = ColorEditSource(original: .black, tokenValue: .system)
+        #expect(edit.colorToApply(hex: "  #FFffff\n") == .white)
+        #expect(edit.colorToApply(hex: " #000000 ") == nil)
+        #expect(edit.colorToApply(hex: "FF FF FF") == nil)
+        #expect(edit.colorToApply(hex: "#FFFFFFFF") == nil)
+    }
+
+    @Test func keyboardSearchCommitsTheHighlightedRoleAndResetsWhenTheQueryChanges() {
+        let system = DesignSystem(palette: .sample)
+        var search = RoleSearch()
+        search.query = "start hike"
+        let matches = system.matching(search.query, in: .light)
+        #expect(search.selection(in: matches) == .actionPrimary)
+        search.move(by: 1, in: matches)
+        #expect(search.selection(in: matches) == .actionOnPrimary)
+        search.query = "start"
+        #expect(search.selection(in: system.matching(search.query, in: .light)) == .actionPrimary)
+        #expect(search.selection(in: []) == nil)
+    }
+
+    @Test func generatedSearchExcludesSystemReferencesAndExplicitPins() {
+        var system = DesignSystem(palette: .sample)
+        let original = system[.actionPrimary, .light]
+        system.set(original, for: .actionPrimary, in: .light)
+        #expect(!system.matching("generated", in: .light).contains(.actionPrimary))
+        #expect(system.matching("generated", in: .dark).contains(.actionPrimary))
+        #expect(!system.matching("generated", in: .dark).contains(.textPrimary))
+        system.set(nil, for: .actionPrimary, in: .light)
+        #expect(system.matching("generated action.primary", in: .light) == [.actionPrimary])
+    }
+
+    @Test func inspectorContrastIncludesEitherSideOnlyInTheSelectedAppearance() {
+        let system = DesignSystem(palette: .sample)
+        let fill = system.contrastChecks(for: .actionPrimary, in: .darkHigh)
+        let ink = system.contrastChecks(for: .actionOnPrimary, in: .darkHigh)
+        #expect(fill.count == 1)
+        #expect(fill.first?.appearance == .darkHigh)
+        #expect(fill.first?.foreground == .actionOnPrimary)
+        #expect(fill.first?.background == .actionPrimary)
+        #expect(ink == fill)
+        #expect(system.contrastChecks(for: .brandPrimary, in: .light).isEmpty)
+    }
+
     @Test func searchIncludesSummitComponentsAndHiddenExamples() {
         let system = DesignSystem(palette: .sample)
         #expect(system.matching("Start hike", in: .light) == [.actionPrimary, .actionOnPrimary])
@@ -158,15 +202,35 @@ struct ContrastInspectionTests {
         let checks = system.contrastChecks
         let groups = DeviceChecklist.groups(checks)
         #expect(groups.map(\.id) == Appearance.allCases)
-        #expect(groups.flatMap(\.checks).count == ContrastCoverage(checks).needsVerification)
-        #expect(Set(groups.flatMap(\.checks)) == Set(checks.filter { $0.ratio == nil }))
-        #expect(DeviceChecklist.groups(checks.filter { $0.ratio != nil }).isEmpty)
+        #expect(groups.flatMap(\.checks).count == ContrastCoverage(checks).estimated)
+        #expect(Set(groups.flatMap(\.checks)) == Set(checks.filter { $0.confidence != .exact }))
+        #expect(DeviceChecklist.groups(checks.filter { $0.confidence == .exact }).isEmpty)
         for group in groups {
             #expect(group.checks.allSatisfy { $0.appearance == group.id })
             #expect(group.text.hasPrefix("Verify on device · \(group.id.title)"))
             #expect(group.text.split(separator: "\n").count == group.checks.count + 1)
             let row = try #require(group.checks.first)
             #expect(group.text.contains("- [ ] \(row.foreground.rawValue) on \(row.background.rawValue)"))
+        }
+    }
+
+    @Test func macAndPairLabUseTheSameSamplesWithoutPinningTheSurface() throws {
+        let system = DesignSystem(palette: .sample)
+        let samples = Appearance.contrastSamples()
+        for mode in Appearance.allCases {
+            let rows = system.contrastChecks(for: .backgroundPrimary, in: mode, using: samples)
+            let row = try #require(
+                rows.first { $0.foreground == .textSecondary && $0.background == .backgroundPrimary })
+            #expect(row.confidence == .platformEstimate)
+            #expect(row.ink.rgb == SummitPaint(system, .textSecondary, mode, desktop: true).rgb)
+            var pair = PairDraft(row, in: system, using: samples)
+            #expect(pair.evaluation == row)
+            #expect(pair.result == system)
+            pair.foreground = row.ink.rgb == .white ? .black : .white
+            #expect(pair.result[.backgroundPrimary, mode] == .system)
+            #expect(pair.evaluation.confidence == .platformEstimate)
+            pair.background = row.surface.rgb == .white ? .black : .white
+            #expect(pair.evaluation.confidence == .exact)
         }
     }
 

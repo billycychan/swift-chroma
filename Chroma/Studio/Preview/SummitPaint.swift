@@ -2,7 +2,31 @@ import AppKit
 import ChromaCore
 import SwiftUI
 
-/// A display sample, never an input to contrast calculations or export.
+extension Appearance {
+    var nativeAppearance: NSAppearance? {
+        let name: NSAppearance.Name =
+            isDark
+            ? (isHigh ? .accessibilityHighContrastDarkAqua : .darkAqua)
+            : (isHigh ? .accessibilityHighContrastAqua : .aqua)
+        return NSAppearance(named: name)
+    }
+
+    static func contrastSamples(for modes: [Appearance] = allCases) -> ContrastSamples {
+        var result: ContrastSamples = [:]
+        for mode in modes {
+            mode.nativeAppearance?.performAsCurrentDrawingAppearance {
+                for token in Token.allCases {
+                    guard let color = token.appKitColor?.usingColorSpace(.sRGB) else { continue }
+                    result[mode, default: [:]][token] = ContrastPaint(
+                        red: color.redComponent, green: color.greenComponent,
+                        blue: color.blueComponent, alpha: color.alphaComponent)
+                }
+            }
+        }
+        return result
+    }
+}
+
 struct SummitPaint {
     let color: Color
     let rgb: RGB
@@ -16,13 +40,9 @@ struct SummitPaint {
 
     init(_ system: DesignSystem, _ token: Token, _ mode: Appearance, desktop: Bool) {
         if desktop, system[token, mode] == .system, let reference = token.appKitColor {
-            let name: NSAppearance.Name =
-                mode.isDark
-                ? (mode.isHigh ? .accessibilityHighContrastDarkAqua : .darkAqua)
-                : (mode.isHigh ? .accessibilityHighContrastAqua : .aqua)
             var resolved: NSColor?
             var backing: NSColor?
-            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+            mode.nativeAppearance?.performAsCurrentDrawingAppearance {
                 resolved = reference.usingColorSpace(.sRGB)
                 backing = NSColor.windowBackgroundColor.usingColorSpace(.sRGB)
             }

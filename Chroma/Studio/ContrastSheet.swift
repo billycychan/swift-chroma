@@ -102,7 +102,7 @@ struct ContrastSheet: View {
     private var results: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("WCAG 2.2").font(.headline)
+                Text("Sample contrast · WCAG 2.2").font(.headline)
                 Spacer()
                 Text("\(dark ? "Dark" : "Light") background stays \(theme[.background, dark: dark].hex)")
                     .foregroundStyle(.secondary)
@@ -122,7 +122,7 @@ struct ContrastSheet: View {
                 result("Button label / accent", TextContrast(ink, on: accent))
             }
             Text(
-                "AA requires 4.5∶1 for normal text and 3∶1 for large text. AAA requires 7∶1 and 4.5∶1. Decisions use the full ratio."
+                "These sample colors use 4.5∶1 for AA text and 3∶1 for large text. AAA requires 7∶1 and 4.5∶1. System colors can vary."
             )
             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
@@ -240,26 +240,29 @@ private func contrastMark(_ level: String, _ passes: Bool) -> some View {
 struct PairDraft {
     let check: ContrastCheck
     private let original: DesignSystem
+    let samples: ContrastSamples
     var foreground: RGB
     var background: RGB
 
-    init(_ check: ContrastCheck, in system: DesignSystem) {
+    init(_ check: ContrastCheck, in system: DesignSystem, using samples: ContrastSamples = [:]) {
         self.check = check
         original = system
-        foreground = system.preview(check.foreground, check.appearance)
-        background = system.preview(check.background, check.appearance)
+        self.samples = samples
+        foreground = check.ink.rgb
+        background = check.surface.rgb
     }
 
-    var sample: TextContrast { TextContrast(foreground, on: background) }
-    var sampleMeetsTarget: Bool { sample.ratio >= check.minimum }
+    var evaluation: ContrastCheck { result.reevaluate(check, using: samples) }
 
     var result: DesignSystem {
         var draft = original
-        // Resolve the backing color first. An automatic label may already follow it.
-        for (token, color) in [(check.background, background), (check.foreground, foreground)] {
-            if color != draft.preview(token, check.appearance) {
-                draft.set(.color(color), for: token, in: check.appearance)
-            }
+        if background != check.surface.rgb {
+            draft.set(.color(background), for: check.background, in: check.appearance)
+        }
+        if foreground != check.ink.rgb,
+            draft[check.foreground, check.appearance] != .color(foreground)
+        {
+            draft.set(.color(foreground), for: check.foreground, in: check.appearance)
         }
         return draft
     }
@@ -273,7 +276,7 @@ struct PairLab: View {
 
     var body: some View {
         let check = pair.check
-        let sample = pair.sample
+        let sample = pair.evaluation
         VStack(alignment: .leading, spacing: 14) {
             Text("Pair Lab · \(check.appearance.title)").font(.title2.bold())
             HStack {
@@ -283,36 +286,42 @@ struct PairLab: View {
                 }.labelStyle(.iconOnly)
                 picker(check.background, selection: $pair.background)
             }
-            Text("Field notes").font(.title.bold()).foregroundStyle(pair.foreground.display)
+            Text("Field notes").font(.title.bold()).foregroundStyle(sample.displayedInk.display)
                 .frame(maxWidth: .infinity, minHeight: 90)
-                .background(pair.background.display, in: .rect(cornerRadius: 12))
+                .background(sample.surface.rgb.display, in: .rect(cornerRadius: 12))
             Text(
-                "Sample \(sample.ratio, format: .number.precision(.fractionLength(2)))∶1 · \(pair.sampleMeetsTarget ? "Meets" : "Below") \(check.minimum.formatted())∶1 target"
+                "\(sample.confidence.title) · \(sample.ratioText) · \(sample.resultText) · Target \(check.minimum.formatted())∶1"
             )
             .monospacedDigit()
-            Grid(horizontalSpacing: 20) {
-                GridRow {
-                    Text("AA")
-                    Text("AA large")
-                    Text("AAA")
-                    Text("AAA large")
-                }.foregroundStyle(.secondary)
-                GridRow {
-                    contrastMark("AA", sample.normalAA)
-                    contrastMark("AA large", sample.largeAA)
-                    contrastMark("AAA", sample.normalAAA)
-                    contrastMark("AAA large", sample.largeAAA)
+            if let ratio = sample.ratio {
+                Grid(horizontalSpacing: 20) {
+                    GridRow {
+                        Text("AA")
+                        Text("AA large")
+                        Text("AAA")
+                        Text("AAA large")
+                    }.foregroundStyle(.secondary)
+                    GridRow {
+                        contrastMark("AA", ratio >= 4.5)
+                        contrastMark("AA large", ratio >= 3)
+                        contrastMark("AAA", ratio >= 7)
+                        contrastMark("AAA large", ratio >= 4.5)
+                    }
                 }
-            }
-            Text("Text thresholds use the unrounded sample ratio.").font(.caption).foregroundStyle(.secondary)
-            if check.ratio == nil {
                 Text(
-                    "System colors use illustrative samples. Verify on device. Changing a system color pins a fixed RGB value."
+                    sample.confidence == .exact
+                        ? "Text thresholds use the unrounded ratio."
+                        : "Estimated text thresholds only. Actual system colors can vary."
+                ).font(.caption).foregroundStyle(.secondary)
+            }
+            if check.confidence != .exact {
+                Text(
+                    "Unchanged system colors stay dynamic. Choosing a different color pins an opaque value in this appearance."
                 )
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
-                Button("Reset") { pair = PairDraft(check, in: model.system) }
+                Button("Reset") { pair = PairDraft(check, in: model.system, using: pair.samples) }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Review Changes…") {
@@ -326,9 +335,12 @@ struct PairLab: View {
     private func picker(_ token: Token, selection: Binding<RGB>) -> some View {
         VStack(alignment: .leading) {
             Text(token.rawValue).font(.callout.monospaced())
-            Menu(selection.wrappedValue.hex) {
+            let evaluation = pair.evaluation
+            let color = token == pair.check.foreground ? evaluation.ink : evaluation.surface
+            Menu(color.rgb.hex) {
                 let options =
-                    [model.system.preview(token, pair.check.appearance)] + model.palette.colors + [
+                    [token == pair.check.foreground ? pair.check.ink.rgb : pair.check.surface.rgb]
+                    + model.palette.colors + [
                         .black, .white,
                     ]
                 ForEach(options.indices, id: \.self) { index in

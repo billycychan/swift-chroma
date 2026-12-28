@@ -344,17 +344,19 @@ extension StudioModelTests {
     }
 
     @Test
-    func pairLabUsesTheRowTargetBeforeRoundingAndLeavesDeviceChecksUnmeasured() throws {
+    func pairLabUsesUnroundedTargetsAndTracksEstimateChanges() throws {
         let system = DesignSystem(palette: .sample)
         for minimum in [3.0, 4.5] {
-            let check = try #require(system.contrastChecks.first { $0.minimum == minimum && $0.ratio == nil })
+            let check = try #require(
+                system.contrastChecks.first { $0.minimum == minimum && $0.confidence == .previewEstimate })
             var pair = PairDraft(check, in: system)
             pair.foreground = RGB(red: 119, green: 118, blue: 124)
             pair.background = .white
-            #expect(pair.sample.ratio >= 4.495 && pair.sample.ratio < 4.5)
-            #expect(pair.sampleMeetsTarget == (minimum == 3))
-            #expect(!pair.sample.normalAA && pair.sample.largeAA)
-            #expect(pair.check.passes == nil)
+            let ratio = try #require(pair.evaluation.ratio)
+            #expect(ratio >= 4.495 && ratio < 4.5)
+            #expect(pair.evaluation.passes == (minimum == 3))
+            #expect(pair.check.confidence == .previewEstimate)
+            if minimum == 4.5 { #expect(pair.evaluation.ratioText == "<4.50∶1") }
         }
     }
 

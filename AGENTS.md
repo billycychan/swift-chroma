@@ -13,10 +13,10 @@ Chroma is a privacy-first native macOS palette studio. Read the relevant code, [
 
 Add or update meaningful Swift Testing cases with behavior changes. Use package Tests directories and `ChromaTests`. Keep tests independent of real inference, networking and credentials.
 
-**Get explicit user approval immediately before each specific test run**, including Xcode unit or UI tests, package tests and aggregate checks. Earlier approvals do not apply to reruns. Without approval use non-test checks and explicitly report that tests were not run.
+Run the relevant local checks automatically after code changes. Unless the user directs otherwise, run package tests, Xcode unit and UI tests, aggregate checks and reruns without asking for approval.
 
-- Build the app with `./Scripts/build.sh`. Lint and compile all targets without running tests with `./Scripts/check.sh --build-only`.
-- With approval, run `./Scripts/test.sh core`, `./Scripts/test.sh intelligence`, `./Scripts/test.sh app` or the full `./Scripts/check.sh` as appropriate.
+- For changes scoped to one target, run the matching suite with `./Scripts/test.sh core`, `./Scripts/test.sh intelligence` or `./Scripts/test.sh app`. For changes that affect multiple targets, run the full `./Scripts/check.sh`.
+- Build the app with `./Scripts/build.sh`. If tests cannot run in the current environment or the user requests a compile-only check, use `./Scripts/check.sh --build-only` and report which tests did not run.
 
 Before handing off, review the complete change, update affected docs and run relevant authorized checks. Never disable checks or bypass failures. Report actual commands, results, assumptions, limitations and blockers. Never claim success for unexecuted checks.
 

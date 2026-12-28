@@ -34,7 +34,7 @@ extension DesignPackage {
         or CGColors when appearance or accessibility settings change.
 
         - [Color usage and platform mappings](Documentation/ColorUsage.md)
-        - [Text contrast report](Documentation/ContrastReport.md)
+        - [Component contrast](Documentation/ContrastReport.md)
         - [Preview sample](Documentation/ThemePreview.swift) — copy into a consuming app target and open
           the Xcode canvas on an iPhone, iPad or Mac destination. Compare both appearances and turn on
           Increase Contrast in the target system's accessibility settings.
@@ -83,29 +83,36 @@ extension DesignPackage {
     var contrastReport: String {
         let checks = system.contrastChecks
         let coverage = ContrastCoverage(checks)
+        let issues = ContrastIssue.grouped(checks)
         var report = """
             # Component contrast
 
-            **\(coverage.measured) of \(coverage.total) checks measured** · \(coverage.passed) passed · \(coverage.failed) failed
-            · \(coverage.needsVerification) to verify on device because they use system colors.
+            \(coverage.total) checks · \(coverage.measured) exact · \(coverage.preview) preview estimates · \(coverage.unavailable) unavailable
 
-            Use 4.5 to 1 for normal text and 3 to 1 for essential graphics and control boundaries.
-            Ratios use unrounded sRGB calculations before display rounding. The screen samples
-            cannot predict system colors, materials or overlaid artwork. Verify these on each device.
-            Passing these checks alone cannot establish accessibility for a whole interface.
+            ## Below target
 
-            | Foreground | Background | Appearance | Minimum | Result |
-            | --- | --- | --- | --- | --- |
+            """
+        if issues.isEmpty { report += "No custom or overridden pairs below target.\n" }
+        for issue in issues {
+            report += "- `\(issue.id.rawValue)` · \(issue.checks.count) below target\n"
+        }
+        report += """
+
+            ## All checks
+
+            Exact ratios use opaque sRGB values. Preview estimates use Chroma’s representative
+            samples for dynamic colors so this file stays reproducible across Macs. The Mac canvas
+            uses local AppKit estimates, which can differ. Native references stay dynamic.
+            Results use unrounded ratios at 4.5∶1 for text and 3∶1 for essential graphics.
+            Estimates do not certify compliance. Materials, artwork and actual control states can vary.
+
+            | Foreground | Background | Appearance | Target | Source | Ratio | Result |
+            | --- | --- | --- | --- | --- | --- | --- |
 
             """
         for check in checks {
-            var result = "Verify on device"
-            if let value = check.ratio {
-                let ratio = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value)
-                result = "\(ratio)∶1 \(check.passes == true ? "Pass" : "Fail")"
-            }
             report +=
-                "| \(check.foreground.rawValue) | \(check.background.rawValue) | \(check.appearance.rawValue) | \(check.minimum) | \(result) |\n"
+                "| \(check.foreground.rawValue) | \(check.background.rawValue) | \(check.appearance.rawValue) | \(check.minimum) | \(check.confidence.title) | \(check.ratioText) | \(check.resultText) |\n"
         }
         return report
     }

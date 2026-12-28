@@ -1,6 +1,12 @@
 import ChromaCore
 import SwiftUI
 
+extension RGB {
+    init?(userInput: String) {
+        self.init(hex: userInput.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+}
+
 struct ColorEditSource {
     let original: RGB
     let tokenValue: TokenValue?
@@ -9,7 +15,7 @@ struct ColorEditSource {
 
     // Compare with the displayed sample, which can differ from Core's preview on Mac.
     func colorToApply(hex: String) -> RGB? {
-        guard let color = RGB(hex: hex), !isSystemSample || color != original else { return nil }
+        guard let color = RGB(userInput: hex), !isSystemSample || color != original else { return nil }
         return color
     }
 }
@@ -42,7 +48,7 @@ struct ColorEditor: View {
             }
             HStack(spacing: 0) {
                 preview(source.original, source.isSystemSample ? "System sample" : "Original")
-                preview(color, "New")
+                preview(color, RGB(userInput: hex) == nil ? "Last valid color" : "New")
             }
             .clipShape(.rect(cornerRadius: 14))
             .overlay { RoundedRectangle(cornerRadius: 14).stroke(.primary.opacity(0.1)) }
@@ -56,10 +62,10 @@ struct ColorEditor: View {
                     .font(.body.monospaced())
                     .accessibilityLabel("Hex color")
                     .onChange(of: hex) {
-                        if let parsed = RGB(hex: hex) { color = parsed }
+                        if let parsed = RGB(userInput: hex) { color = parsed }
                     }
-                if RGB(hex: hex) == nil {
-                    Text("Use six hex digits").foregroundStyle(.red)
+                if RGB(userInput: hex) == nil {
+                    Label("Use six hex digits", systemImage: "exclamationmark.circle").foregroundStyle(.red)
                 }
             }
             channel("Red", color.red, tint: .red) { RGB(red: $0, green: color.green, blue: color.blue) }
@@ -73,7 +79,7 @@ struct ColorEditor: View {
                 }
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(source.isSystemSample ? "Pin RGB" : "Apply") {
+                Button(source.tokenValue == nil ? "Apply" : "Pin RGB") {
                     guard let proposed else { return }
                     apply(proposed)
                     dismiss()
@@ -105,7 +111,7 @@ struct ColorEditor: View {
                     set: {
                         color = update(UInt8(clamping: Int($0.rounded())))
                         hex = color.hex
-                    }), in: 0...255
+                    }), in: 0...255, step: 1
             )
             .tint(tint)
             .accessibilityLabel(name)

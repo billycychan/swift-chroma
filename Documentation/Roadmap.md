@@ -36,7 +36,7 @@ The paired theme editor, contrast suggestions, screen sampler and two example sc
 
 ### Verification and commit discipline
 
-Each milestone gets a dedicated Conventional Commit, including tests and updated documentation. Review staged paths and run `git diff --cached --check` plus `./Scripts/check.sh --build-only` for strict lint, app and test-target compilation. Run `./Scripts/check.sh` only with fresh, explicit approval per invocation. Record the actual verification scope with each milestone. Use static SwiftUI previews for layout inspection and package consumer builds for export. At completion review the entire checklist, verify the archive with `./Scripts/archive.sh` and distinguish manual device and assistive-technology checks from automated evidence.
+Each milestone gets a dedicated Conventional Commit, including tests and updated documentation. Review staged paths and run `git diff --cached --check` plus `./Scripts/check.sh` for strict lint, compilation and tests. Record the actual verification scope with each milestone. Use static SwiftUI previews for layout inspection and package consumer builds for export. At completion review the entire checklist, verify the archive with `./Scripts/archive.sh` and distinguish manual device and assistive-technology checks from automated evidence.
 
 ### Integrated build review
 

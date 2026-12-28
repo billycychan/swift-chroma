@@ -38,7 +38,7 @@ Keep the exact source as close to the middle as possible and step lightness by 0
 
 ## Editing
 
-The editor keeps an RGB draft until Apply. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, all four appearances, title, selection and locks together. The system color sampler supplies one user-selected color. Convert it to sRGB and round to bytes before applying to the swatch or editor draft. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
+The editor keeps an RGB draft until Apply or Pin RGB. Hex entry and drops trim surrounding whitespace before strict RGB validation. Explicit edits override locks. Locks follow moved swatches and protect them during manual and prompt generation. The window undo manager restores the palette, all four appearances, title, selection and locks together. The system color sampler supplies one user-selected color. Convert it to sRGB and round to bytes before applying to the swatch or editor draft. Undo does not rewind the manual hue sequence. Editing or loading a palette cancels superseded requests.
 
 ## Interface colors and contrast
 
@@ -76,13 +76,13 @@ A hex seed produces five named sRGB swatches and a low-chroma neutral. Companion
 
 ## Semantic resolution
 
-The authoritative studio state is a DesignSystem value. Every token has a stable path and four explicit variants. Resolution proceeds from a family to a brand color, action and finally its label. An override masks only its own token and appearance. Even a value equal to the default stays pinned until reset. System is a reference with preview samples for the original five-role editor. Legacy saved RGB pairs become explicit overrides. Only real opaque values qualify for automatic contrast checks. The studio registers a single undo operation for rebases and multi-token changes.
+The authoritative studio state is a DesignSystem value. Every token has a stable path and four explicit variants. Resolution proceeds from a family to a brand color, action and finally its label. An override masks only its own token and appearance. Even a value equal to the default stays pinned until reset. System is a reference with preview samples for the original five-role editor. Legacy saved RGB pairs become explicit overrides. Opaque values qualify for exact contrast measurements. Native references can supply estimates. The studio registers a single undo operation for rebases and multi-token changes.
 
 ## Workspace
 
 The token browser, canvas, inspector, palette editor and package export read one window-owned StudioModel. Search, selection, appearance, comparison and panel visibility stay outside project history. Inspecting a component selects its token and appearance without changing the system. A committed edit, drop, tone or reset follows the same undo path. Search indexes the resolved values for the active appearance and excludes illustrative RGB samples for native references.
 
-The Colors map groups all 46 roles in declaration order. Search opens in a separate popover. In compact windows the map remains visible and the inspector moves into a popover. Hover and keyboard focus temporarily outline the corresponding elements without changing the active selection. The canvas and inspector use token identity even when two resolved values match.
+The sidebar groups all 46 roles in declaration order. Search temporarily replaces the map. In compact windows the inspector shares the sidebar and opens on selection. The source strip spans the window. Summit zoom stays local to the canvas. Hover and keyboard focus temporarily outline the corresponding elements without changing the active selection. The canvas and inspector use token identity even when two resolved values match.
 
 The Settings window manages workspace material, visibility, lighting, palette glow and grid. Neutral workspace temporarily overrides material, glow and grid without clearing their stored values. A clear window background lets AppKit composite the desktop behind the workspace. Frosted and Glass use behind-window blending. Clear omits the blur. Reduce Transparency forces a solid workspace without discarding preferences. The background and panels sit behind color samples and device content. These settings stay outside StudioModel, undo, saved projects and export.
 
@@ -92,7 +92,7 @@ Summit uses the same daylight illustration and thumbnail crops in every palette 
 
 Summit shares an ephemeral session across both canvases and reads the active DesignSystem on every edit. The three screens share semantic components and have distinct desktop and phone layouts. A screen inventory drives inspector links and includes conditional content. The in-view dots narrow that inventory to the active route, filtered rows, bookmark actions and name field. The phone layouts use 21 roles across states and Mac adds four. Roles without placements are identified separately, including brand inputs that drive unpinned actions.
 
-In inspect mode separate hit areas expose ink, fill, dividers and card edges. In interaction mode the controls update the example session only. The map, inspector and canvas share SummitPaint. AppKit references resolve with the requested NSAppearance. Translucent samples use a stable window-colored backing in the map and their actual surface in the preview. The iPhone simulation cannot run UIKit on the Mac. Never feed preview samples or artwork into the accessibility report.
+In inspect mode separate hit areas expose ink, fill, dividers and card edges. In interaction mode the controls update the example session only. The map, inspector and canvas share SummitPaint. AppKit references resolve with the requested NSAppearance. Translucent samples use a stable window-colored backing in the map and their actual surface in the preview. The iPhone simulation cannot run UIKit on the Mac. Preview samples can only inform estimates. Artwork and the window-backed swatch never enter the contrast calculation.
 
 The Semantic Color Gallery shares the live design system and appearance controls with Summit. The scenarios use AppKit color references in the selected appearance and keep their own inspection and navigation state. Each scene tree describes the painted roles on its elements and drives both rendering and role lookup. The inspector reveals an element from that tree, preferring the current scenario when it has a placement. Coverage is checked against the complete token list, including direct placements for brand colors.
 
@@ -100,11 +100,20 @@ The Semantic Color Gallery shares the live design system and appearance controls
 
 Inspecting a report row prefers a screen using both roles. While highlighting a conditional control, Summit uses a temporary example with the relevant badge, placeholder or swipe action exposed. Hiding highlights restores the interactive session, including filters, saved trails and typed text.
 
-The inspector, report, imported drafts and generated Markdown consume the same ordered role pairs in every appearance. Compare opaque sRGB bytes at full precision. A pair with a native reference has no numeric verdict. Test glyphs and normal text at their respective thresholds. Artwork, blends and actual system states still require device review.
+ChromaCore evaluates 38 relationships in each of four appearances. `ContrastCheck` keeps confidence independent of `ContrastVerdict`. An unrounded ratio determines whether a pair meets its target. The app displays a less-than sign when a failing value would round up to the target. `ContrastCoverage` counts exact, platform, preview and unavailable rows separately.
 
-ChromaCore’s `ContrastCoverage` counts the supplied check rows. Each pair in each appearance counts once. Only rows with a ratio count as measured. The report and exported Markdown summarize the whole system even when the report list is filtered. The inspector summarizes its selected role and appearance. Drafts recompute coverage because replacing a native reference can change which pairs are measurable.
+| Confidence | Evidence | Verdict |
+| --- | --- | --- |
+| Exact | Opaque semantic RGB on both sides | Meets or below target |
+| Mac estimate | Every dynamic input resolved to sRGB under the requested AppKit appearance | Meets or below target |
+| Preview estimate | One or more dynamic inputs use the representative sample | Meets or below target |
+| Unavailable | A translucent background lacks a known opaque backing | None |
 
-The repair search moves in both directions at 1/512 lightness intervals, gamut mapping before quantization. Candidates must pass on their final bytes, keep every passing pair passing and avoid worsening existing failures. Repeated foreground-first repairs stop at a fixed point. This bounded search can leave conflicts requiring manual edits. Each review lists pins, affected screens and changed ratios. Applying is one undoable change.
+The studio resolves AppKit colors locally using the canvas appearance mapping and passes a transient value snapshot into Core. Fractional encoded sRGB channels survive source-over composition until linearization. Summit draws its search fill over `background.primary`, then draws the foreground over the composed fill. Never assume a window background for an unknown layer. Swatches round to bytes for display. Snapshots never replace semantic references or enter saved projects. Exports and catalog import previews use deterministic representative samples.
+
+`ContrastIssue` groups actionable failures by editable role, preferring pinned colors and then the foreground. Pure platform defaults are separate. Selection includes the selected role as foreground, background or known backing. Pair Lab re-evaluates the draft with the same snapshot, including automatic dependents. Choosing a different color for a native assignment explicitly proposes a fixed value.
+
+The repair search moves in both directions at 1/512 OKLCH lightness intervals, gamut maps and tests the encoded candidate. Every accepted change must resolve a failure, preserve passing rows and avoid worsening other failures in that appearance. Only resolved RGB assignments can change. A selected repair stays in one appearance. Batch repair stops at a fixed point. Conflicts can remain for Pair Lab. The review shows pins, affected screens and before-and-after ratios. Applying creates one undo operation.
 
 ## Creative review
 

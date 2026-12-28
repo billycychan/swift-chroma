@@ -3,8 +3,8 @@ import SwiftUI
 
 struct TokenMap: View {
     let model: StudioModel
-    let compact: Bool
-    @State private var showingInspector = false
+    let find: () -> Void
+    let didSelect: () -> Void
     @FocusState private var focused: Token?
 
     static let groups = Token.allCases.reduce(into: [[Token]]()) { rows, token in
@@ -16,56 +16,58 @@ struct TokenMap: View {
         let visible = model.canvasVisibleTokens
         VStack(spacing: 0) {
             HStack(spacing: 7) {
-                Text("Colors").font(.title2.bold())
+                Text("Roles").font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 Text("\(Token.allCases.count)").foregroundStyle(.secondary).monospacedDigit()
                 Spacer()
                 Circle().frame(width: 5, height: 5).accessibilityHidden(true)
                 Text("\(visible.count) in view").font(.callout.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
-            .padding(.vertical, 13)
+            .padding(.vertical, 10)
             .help("A dot marks each color used in the current \(model.canvas.rawValue) scene.")
-            Divider()
+            Button(action: find) {
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                    Text("Find role, use or hex")
+                    Spacer()
+                    Text("⌘F")
+                }
+                .foregroundStyle(.secondary).padding(8)
+                .background(.quaternary, in: .rect(cornerRadius: 9)).contentShape(.rect)
+            }
+            .buttonStyle(.plain).accessibilityLabel("Find a color").padding(.bottom, 6)
             GeometryReader { proxy in
                 let width = floor((proxy.size.width - 80) / 7)
-                let height = proxy.size.height / CGFloat(Self.groups.count)
+                let height = max(38, proxy.size.height / CGFloat(Self.groups.count))
                 let size = min(width - 6, height - 11)
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Self.groups, id: \.self) { row in
-                        HStack(spacing: 0) {
-                            Text(row.first?.group.capitalized ?? "")
-                                .font(.callout.weight(.medium))
-                                .lineLimit(1).minimumScaleFactor(0.85)
-                                .frame(width: 80, alignment: .leading)
-                            ForEach(row, id: \.self) { token in
-                                swatch(token, visible: visible.contains(token), size: max(12, size))
-                                    .frame(width: width)
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Self.groups, id: \.self) { row in
+                                HStack(spacing: 0) {
+                                    Text(row.first?.group.capitalized ?? "")
+                                        .font(.callout.weight(.medium))
+                                        .lineLimit(1).minimumScaleFactor(0.85)
+                                        .frame(width: 80, alignment: .leading)
+                                    ForEach(row, id: \.self) { token in
+                                        swatch(token, visible: visible.contains(token), size: max(12, size))
+                                            .frame(width: width).id(token)
+                                    }
+                                }
+                                .frame(height: height)
                             }
                         }
-                        .frame(height: height)
-                    }
+                    }.scrollBounceBehavior(.basedOnSize)
+                        .onChange(of: model.canvasToken, initial: true) {
+                            scroll.scrollTo(model.canvasToken)
+                        }
+                        .onChange(of: focused) {
+                            if let focused { scroll.scrollTo(focused) }
+                        }
                 }
             }
             Divider()
-            if compact {
-                Button {
-                    showingInspector = true
-                } label: {
-                    HStack {
-                        readout
-                        Image(systemName: "sidebar.right").foregroundStyle(.secondary)
-                    }.contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .help("Open the inspector and find this color")
-                .popover(isPresented: $showingInspector, arrowEdge: .trailing) {
-                    TokenInspector(model: model).frame(width: 284, height: 430)
-                        .onChange(of: model.example?.token) { showingInspector = false }
-                        .onChange(of: model.gallery.reveal) { showingInspector = false }
-                }
-            } else {
-                readout
-            }
+            readout
         }
         .padding(.horizontal, 13)
         .defaultFocus($focused, model.canvasToken)
@@ -119,7 +121,7 @@ struct TokenMap: View {
                 ? "Available in another scenario" : token.macOnly ? "Mac" : usage ?? "Theme only"
         return Button {
             model.inspectCanvas(token, in: model.appearance, revealInBrowser: false)
-            if compact && !visible { showingInspector = true }
+            didSelect()
         } label: {
             VStack(spacing: 4) {
                 RoundedRectangle(cornerRadius: 6)
@@ -140,7 +142,7 @@ struct TokenMap: View {
                     }
                 Circle().frame(width: 4, height: 4).opacity(visible ? 1 : 0)
             }
-            .frame(maxWidth: .infinity).contentShape(.rect)
+            .frame(maxWidth: .infinity, minHeight: 34).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .focusable(interactions: .activate)
@@ -163,6 +165,7 @@ struct TokenMap: View {
             }
         }
         .accessibilityLabel(label)
+        .accessibilityHint("Inspect this role in \(model.appearance.title)")
         .accessibilityValue("\(paint.value), \(detail)\(pinned ? ", pinned" : "")")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .help("\(label) · \(paint.value)\n\(detail)")

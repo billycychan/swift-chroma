@@ -74,11 +74,18 @@ public struct HSL: Equatable, Sendable {
 extension RGB {
     /// WCAG 2.2 relative luminance uses linear sRGB, not HSL lightness.
     public var relativeLuminance: Double {
-        let linear = LinearSRGB(self)
-        return 0.2126 * linear.red + 0.7152 * linear.green + 0.0722 * linear.blue
+        LinearSRGB(self).relativeLuminance
     }
 
     public func contrastRatio(with other: RGB) -> Double {
+        LinearSRGB(self).contrastRatio(with: LinearSRGB(other))
+    }
+}
+
+extension LinearSRGB {
+    var relativeLuminance: Double { 0.2126 * red + 0.7152 * green + 0.0722 * blue }
+
+    func contrastRatio(with other: Self) -> Double {
         let a = relativeLuminance
         let b = other.relativeLuminance
         return (max(a, b) + 0.05) / (min(a, b) + 0.05)

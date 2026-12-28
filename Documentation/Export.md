@@ -14,9 +14,7 @@ Use `./Scripts/build-design-package.sh` to exercise the exporter and compile a s
 
 Choose **Export Snippet** (⇧⌘E) from the arrow menu for a standalone SwiftUI file, Xcode assets, CSS or JSON. Palette exports the five source swatches. Theme exports only background, surface, primary text, accent and on-accent in standard Light and Dark. All four snippet formats omit the other 41 roles and both increased-contrast variants. System references become fixed sRGB samples for each appearance. The catalog companion uses those same assets. Choose **Export Swift Package** to preserve the full adaptive system.
 
-The exported report summarizes measured checks, passes, failures and checks requiring device verification across all appearances. Only measured checks can pass or fail. Zero failures can still leave checks to verify.
-
-The exported contrast table includes each component relationship, appearance, minimum threshold, measured ratio and verdict. “Verify on device” means a dynamic system reference is involved. The report excludes illustration pixels, translucent composites, material backgrounds and type scaling.
+The package’s `Documentation/ContrastReport.md` groups below-target custom pairs by editable role, then lists every pair, appearance, target, source, ratio and verdict. Exact values use opaque sRGB assignments. Dynamic references use the same representative estimates as **Preview** in Contrast Assistant. This keeps the report reproducible across Macs. Local AppKit estimates can differ. Estimates are design guidance and cannot certify accessibility. Materials, artwork and type scaling remain outside the report.
 
 ## Regenerating
 

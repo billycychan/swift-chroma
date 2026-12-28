@@ -27,7 +27,7 @@ struct ThemeTable: View {
                 .foregroundStyle(failures == 0 ? .green : .orange)
                 .font(.callout.weight(.semibold))
                 .accessibilityLabel("Sample only. \(6 - failures) of 6 text pairs pass AA")
-                .help("Sample colors only. Open Contrast for measured results and device checks.")
+                .help("Sample colors only. Open Contrast Assistant for component checks.")
                 Spacer()
                 Button("Reset", systemImage: "arrow.counterclockwise", action: model.resetTheme)
                     .disabled(!model.canResetTheme)

@@ -93,17 +93,17 @@ struct DesignPackageTests {
     }
 
     @Test
-    func reportDistinguishesLowContrastFromRuntimeVerification() throws {
+    func reportLabelsPreviewAndExactResultsAndGroupsLowContrast() throws {
         var edited = system
         edited.set(.color(.white), for: .actionPrimary, in: .light)
         edited.set(.color(.white), for: .actionOnPrimary, in: .light)
         let files = try DesignPackage(system: edited, name: "SummitTheme").files()
         let report = try text("Documentation/ContrastReport.md", in: files)
-        #expect(report.contains("8 of 152 checks measured"))
-        #expect(report.contains("7 passed · 1 failed"))
-        #expect(report.contains("144 to verify on device"))
-        #expect(report.contains("1.00∶1 Fail"))
-        #expect(report.contains("Verify on device"))
+        #expect(report.contains("152 checks · 8 exact · 144 preview estimates · 0 unavailable"))
+        #expect(report.contains("`action.onPrimary` · 1 below target"))
+        #expect(report.contains("| Exact | 1.00∶1 | Below target |"))
+        #expect(report.contains("| Preview estimate | 21.00∶1 | Meets target |"))
+        #expect(!report.contains("Verify on device"))
     }
 
     private func text(_ path: String, in files: [String: Data]) throws -> String {

@@ -14,40 +14,58 @@ struct StudioView: View {
     @State private var model: StudioModel
     @State private var compact = false
     @State private var searchRequest = 0
-    @State private var browsing = false
+    @State private var sidebar = Sidebar.colors
+    @State private var savedSnapshot: UUID?
+
+    private enum Sidebar {
+        case colors, search, inspector
+    }
 
     init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
         _model = State(initialValue: StudioModel(provider: provider, darkPreview: darkPreview))
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            if !model.focusedCanvas {
-                TokenMap(model: model, compact: compact)
-                    .frame(width: compact ? 292 : 316)
-                    .background { StudioPanel() }
-                Divider()
-            }
-            VStack(spacing: 0) {
-                PreviewPanel(model: model)
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
                 if !model.focusedCanvas {
+                    sidebarContent
+                        .frame(width: compact ? 292 : 316)
+                        .background { StudioPanel() }
                     Divider()
-                    SourceStrip(model: model, open: { sheet = .palette }, openBrand: { sheet = .brand })
                 }
-            }.frame(maxWidth: .infinity)
-            if !compact && !model.focusedCanvas {
+                PreviewPanel(model: model)
+                if !compact && !model.focusedCanvas {
+                    Divider()
+                    TokenInspector(model: model).frame(width: 292).background { StudioPanel() }
+                }
+            }
+            if !model.focusedCanvas {
                 Divider()
-                TokenInspector(model: model).frame(width: 278).background { StudioPanel() }
+                SourceStrip(
+                    model: model, compact: compact, open: { sheet = .palette }, openBrand: { sheet = .brand })
             }
         }
         .background { StudioBackdrop() }
         .containerBackground(.clear, for: .window)
-        .navigationSubtitle(model.title)
+        .navigationSubtitle(savedSnapshot == nil ? model.title : "Snapshot saved · \(model.title)")
+        .task(id: savedSnapshot) {
+            guard savedSnapshot != nil else { return }
+            do {
+                try await Task.sleep(for: .seconds(2))
+                savedSnapshot = nil
+            } catch { return }
+        }
+        .onChange(of: model.system) { savedSnapshot = nil }
         .frame(minWidth: 680, minHeight: 430)
         .onGeometryChange(for: Bool.self) {
-            $0.size.width < 970
+            $0.size.width < 1000
         } action: {
             compact = $0
+            if !compact && sidebar == .inspector { sidebar = .colors }
+        }
+        .onChange(of: model.tokenRevealRequest) {
+            sidebar = compact ? .inspector : .colors
         }
         .onChange(of: phase) {
             if phase == .active { model.refreshAvailability() }
@@ -69,7 +87,10 @@ struct StudioView: View {
                 LibrarySheet(library: library, model: model)
             case .save(let entry):
                 SavePaletteSheet(library: library, entry: entry) { name in
-                    if model.system == entry.system { model.rename(name) }
+                    if model.system == entry.system {
+                        model.rename(name)
+                        savedSnapshot = entry.id
+                    }
                 }
             case .export:
                 ExportSheet(system: model.system)
@@ -101,17 +122,40 @@ struct StudioView: View {
         .toolbar { actions }
     }
 
+    @ViewBuilder private var sidebarContent: some View {
+        VStack(spacing: 0) {
+            if compact && sidebar != .search {
+                Picker("Sidebar", selection: $sidebar) {
+                    Text("Colors").tag(Sidebar.colors)
+                    Text("Inspector").tag(Sidebar.inspector)
+                }
+                .labelsHidden().pickerStyle(.segmented).padding(.horizontal, 13).padding(.top, 10)
+            }
+            switch sidebar {
+            case .search:
+                TokenBrowser(model: model, searchRequest: searchRequest) {
+                    sidebar = .colors
+                }
+            case .colors:
+                TokenMap(model: model, find: findColor) {
+                    if compact { sidebar = .inspector }
+                }
+            case .inspector:
+                TokenInspector(model: model)
+            }
+        }
+    }
+
+    private func findColor() {
+        model.focusedCanvas = false
+        searchRequest += 1
+        sidebar = .search
+    }
+
     @ToolbarContentBuilder private var actions: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
-            Button("Find Color", systemImage: "magnifyingglass") {
-                model.focusedCanvas = false
-                searchRequest += 1
-                browsing = true
-            }.keyboardShortcut("f").help("Find a color by name or hex")
-                .popover(isPresented: $browsing) {
-                    TokenBrowser(model: model, searchRequest: searchRequest) { browsing = false }
-                        .frame(width: 270, height: 380)
-                }
+            Button("Find Color", systemImage: "magnifyingglass", action: findColor)
+                .keyboardShortcut("f").help("Find a color by name, use or hex")
             Button(
                 model.focusedCanvas ? "Show Panels" : "Focus Canvas",
                 systemImage: model.focusedCanvas
@@ -131,7 +175,7 @@ struct StudioView: View {
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItemGroup(placement: .primaryAction) {
-            Button("Contrast", systemImage: "circle.lefthalf.filled") {
+            Button("Contrast Assistant", systemImage: "checklist") {
                 model.cancel()
                 sheet = .contrast
             }.help("Review contrast and open Pair Lab").keyboardShortcut("k", modifiers: [.command, .shift])

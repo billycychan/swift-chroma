@@ -2,7 +2,7 @@
 
 ## Local archive
 
-Run `./Scripts/check.sh --build-only` and review the current diff. Run `./Scripts/check.sh` with explicit approval for that run. Use `./Scripts/archive.sh` for a universal Release archive in `.build/Archives`. The script verifies local code signing, the icon and the privacy manifest. It never uploads anything. The default ad hoc archive uses `local.chroma.Chroma` and is for local review only. Xcode disables hardened runtime when signing ad hoc.
+Review the current diff and run `./Scripts/check.sh`. Use `./Scripts/archive.sh` for a universal Release archive in `.build/Archives`. The script verifies local code signing, the icon and the privacy manifest. It never uploads anything. The default ad hoc archive uses `local.chroma.Chroma` and is for local review only. Xcode disables hardened runtime when signing ad hoc.
 
 For manual review on a separate approved run, use an eligible Mac with Apple Intelligence and a Mac where it is unavailable. Check macOS 26 and the current macOS, light and dark appearances, VoiceOver, keyboard shortcuts, narrow windows and resizing. Try editing and undo, locked generation, copying scales, contrast, saving and reopening, prompts, all exports, cancellation and image extraction. Import a generated catalog in a disposable project and build the generated SwiftUI source. Record the exact build and any skipped environments.
 

@@ -16,12 +16,17 @@ struct CopyToneStrip: View {
                 CopyButton(value: color.hex) { status in
                     VStack {
                         if index == scale.sourceIndex { Image(systemName: "circle.inset.filled") }
-                        Text(status == nil ? "\(TonalScale.levels[index])" : "✓").monospacedDigit()
+                        if let status {
+                            Image(systemName: status == "Copied" ? "checkmark" : "exclamationmark.triangle")
+                        } else {
+                            Text("\(TonalScale.levels[index])").monospacedDigit()
+                        }
                     }
                     .frame(maxWidth: .infinity, minHeight: 86).foregroundStyle(color.ink)
                     .background(color.display, in: .rect(cornerRadius: 7))
                 }.buttonStyle(.plain).help(color.hex)
                     .accessibilityLabel("Copy tone \(TonalScale.levels[index]), \(color.hex)")
+                    .accessibilityValue(index == scale.sourceIndex ? "Source tone" : "")
             }
         }
     }

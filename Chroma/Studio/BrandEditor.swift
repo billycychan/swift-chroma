@@ -3,10 +3,17 @@ import SwiftUI
 
 struct BrandEditor: View {
     let model: StudioModel
-    @State private var hex = ""
+    @State private var hex: String
+    @State private var lastValid: RGB
     @State private var reviewing: DirectionProposal?
     @State private var family = BrandFamily.primary
     @Environment(\.dismiss) private var dismiss
+
+    init(model: StudioModel) {
+        self.model = model
+        _hex = State(initialValue: model.selected.hex)
+        _lastValid = State(initialValue: model.selected)
+    }
 
     var body: some View {
         Group {
@@ -16,12 +23,14 @@ struct BrandEditor: View {
                 editor
             }
         }
-        .onAppear { hex = model.selected.hex }
+        .onChange(of: hex) {
+            if let color = RGB(userInput: hex) { lastValid = color }
+        }
     }
 
     private var editor: some View {
-        let seed = RGB(hex: hex)
-        let proposal = BrandFoundations(primary: seed ?? model.selected)
+        let seed = RGB(userInput: hex)
+        let proposal = BrandFoundations(primary: seed ?? lastValid)
         let scale = proposal.scale(family)
         return VStack(alignment: .leading, spacing: 14) {
             Text("Build from a brand color").font(.title2.bold())
@@ -29,9 +38,7 @@ struct BrandEditor: View {
                 TextField("Primary hex", text: $hex)
                     .font(.body.monospaced()).frame(width: 110)
                 ScreenColorButton { hex = $0.hex }
-                if seed == nil {
-                    Text("Enter six hex digits.").foregroundStyle(.secondary)
-                } else {
+                HStack {
                     ForEach(BrandFamily.allCases, id: \.self) { item in
                         Button {
                             family = item
@@ -46,19 +53,29 @@ struct BrandEditor: View {
                         }
                         .buttonStyle(.plain).help(item.rawValue.capitalized)
                         .accessibilityLabel(item.rawValue.capitalized)
+                        .accessibilityValue(proposal[item].hex)
                         .accessibilityAddTraits(family == item ? .isSelected : [])
                     }
-                }
+                }.disabled(seed == nil)
             }
             HStack {
                 Text(family.rawValue.capitalized).font(.headline)
                 Text(proposal[family].hex).monospaced()
                 Spacer()
-                Text("OKLCH · Click a tone to copy").foregroundStyle(.secondary)
+                Text(seed == nil ? "Last valid scale" : "OKLCH · Click a tone to copy").foregroundStyle(
+                    .secondary)
             }
             CopyToneStrip(scale: scale).disabled(seed == nil)
-            Text("Review the result or compare three directions. The marked tone preserves the source.")
-                .font(.callout).foregroundStyle(.secondary)
+            if seed == nil {
+                Label(
+                    "Enter six hex digits, like #277D87. The last valid color is shown.",
+                    systemImage: "exclamationmark.circle"
+                )
+                .font(.callout)
+            } else {
+                Text("The dot marks the source tone. Review directions before applying changes.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

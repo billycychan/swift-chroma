@@ -5,13 +5,15 @@ private func labelCheck(_ system: DesignSystem) throws -> ContrastCheck {
     try #require(system.contrastChecks.first { $0.foreground == .actionOnPrimary && $0.appearance == .light })
 }
 
-@Test func dynamicReferencesRequireRuntimeVerification() {
+@Test func dynamicReferencesUsePreviewEstimatesByDefault() {
     let system = DesignSystem(palette: .sample)
     let checks = system.contrastChecks
     #expect(Set(checks).count == checks.count)
     for mode in Appearance.allCases {
         #expect(
-            checks.contains { $0.foreground == .textPrimary && $0.appearance == mode && $0.passes == nil })
+            checks.contains {
+                $0.foreground == .textPrimary && $0.appearance == mode && $0.confidence == .previewEstimate
+            })
         #expect(
             checks.contains {
                 $0.foreground == .actionOnPrimary && $0.appearance == mode && $0.passes == true
