@@ -7,7 +7,7 @@ Chroma is a local Mac studio for turning colors into an adaptive theme for an Ap
 1. Start with a brand color, generate a palette, extract colors from an image or map an existing asset catalog. On supported Macs a description can suggest a starting point.
 2. Edit the five source colors and assign semantic roles. Locks preserve swatches during generation and move with them when reordered. Pins preserve the chosen value or platform reference for a role in one appearance.
 3. Compare standard and increased-contrast appearances on Summit’s iPhone and Mac layouts. Inspect components, try a pair and review the effect of changes. Verify native colors in the destination app.
-4. Save a local snapshot to revisit the work. Copy a color, export a palette or five-role theme, or generate the full adaptive Swift package.
+4. Save a local snapshot to revisit the work. Copy one color, add selected colors to an app as a Swift file or share the full system as a Swift package.
 
 ## Boundaries
 
@@ -45,34 +45,15 @@ Keep examples beside the [prompt field](../Chroma/Studio/PromptBar.swift). Allow
 
 Protect the draft at the cost of one confirmation when switching away from custom text. Compare equivalent briefs using Brand, Generate, image and prompt in varied order. Record corrections, time to an accepted result and choices retained at export. Include Macs without Apple Intelligence.
 
-## First Principles Analysis — Swift package export
+## Choosing an Xcode destination
 
-### 0. Should it exist?
+A developer styling one button needs a fill and a readable label. The default [Swift file](Export.md) starts from the last selected swatch or inspected role. A button fill suggests its foreground. Developers can remove that suggestion, combine roles and swatches, or add every role. The preview shows what each name means in Swift and how the pair looks in the app.
 
-A developer can copy one color from the inspector. A full design system needs a reusable set of names, resources and platform references. Keep the package and remove the separate scope sheet from its path.
+A named swatch keeps one sRGB value. A role can use four different values, including native system colors. One generated file can carry both. The client adds the file to its target once and uses the names directly in SwiftUI.
 
-### 1. The real problem
+Choose the advanced Swift package for teams sharing a module, scales, assets and reports. Existing package users retain their review action and `Theme` references. The [package setup](../Chroma/Studio/PackageSetup.swift) includes the steps to link the product and a copyable preview.
 
-The developer wants to use the colors they just designed in a SwiftUI view on iOS or macOS. They should be able to recognize those colors in Xcode and refresh the same package after the next edit.
-
-### 2. Assumptions challenged
-
-The choice of format is already made when someone chooses **Export Swift Package**. Opening Finder automatically locates files but leaves the developer to discover how to use them. A matching package name can belong to a different snapshot, so it cannot by itself establish permission to change that package.
-
-### 3. Ground truths
-
-- **Audience.** Swift and SwiftUI developers on iOS and macOS are the primary audience.
-- **Technical limit.** The [package](Export.md) preserves all 46 roles, four appearances and native system colors. The smaller theme snippet loses information.
-- **Technical limit.** A client must link the package product and import the chosen module before using the same `Theme` paths shown in the inspector.
-- **Privacy constraint.** The user chooses a writable destination. Saved snapshots keep a module name and exclude folder permissions.
-
-### 4. Solution reasoned upward
-
-Put the editable module name and destination preview in the [folder picker](../Chroma/Studio/PackageOptions.swift). Show [the Xcode steps](../Chroma/Studio/PackageSetup.swift) and a copyable SwiftUI preview after export. Keep **Show in Finder** optional. Confirm changes to an existing package selected through the picker. The [toolbar](../Chroma/Studio/PackageExportButton.swift) then updates that destination directly and distinguishes changed files from an unchanged package.
-
-### 5. Conclusion
-
-Keep one main action for the full package. Snippets take one more menu choice by mouse and retain their shortcut. To evaluate the change, observe whether a developer can get Start hike rendering in Xcode and then change its fill without creating a second package. Measure time to the first preview, wrong destinations and unnecessary reimports.
+The second export should change the app without requiring another import. Show the target path, changed appearances and any removed or renamed references before writing. Compare the primary button and its label together. Require an explicit update and preserve any external edits. Remember destinations only by request.
 
 ## First Principles Analysis — Snippet formats
 

@@ -3,6 +3,8 @@ import Foundation
 
 struct ProjectOptions: Codable, Equatable {
     var module = "ChromaTheme"
+    var packageID: UUID?
+    var swiftFileID: UUID?
     var harmony: Harmony?
     var useSelectedBase = false
     var direction: CreativeDirection?

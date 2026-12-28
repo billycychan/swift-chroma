@@ -33,7 +33,8 @@ struct ExportSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Picker("Snippet", selection: $scope) {
+            Text("Make a Copy").font(.title2.bold())
+            Picker("Content", selection: $scope) {
                 ForEach(ExportScope.allCases, id: \.self) { option in
                     Text(option.rawValue).tag(option)
                 }

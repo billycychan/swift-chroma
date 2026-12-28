@@ -39,6 +39,7 @@ extension StudioModel {
             inspect(token, in: appearance, revealInBrowser: revealInBrowser)
             return
         }
+        focusedSource = false
         gallery.token = token
         gallery.highlighting = true
         gallery.hovered = nil

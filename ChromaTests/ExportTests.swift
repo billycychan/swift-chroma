@@ -117,7 +117,7 @@ func onlyThemeSnippetsDiscloseReducedCoverage(_ format: PaletteExport.Format) th
     #expect(notice.contains("5 of 46 roles in standard Light and Dark"))
     #expect(notice.contains("No increased-contrast variants"))
     #expect(notice.contains("fixed sRGB samples"))
-    #expect(notice.contains("Export Swift Package"))
+    #expect(notice.contains("Use in Xcode"))
     #expect(PaletteExport(palette: .sample, format: format, prefix: "Ocean").scopeNotice == nil)
 
     system.set(.color(.white), for: .textPrimary, in: .lightHigh)

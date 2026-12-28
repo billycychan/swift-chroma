@@ -10,6 +10,7 @@ struct Swatch: View {
     let index: Int
     let model: StudioModel
     let edit: () -> Void
+    @State private var exporting = false
 
     private var locked: Bool { model.locked.contains(index) }
     private var selected: Bool { model.selection == index }
@@ -17,7 +18,7 @@ struct Swatch: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Button {
-                model.selection = index
+                model.selectSource(index)
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 5) {
@@ -48,9 +49,16 @@ struct Swatch: View {
                 "Color \(index + 1), \(BrandFamily.sourceOrder[index].rawValue), \(color.shadeName), \(color.hex)"
             )
             .accessibilityAddTraits(selected ? .isSelected : [])
+            .sheet(isPresented: $exporting) {
+                SwiftFileSheet(model: model, including: .swatch(BrandFamily.sourceOrder[index]))
+            }
             .contextMenu {
+                Button("Use in Xcode…", systemImage: "swift") {
+                    model.selectSource(index)
+                    exporting = true
+                }
                 Button("Edit Color…", systemImage: "slider.horizontal.3") {
-                    model.selection = index
+                    model.selectSource(index)
                     edit()
                 }
                 ForEach(CopyFormat.allCases, id: \.self) { format in

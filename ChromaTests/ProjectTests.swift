@@ -108,17 +108,20 @@ struct RegenerationTests {
         let manifest = root.appending(path: "ChromaManifest.json")
         let original = try Data(contentsOf: manifest)
         let pending = try await changed.export(to: directory, fromPicker: true)
-        #expect(pending.result == .needsConfirmation)
+        guard case .needsConfirmation(let review) = pending.result else {
+            Issue.record("Missing review")
+            return
+        }
         #expect(try Data(contentsOf: manifest) == original)
         let source = root.appending(path: "Sources/Atlas/Theme.swift")
         let bytes = try Data(contentsOf: source)
         try Data("// mine".utf8).write(to: source)
         await #expect(throws: PackageConflict.self) {
-            try await changed.export(to: pending.directory, fromPicker: false)
+            try await changed.export(to: pending.directory, fromPicker: false, confirming: review)
         }
         #expect(try String(contentsOf: source, encoding: .utf8) == "// mine")
         try bytes.write(to: source)
-        let updated = try await changed.export(to: pending.directory, fromPicker: false)
+        let updated = try await changed.export(to: pending.directory, fromPicker: false, confirming: review)
         #expect(updated.result == .updated)
         let unchanged = try await changed.export(to: pending.directory, fromPicker: false)
         #expect(unchanged.result == .unchanged)
@@ -208,5 +211,70 @@ struct RegenerationTests {
         for (path, bytes) in try package.files() {
             #expect(try Data(contentsOf: root.appending(path: path)) == bytes)
         }
+    }
+}
+
+struct PackageReviewTests {
+    @Test func reviewShowsDerivedChangesAndProtectsBothVersions() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var system = DesignSystem(foundations: BrandFoundations(primary: try #require(RGB(hex: "236455"))))
+        let original = DesignPackage(system: system, name: "SummitTheme")
+        let root = try original.create(in: directory)
+        let manifest = root.appending(path: "ChromaManifest.json")
+        let before = try Data(contentsOf: manifest)
+        system.set(.color(try #require(RGB(hex: "FFD25A"))), for: .actionPrimary, in: .light)
+        system.set(.color(.white), for: .textPrimary, in: .darkHigh)
+        let draft = DesignPackage(system: system, name: original.name)
+        let pending = try await draft.export(to: directory, fromPicker: false)
+        guard case .needsConfirmation(let review) = pending.result else {
+            Issue.record("Expected review for the current package")
+            return
+        }
+        #expect(review.changes.map(\.token) == [.textPrimary, .actionPrimary, .actionOnPrimary])
+        #expect(review.changes.first?.before == .system)
+        #expect(review.changes.first?.appearance == .darkHigh)
+        #expect(review.changes.last?.before == .color(.white))
+        #expect(review.changes.last?.after == .color(.black))
+        #expect(review.paths.contains("Documentation/ContrastReport.md"))
+        #expect(try Data(contentsOf: manifest) == before)
+        system.set(.color(.white), for: .actionPrimary, in: .dark)
+        let other = DesignPackage(system: system, name: original.name)
+        await #expect(throws: PackageConflict.self) {
+            try await other.export(to: directory, fromPicker: false, confirming: review)
+        }
+        _ = try other.regenerate(in: directory)
+        let latest = try Data(contentsOf: manifest)
+        await #expect(throws: PackageConflict.self) {
+            try await draft.export(to: directory, fromPicker: false, confirming: review)
+        }
+        #expect(try Data(contentsOf: manifest) == latest)
+    }
+
+    @Test @MainActor func rememberedPackagesStayLocalAndCanBeForgotten() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let directory = FileManager.default.temporaryDirectory.appending(path: suite)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = PackageBookmarks(defaults: defaults)
+        let model = StudioModel(provider: ApplePaletteProvider())
+        #expect(model.snapshot.project?.options.packageID == nil)
+        let folder = directory.appending(path: model.options.module, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let id = try store.remember(folder)
+        model.options.packageID = id
+        let encoded = try JSONEncoder().encode(model.snapshot)
+        let saved = try JSONDecoder().decode(SavedPalette.self, from: encoded)
+        #expect(saved.project?.options.packageID == id)
+        #expect(!String(decoding: encoded, as: UTF8.self).contains(suite))
+        let restored = PackageBookmarks(defaults: defaults)
+        let entry = try #require(restored.entries.first)
+        #expect(entry.id == id)
+        #expect(try restored.open(entry).folder.standardizedFileURL.path == folder.standardizedFileURL.path)
+        restored.forget(id)
+        #expect(PackageBookmarks(defaults: defaults).entries.isEmpty)
+        #expect(FileManager.default.fileExists(atPath: folder.path))
     }
 }

@@ -26,9 +26,12 @@ enum PackageConflict: LocalizedError {
     case occupied(String)
     case nested(String)
     case recovery(URL)
+    case outdated
 
     var errorDescription: String? {
         switch self {
+        case .outdated:
+            "The package changed during review. Review the latest version before updating."
         case .changed(let path):
             "Export stopped because \(path) was edited, removed or isn't owned by Chroma. Restore it or export to another folder."
         case .occupied(let name):
@@ -42,22 +45,29 @@ enum PackageConflict: LocalizedError {
 }
 
 extension DesignPackage {
-    enum WriteResult: Sendable {
-        case created, unchanged, needsConfirmation, updated
+    enum WriteResult: Sendable, Equatable {
+        case created, unchanged, updated
+        case needsConfirmation(PackageReview)
     }
 
     /// A picker can point to either the parent or the existing generated package.
     /// Only a fresh selection can create a package. Updates always recheck ownership.
     @concurrent
-    func export(to selection: URL, fromPicker: Bool) async throws -> (directory: URL, result: WriteResult) {
+    func export(to selection: URL, fromPicker: Bool, confirming review: PackageReview? = nil) async throws
+        -> (directory: URL, result: WriteResult)
+    {
         guard isValid else { throw CocoaError(.fileWriteInvalidFileName) }
-        guard fromPicker else { return (selection, try regenerate(in: selection)) }
-
-        let selectedPackage = selection.lastPathComponent == name
+        let selectedPackage = fromPicker && selection.lastPathComponent == name
+        let directory = selectedPackage ? selection.deletingLastPathComponent() : selection
+        if let review {
+            return (directory, try regenerate(in: directory, confirming: review))
+        }
+        guard fromPicker else {
+            return (directory, try regenerate(in: directory, previewOnly: true))
+        }
         if !selectedPackage, try fileType(selection.appending(path: Ownership.filename)) != nil {
             throw PackageConflict.nested(selection.lastPathComponent)
         }
-        let directory = selectedPackage ? selection.deletingLastPathComponent() : selection
         let root = directory.appending(path: name, directoryHint: .isDirectory)
         if !selectedPackage, try fileType(root) == nil {
             try create(in: directory)
@@ -93,7 +103,7 @@ extension DesignPackage {
     }
 
     func regenerate(
-        in directory: URL, previewOnly: Bool = false,
+        in directory: URL, previewOnly: Bool = false, confirming review: PackageReview? = nil,
         installFile: (URL, URL) throws -> Void = FileManager.default.moveItem(at:to:)
     ) throws -> WriteResult {
         let output = try files()
@@ -106,6 +116,13 @@ extension DesignPackage {
             throw previewOnly ? PackageConflict.occupied(name) : PackageConflict.changed(Ownership.filename)
         }
         let bytes = try Data(contentsOf: manifest)
+        if let review {
+            guard review.folder == root, review.revision == Ownership.digest(bytes),
+                review.proposed == output[Ownership.filename].map(Ownership.digest)
+            else {
+                throw PackageConflict.outdated
+            }
+        }
         guard let previous = try? JSONDecoder().decode(Ownership.self, from: bytes),
             previous.version == 1, previous.module == name,
             previous.tokens == Token.allCases.map(\.rawValue),
@@ -135,7 +152,20 @@ extension DesignPackage {
             path != Ownership.filename && output[path].map(Ownership.digest) != old[path]
         }
         guard !changed.isEmpty || bytes != output[Ownership.filename] else { return .unchanged }
-        if previewOnly { return .needsConfirmation }
+        if previewOnly {
+            guard let proposed = output[Ownership.filename] else { throw PackageConflict.outdated }
+            let path = "Documentation/ColorUsage.md"
+            let usage = try previous.files[path].map { expected in
+                let data = try Data(contentsOf: root.appending(path: path))
+                guard Ownership.digest(data) == expected else { throw PackageConflict.changed(path) }
+                return data
+            }
+            return .needsConfirmation(
+                PackageReview(
+                    folder: root, proposed: Ownership.digest(proposed), revision: Ownership.digest(bytes),
+                    paths: changed + [Ownership.filename], usage: usage,
+                    system: system))
+        }
         try install(
             changed + [Ownership.filename], under: root, old: old, output: output, installFile: installFile)
         return .updated

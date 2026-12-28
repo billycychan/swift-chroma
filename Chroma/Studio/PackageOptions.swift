@@ -23,6 +23,10 @@ struct PackageOptions: View {
             }
             Text("\(Token.allCases.count) adaptive colors · Swift 6 · iOS 17+ · macOS 14+")
                 .foregroundStyle(.secondary).font(.callout)
+            Toggle("Remember this package on this Mac", isOn: $draft.remember)
+                .help(
+                    "Reopen this folder from the package menu or a new snapshot. Updates always require review."
+                )
         }
         .frame(width: 430, alignment: .leading)
         .padding(.vertical, 8)

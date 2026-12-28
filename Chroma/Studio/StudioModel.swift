@@ -15,6 +15,7 @@ final class StudioModel {
     var canvas = StudioCanvas.summit {
         didSet {
             if canvas != oldValue {
+                focusedSource = false
                 hoveredToken = nil
                 gallery.hovered = nil
                 gallery.focused = nil
@@ -52,12 +53,23 @@ final class StudioModel {
     func inspect(_ token: Token, in appearance: Appearance, revealInBrowser: Bool = true) {
         interacting = false
         let inView = visibleTokens.contains(token)
+        focusedSource = false
         inspectedToken = token
         self.appearance = appearance
         focusedCanvas = false
         highlighting = inView || example != nil || token == .brandPrimary || token == .brandSecondary
         if revealInBrowser { tokenRevealRequest += 1 }
     }
+    var focusedSource = false
+    var exportFocus: SwiftColor {
+        focusedSource ? .swatch(BrandFamily.sourceOrder[selection]) : .role(canvasToken)
+    }
+
+    func selectSource(_ index: Int) {
+        selection = index
+        focusedSource = true
+    }
+
     var selection = 0
     private(set) var title = "Coastal Drift"
     private(set) var locked: Set<Int> = []
@@ -84,7 +96,21 @@ final class StudioModel {
     }
 
     var options = ProjectOptions()
+    let packages: PackageBookmarks
     var exportDirectory: URL?
+    var sessionFile: SwiftFileLocation?
+    var swiftFile: SwiftFileLocation? {
+        sessionFile ?? packages.files.first { $0.bookmark?.id == options.swiftFileID }
+    }
+
+    func forgetFile(_ file: SwiftFileLocation) {
+        if swiftFile?.url == file.url {
+            sessionFile = nil
+            options.swiftFileID = nil
+        }
+        if let id = file.bookmark?.id { packages.forget(id) }
+    }
+
     var harmony: Harmony? {
         get { options.harmony }
         set { options.harmony = newValue }
@@ -109,7 +135,11 @@ final class StudioModel {
     private var requestID: UUID?
     private var task: Task<Void, Never>?
 
-    init(provider: any PaletteIntentProvider, darkPreview: Bool = false) {
+    init(
+        provider: any PaletteIntentProvider, darkPreview: Bool = false,
+        packages: PackageBookmarks = PackageBookmarks(defaults: nil)
+    ) {
+        self.packages = packages
         self.darkPreview = darkPreview
         self.provider = provider
         availability = provider.availability
@@ -142,7 +172,7 @@ final class StudioModel {
         choices.direction = direction
         apply(
             draft, selection: 0, locked: pins, title: proposal.title,
-            action: "Apply Color Direction", project: choices, directory: exportDirectory)
+            action: "Apply Color Direction", project: choices, directory: exportDirectory, file: sessionFile)
     }
 
     func generate(review: ((DirectionProposal) -> Void)? = nil) {
@@ -262,6 +292,7 @@ final class StudioModel {
 
     func load(_ system: DesignSystem, title: String) {
         cancel()
+        focusedSource = false
         apply(system, selection: 0, locked: [], title: title, action: "Load Palette")
     }
 
@@ -275,20 +306,23 @@ final class StudioModel {
 
     private func apply(
         _ next: DesignSystem, selection index: Int, locked pins: Set<Int>,
-        title name: String, action: String, project: ProjectOptions? = nil, directory: URL? = nil
+        title name: String, action: String, project: ProjectOptions? = nil, directory: URL? = nil,
+        file: SwiftFileLocation? = nil
     ) {
         undoManager?.registerUndo(withTarget: self) {
-            [system, selection, locked, title, options, exportDirectory] model in
+            [system, selection, locked, title, options, exportDirectory, sessionFile] model in
             model.cancel()
             model.apply(
                 system, selection: selection, locked: locked, title: title, action: action,
-                project: project == nil ? nil : options, directory: exportDirectory)
+                project: project == nil ? nil : options, directory: exportDirectory, file: sessionFile)
         }
         undoManager?.setActionName(action)
         failure = nil
         if let project {
+            focusedSource = false
             options = project
             exportDirectory = directory
+            sessionFile = file
         }
         system = next
         selection = index
