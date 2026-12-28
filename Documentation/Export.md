@@ -1,5 +1,7 @@
 # Use Chroma colors in Xcode
 
+Choose a [Swift file](#add-a-swift-file-to-one-app) for selected colors or a [Swift package](#share-the-complete-system-as-a-swift-package) for a shared module. Both preserve native system colors and increased contrast. For CSS, JSON, or a smaller static export, [make a one-time copy](#make-a-one-time-copy).
+
 ## Add a Swift file to one app
 
 1. Select a swatch or inspect a component. Choose **Use in Xcode** (⌥⌘E). If the toolbar already shows **Review**, choose **New Swift File** from the arrow menu.
@@ -28,9 +30,13 @@ Choose **Export Swift Package** from the arrow beside the toolbar action and sel
 2. Choose **Copy Preview**, paste it into a new Swift file in that target and open the canvas. The sample uses `Theme.action.primary` and `Theme.action.onPrimary` from the Summit preview. The generated README includes the same example.
 3. Use `Theme.text.primary` in SwiftUI or `NativeTheme.text.primary` in UIKit and AppKit. To revisit the setup steps, choose **Xcode Setup** from the arrow beside **Review**.
 
+### Platform support
+
 The manifest declares Swift tools 6.0, iOS and iPadOS 17, and macOS 14. Package resources are processed by Xcode. Generated colors have Any, Dark, increased contrast and Dark increased contrast variants. Native references remain dynamic. A token that combines native and custom variants uses a native provider, so always use the public API instead of reading the fallback asset directly. Fixed artwork colors are available under `Theme.scale`. They never change with appearance.
 
 Use `./Scripts/build-design-package.sh` to generate the Swift file and package and compile a separate client with both, including the copied preview and the larger example from the package, for Mac and generic iOS with phone and tablet targeting. This build-only check never launches an app or test bundle. Verify real materials, tint handling, control states, resolution of dynamic assets, and increased contrast on the intended device before shipping.
+
+### Read the contrast report
 
 The package’s `Documentation/ContrastReport.md` groups below-target custom pairs by editable role, then lists every pair, appearance, target, source, ratio and verdict. Exact values use opaque sRGB assignments. Dynamic references use the same representative estimates as **Preview** in Contrast Assistant. This keeps the report reproducible across Macs. Local AppKit estimates can differ. Estimates are design guidance and cannot certify accessibility. Materials, artwork and type scaling remain outside the report.
 
@@ -48,10 +54,28 @@ Choose **Forget This Package** to disconnect. You can also forget an unavailable
 
 ### Package file safety
 
-Keep ChromaManifest.json in source control. It records the module, stable token paths and SHA-256 checksums of generated files. Re-export verifies ownership before writing, leaves identical output untouched and preserves unrelated files. Put custom code in separate Swift files. A missing or edited generated file, symlink on an owned path, unsupported manifest or unowned collision stops export. Packages made without a manifest require a fresh destination.
+Keep `ChromaManifest.json` in source control. It records the module, stable token paths and SHA-256 checksums of generated files. Re-export verifies ownership before writing, leaves identical output untouched and preserves unrelated files. Put custom code in separate Swift files. A missing or edited generated file, symlink on an owned path, unsupported manifest or unowned collision stops export. Packages made without a manifest require a fresh destination.
 
 Chroma stages replacement files, moves originals into a private backup, installs changed files and updates the manifest last. A failed install restores the originals. If rollback is interrupted, retain the reported backup folder, inspect its originals and restore them before retrying. Avoid concurrent external edits during export. A multi-file update does not provide crash-level atomicity.
 
 ## Make a one-time copy
 
-Choose **Make a Copy** (⇧⌘E) from the arrow menu for a standalone SwiftUI file, Xcode assets, CSS or JSON. Palette exports the five source swatches. Theme exports only background, surface, primary text, accent and on-accent in standard Light and Dark. All four snippet formats omit the other 41 roles and both increased-contrast variants. System references become fixed sRGB samples for each appearance. The catalog companion uses those same assets. Use the adaptive Swift file or Swift package for native system colors and increased contrast.
+Choose **Make a Copy** (⇧⌘E) from the arrow menu. Select **Palette** for the five fixed swatches or **Theme** for background, surface, primary text, accent, and on-accent.
+
+Theme includes standard Light and Dark only. It converts native references to fixed sRGB samples. Use a Swift file or package if you need the other roles or increased contrast.
+
+| Format | How to use it |
+| --- | --- |
+| Standalone SwiftUI | Copy the source into your target. Each file needs a unique prefix. |
+| Xcode assets | Add the saved catalog to the app target, then choose **Copy Asset References**. The Swift code needs those assets. |
+| CSS | Copy the custom properties, including dark mode overrides. |
+| JSON | Save the tokens grouped by appearance. |
+
+With the default `Chroma` prefix and Theme assets, the catalog companion supports this SwiftUI example.
+
+```swift
+Text("Start hike")
+    .foregroundStyle(ChromaTheme.onAccent)
+    .padding()
+    .background(ChromaTheme.accent, in: .capsule)
+```

@@ -1,6 +1,6 @@
-# Chroma studio review
+# Historical SwiftUI review
 
-The line numbers below identify the original files at `5f8f88d` and the revised implementation. Each example shows the old and new code in that order.
+These examples compare `5f8f88d` with the revisions made during that review. Line numbers refer to those versions. For current behavior, see the [Studio guide](Studio.md).
 
 ## Chroma/Studio/ContrastSheet.swift
 

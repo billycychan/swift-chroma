@@ -1,6 +1,8 @@
-# Roadmap
+# Milestone history
 
-## Implemented
+These results describe earlier builds. For the current release, use the [release checklist](Release.md). For the latest workflows, see the [Studio guide](Studio.md) and [Xcode export guide](Export.md).
+
+## Initial studio
 
 **M0 · Foundation** — Native five-swatch studio, copy and inspection, deterministic sRGB/HSL generation, contrast math, optional on-device intent generation and local validation scripts.
 
@@ -22,7 +24,7 @@
 
 ## Apple design system studio
 
-The paired theme editor, contrast suggestions, screen sampler and two example screens shipped after M8. Preserve those workflows while building the following milestones. Each item includes its prerequisite, scope, main risk and acceptance check.
+The paired theme editor, contrast suggestions, screen sampler and two example screens followed M8. Each item includes its prerequisite, scope, main risk and acceptance check.
 
 - [x] **M9 · Foundations** (M1, M2). Enter a single hex locally, derive six named brand families, inspect and copy eleven OKLCH tones. Verify deterministic output, fixed identities, exact source preservation, strict lightness order at gamut extremes and undo.
 - [x] **M10 · Semantic engine** (M9). Resolve named tokens for both appearances at standard and increased contrast. Check explicit system, generated and custom assignments, including overrides matching a default, dependent rebasing and undo.
@@ -34,9 +36,7 @@ The paired theme editor, contrast suggestions, screen sampler and two example sc
 - [x] **M16 · Creative directions** (M9–M15). Offer Essential, Expressive and Tonal treatments, local image input and bounded on-device prompt intent. Preview impacts before applying. Verify equivalent resolution paths, cancellation, preserved manual choices and stable APIs.
 - [x] **M17 · Asset import** (M15, M16). Review and map existing catalogs, diagnose omissions, duplicates and contrast risks. Verify round trips, unsupported variants and original file protection. Finish with an integrated regression and release review.
 
-### Verification and commit discipline
-
-Each milestone gets a dedicated Conventional Commit, including tests and updated documentation. Review staged paths and run `git diff --cached --check` plus `./Scripts/check.sh` for strict lint, compilation and tests. Record the actual verification scope with each milestone. Use static SwiftUI previews for layout inspection and package consumer builds for export. At completion review the entire checklist, verify the archive with `./Scripts/archive.sh` and distinguish manual device and assistive-technology checks from automated evidence.
+## Historical verification
 
 ### Integrated build review
 

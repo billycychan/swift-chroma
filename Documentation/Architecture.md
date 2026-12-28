@@ -2,6 +2,17 @@
 
 The SwiftUI app imports both local packages. ChromaIntelligence imports ChromaCore. Core can be built and distributed independently, with no UI, persistence, networking or model SDK dependency.
 
+## Find a workflow
+
+| Question | Start here |
+| --- | --- |
+| How does a color become a theme? | [Color contract](#color-contract), [scales](#perceptual-scales), [brand families](#brand-foundations), [role resolution](#semantic-resolution) |
+| What happens to a prompt or image? | [On-device generation](#optional-intelligence), [image sampling](#image-sampling), [review](#creative-review) |
+| Where does an edit live? | [Workspace](#workspace), [editing](#editing), [local library](#local-library) |
+| What does the canvas measure? | [Preview](#preview), [contrast evaluation](#contrast-evaluation) |
+| How does Chroma read and write files? | [Catalog import](#importing-asset-catalogs), [export](#export) |
+| How do I check a change? | [Verification](#verification), [prompt evaluation](#prompt-evaluation), [release checklist](Release.md) |
+
 ## Color contract
 
 - `RGB` stores three opaque, gamma-encoded sRGB bytes from 0 through 255. An initializer rejects any hex input other than six ASCII hex digits, optionally prefixed by one `#`. Output is uppercase `#RRGGBB`.
