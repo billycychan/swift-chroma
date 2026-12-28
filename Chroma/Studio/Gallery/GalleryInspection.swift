@@ -6,7 +6,6 @@ enum StudioCanvas: String, CaseIterable {
 }
 
 struct GalleryInspection {
-    var scenario = GalleryScenario.account
     var token = Token.actionPrimary
     var highlighting = false
     var hovered: Token?
@@ -14,7 +13,8 @@ struct GalleryInspection {
     var reveal: Reveal?
 
     struct Reveal: Equatable {
-        let path: [Int]
+        let section: String
+        let index: Int
         let appearance: Appearance
         let sequence: Int
     }
@@ -24,7 +24,7 @@ struct GalleryInspection {
 
 extension StudioModel {
     var canvasToken: Token { canvas == .gallery ? gallery.token : inspectedToken }
-    var canvasVisibleTokens: Set<Token> { canvas == .gallery ? gallery.scenario.scene.roles : visibleTokens }
+    var canvasVisibleTokens: Set<Token> { canvas == .gallery ? GallerySection.roles : visibleTokens }
     var canvasPaintsMac: Bool { canvas == .gallery || desktop }
 
     var canvasHoveredToken: Token? {
@@ -55,15 +55,19 @@ extension StudioModel {
     }
 
     func showInGallery(_ token: Token) {
-        let current = gallery.scenario
-        guard
-            let scene = ([current] + GalleryScenario.allCases).first(where: { $0.placement(of: token) != nil }
-            ),
-            let path = scene.placement(of: token)
-        else { return }
-        canvas = .gallery
-        gallery.scenario = scene
-        inspectCanvas(token, in: appearance)
-        gallery.reveal = .init(path: path, appearance: appearance, sequence: tokenRevealRequest)
+        for section in GallerySection.catalog {
+            if let index = section.samples.firstIndex(where: { $0.node.roles.contains(token) }) {
+                canvas = .gallery
+                inspectCanvas(token, in: appearance)
+                jumpToGallery(section, index: index)
+                return
+            }
+        }
+    }
+
+    func jumpToGallery(_ section: GallerySection, index: Int = 0) {
+        gallery.reveal = .init(
+            section: section.title, index: index, appearance: appearance,
+            sequence: (gallery.reveal?.sequence ?? 0) + 1)
     }
 }

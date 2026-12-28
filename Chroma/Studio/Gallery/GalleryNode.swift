@@ -1,19 +1,13 @@
 import ChromaCore
 
-enum GalleryScenario: String, CaseIterable {
-    case account = "Account settings"
-    case confirmation = "Delete confirmation"
-    case sync = "Sync status"
-
-    var scene: GalleryNode {
-        switch self {
-        case .account: Self.accountScene
-        case .confirmation: Self.confirmationScene
-        case .sync: Self.syncScene
-        }
-    }
-
-    func placement(of token: Token) -> [Int]? { scene.placement(of: token) }
+extension GallerySection {
+    static let contexts = GallerySection(
+        "In context",
+        [
+            .init("Account settings", accountScene),
+            .init("Delete confirmation", confirmationScene),
+            .init("Sync status", syncScene),
+        ])
 
     private static let accountScene = GalleryNode.stack(
         [
@@ -150,6 +144,8 @@ enum GalleryScenario: String, CaseIterable {
 /// Scene elements carry the roles that actually paint them. The same tree drives rendering and navigation.
 struct GalleryNode {
     enum Content {
+        case native(GalleryControl)
+        case reference(GalleryReference)
         case stack([GalleryNode], horizontal: Bool, spacing: Double)
         case label(String, symbol: String?, Token, FontStyle)
         case divider(Token)
@@ -157,13 +153,30 @@ struct GalleryNode {
     }
 
     enum FontStyle {
-        case body, caption, emphasis, heading, title
+        case body, caption, emphasis, heading, title, largeTitle, title1, headline, subheadline, callout,
+            footnote, caption2
+        case bold, italic, underline, strike, code
+        case ultraLight, thin, light, medium, semibold, heavy, black
+        case rounded, serif, compressed, condensed, expanded, digits
+        case dotted, dashed, dashDot, dashDotDot, strikeDot, strikeDash, strikeDashDot, strikeDashDotDot
     }
 
     let content: Content
     var fill: Token? = nil
     var border: Token? = nil
     var padding: Double = 0
+    var radius: Double = 8
+    enum GlassStyle {
+        case regular, clear, prominent, prominentClear
+        var tinted: Bool { self == .prominent || self == .prominentClear }
+    }
+    var glass: GlassStyle?
+
+    func rounded(_ radius: Double) -> Self {
+        var copy = self
+        copy.radius = radius
+        return copy
+    }
 
     static func stack(
         _ items: [Self], fill: Token? = nil, border: Token? = nil, padding: Double = 0, spacing: Double = 11
@@ -173,8 +186,12 @@ struct GalleryNode {
             padding: padding)
     }
 
-    static func row(_ items: [Self], fill: Token? = nil, padding: Double = 0, spacing: Double = 10) -> Self {
-        Self(content: .stack(items, horizontal: true, spacing: spacing), fill: fill, padding: padding)
+    static func row(
+        _ items: [Self], fill: Token? = nil, border: Token? = nil, padding: Double = 0, spacing: Double = 10
+    ) -> Self {
+        Self(
+            content: .stack(items, horizontal: true, spacing: spacing), fill: fill, border: border,
+            padding: padding)
     }
 
     static func label(_ text: String, _ token: Token = .textPrimary, font: FontStyle = .body) -> Self {
@@ -191,7 +208,9 @@ struct GalleryNode {
 
     private var ownRoles: Set<Token> {
         var roles = Set([fill, border].compactMap { $0 })
+        if glass?.tinted == true { roles.insert(.actionPrimary) }
         switch content {
+        case .native, .reference: break
         case .stack: break
         case .label(_, _, let token, _), .divider(let token), .bar(let token, _): roles.insert(token)
         }
@@ -203,12 +222,4 @@ struct GalleryNode {
         return children.reduce(into: ownRoles) { $0.formUnion($1.roles) }
     }
 
-    func placement(of token: Token) -> [Int]? {
-        if ownRoles.contains(token) { return [] }
-        guard case .stack(let children, _, _) = content else { return nil }
-        for (index, child) in children.enumerated() {
-            if let path = child.placement(of: token) { return [index] + path }
-        }
-        return nil
-    }
 }

@@ -149,9 +149,11 @@ The iPhone illustration uses representative system swatches. The desktop canvas 
 
 ## Explore the Semantic Color Gallery
 
-Choose **Gallery** beside **Summit** and select **Account settings**, **Delete confirmation** or **Sync status**. The three scenarios show all 46 roles in context, including focus and selection in a form, actions in a dialog, and brand and status colors in an activity panel. Use the appearance controls or **Compare** to see the same scenario in light and dark, with or without increased contrast.
+Choose **Gallery** beside **Summit**. Scroll through the [component catalog](Documentation/Gallery.md) or use **Jump to** for a section. Choose **UIKit button configurations** to compare seven states for each button style. **Native SwiftUI styles · macOS** shows forms, menus, SF Symbols and control groups. Choose **In context** to see Account settings, Delete confirmation and Sync status together. Use **Compare** to see light and dark side by side. Turn on increased contrast to compare the two high-contrast appearances.
 
-Hover or focus a swatch in the role map to outline matching elements and reveal the role label. Click an element to select its role and appearance. Choose **Show in Gallery** in the inspector to find a role in the current scenario or open one that uses it. Clear inspection with Escape. Use **Focus Canvas** (⌥⌘F) for more room.
+Hover or focus a role swatch to outline matching elements. Click a label, fill, border or separator to inspect its role and appearance. Choose **Show in Gallery** to jump to the first example that uses the role. Press Escape to clear inspection or **Focus Canvas** (⌥⌘F) for more room.
+
+The native SwiftUI samples show how macOS applies the action tint. Click a sample to inspect that input. Other examples use custom drawings, including simulated UIKit controls. The states are visual references. Clicking them inspects colors without performing the depicted action.
 
 ## Customize the workspace
 
