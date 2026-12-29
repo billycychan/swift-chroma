@@ -1,0 +1,3 @@
+interface:
+  display_name: "Chroma Colors"
+  short_description: "Use Chroma color exports in Apple apps"
