@@ -24,5 +24,7 @@ See the [architecture](Architecture.md) and [historical SwiftUI review](SwiftUIR
 | `./Scripts/check.sh` | Lint, build and run all three suites |
 | `./Scripts/build-design-package.sh` | Compile both exports in a separate client for macOS and iOS |
 | `./Scripts/archive.sh` | Create a [local archive](Release.md#local-archive) |
+| `./Scripts/release.py --dry-run 1.0.1` | Check prerequisites for a [GitHub and Homebrew release](Release.md#publish-a-dmg-and-homebrew-cask) |
+| `python3 -B Scripts/test_release.py` | Check the release safeguards offline |
 
 Scripts locate the root from their own paths. The same full check can run on a macOS CI runner with Xcode selected and a GUI session for the hosted app tests. No model access is needed. See [AGENTS.md](../AGENTS.md#validation) for how agents select and run checks.
