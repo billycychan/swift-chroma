@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="#install">Install</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="Documentation/Studio.md">Studio</a> ·
   <a href="Documentation/Export.md">Export</a> ·
@@ -16,6 +17,23 @@
 </p>
 
 ![Chroma Studio with the Start hike button selected in light and dark iPhone previews. The inspector shows its Swift name and color variants.](Documentation/Images/Chroma-Studio.jpg)
+
+## Install
+
+Chroma requires macOS 26 or later on Apple silicon or Intel.
+
+### Homebrew
+
+Run these commands in Terminal. If your version of Homebrew doesn't support `brew trust`, run only the second command.
+
+```sh
+brew trust --cask billycychan/tap/chroma
+brew install --cask billycychan/tap/chroma
+```
+
+### Direct download
+
+[Download Chroma 1.0.0 for Mac](https://github.com/billycychan/swift-chroma/releases/download/v1.0.0/Chroma-1.0.0.dmg). Open the DMG and drag **Chroma** to **Applications**.
 
 ## One button, four appearances
 
