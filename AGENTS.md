@@ -2,6 +2,13 @@
 
 Chroma is a privacy-first native macOS palette studio. Read the relevant code, [README](README.md) and [architecture](Documentation/Architecture.md) before editing. Check the working tree, preserve unrelated changes and make the smallest coherent change. Do not commit, push, publish or deploy unless asked.
 
+## Gitflow and worktrees
+
+- **Never merge into or push to `main` without the user's explicit approval for that specific action and set of changes.** This includes local merges, pull request merges, auto-merge and force pushes. Approval for a merge does not authorize a separate push.
+- Reserve `main` for releases. Use `development` for integration. Start `feature/<name>` branches from `development` and target `development` for pull requests.
+- Start `release/<version>` from `development` and `hotfix/<name>` from `main`. After an approved merge into `main`, bring the release or hotfix changes back into `development`.
+- Prefer a separate Git worktree for each independent task, especially when working in parallel. Check `git worktree list` and `git status` before starting to avoid disturbing existing work.
+
 ## Boundaries
 
 - Compose dependencies in `Chroma/App`. Keep SwiftUI, user interaction and main-actor workflow state in `Chroma/Studio`.
