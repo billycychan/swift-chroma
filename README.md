@@ -68,6 +68,14 @@ Already in Studio? Choose **Help → Welcome to Chroma** to try another color. Y
 
 For a one-time export, [copy CSS, JSON, or Xcode assets](Documentation/Export.md#make-a-one-time-copy).
 
+## Use Chroma with a coding agent
+
+Copy the [`chroma-colors` skill folder](Documentation/Skills/chroma-colors) into your app's `.agents/skills/` directory. Open the app project in Codex and try this prompt.
+
+> Use $chroma-colors to style the Continue button with our exported primary fill and label. Check both appearances and flag any missing roles.
+
+For agents that read plain text, start with [llms.txt](llms.txt).
+
 ## Inside Chroma
 
 [ChromaCore](Packages/ChromaCore/Sources/ChromaCore) computes the palette and contrast locally. Its [contrast repair algorithm](Packages/ChromaCore/Sources/ChromaCore/ContrastRepair.swift) tries lighter and darker shades in OKLCH. It rejects a fix if another passing pair would fail.
