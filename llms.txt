@@ -1,0 +1,18 @@
+# Chroma
+
+> Chroma is a macOS palette studio. It exports adaptive colors for SwiftUI, UIKit, and AppKit as a Swift file or a local Swift package.
+
+## Use Chroma in an app
+
+- [Chroma Colors skill](.agents/skills/chroma-colors/SKILL.md) helps an agent identify the export, select matching roles, and preserve generated files.
+- [Studio guide](Documentation/Studio.md) covers creating a palette, importing Xcode colors, and checking contrast.
+- [Swift file](Documentation/Export.md#add-a-swift-file-to-one-app) explains how to add selected colors to one app.
+- [Swift package](Documentation/Export.md#share-the-complete-system-as-a-swift-package) covers linking a shared theme, reviewing the contrast report, and updating generated files.
+- [One-time export guide](Documentation/Export.md#make-a-one-time-copy) covers SwiftUI snippets, Xcode assets, CSS, and JSON.
+
+## Work on Chroma itself
+
+- [Build from source](README.md#build-from-source) lists the toolchain and launch commands.
+- [Architecture](Documentation/Architecture.md) explains color generation, local storage, and export behavior.
+- [Development guide](Documentation/Development.md) maps source directories and verification commands.
+- [Repository instructions](AGENTS.md) describe how agents should work in this repository.
