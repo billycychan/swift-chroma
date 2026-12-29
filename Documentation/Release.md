@@ -1,6 +1,6 @@
-# Chroma 1.0 release checklist
+# Chroma release checklist
 
-Use a [local archive](#local-archive) to inspect a build. For the Mac App Store, [configure signing in Xcode](#archive-in-xcode) and validate the intended distribution archive separately.
+Use a [local archive](#local-archive) to inspect a build. For direct distribution, [publish a DMG and Homebrew cask](#publish-a-dmg-and-homebrew-cask). For the Mac App Store, [configure signing in Xcode](#archive-in-xcode) and validate the intended distribution archive separately.
 
 ## Build and check
 
@@ -10,6 +10,34 @@ Each push to `main` triggers the **Default** workflow in Xcode Cloud. It builds 
 - [ ] Run `./Scripts/check.sh` for lint, compilation, and tests. For compilation and lint alone, run `./Scripts/check.sh --build-only`.
 - [ ] Run `./Scripts/build-design-package.sh` to compile the generated Swift file and package in a separate client.
 - [ ] Check dynamic colors, materials, and increased contrast on the target devices.
+
+## Publish a DMG and Homebrew cask
+
+After completing the checks above, merge the intended release into `main` through the usual review process. Use a clean checkout with the same files as GitHub `main`. The command builds that exact tree and tags the remote commit. It never merges branches or changes the Xcode project.
+
+### Set up the release Mac
+
+- Select Xcode 27 or later. Sign in to team `RG2VZ3WQZW`. The login keychain needs an Apple Development identity and a Developer ID Application identity with its private key. If several match, set `CHROMA_SIGNING_SHA1` to the Developer ID fingerprint from `security find-identity -v -p codesigning`.
+- Authenticate `gh` with write access to `billycychan/swift-chroma` and `billycychan/homebrew-tap`. Configure `asc` for the same Apple team. Check access with `asc notarization list --limit 1`. Keep credentials in the keychain.
+- Have Python 3.9 or later, Ruby and `uvx` on your path. Ruby checks the cask syntax. `uvx` runs the pinned version of `dmgbuild` in isolation to lay out the app and Applications shortcut in Finder.
+
+### Publish
+
+Replace `1.0.1` with the new stable version. Add `--dry-run` to check the source, version, signing identity, service access and cask syntax without building or publishing.
+
+```sh
+./Scripts/release.py 1.0.1
+```
+
+The command sets the marketing version and build number to the supplied version for this archive. It runs `check.sh --build-only` and `build-design-package.sh` in a temporary checkout. Run the test suites separately before release.
+
+The script signs the universal app and DMG, submits each to Apple, and staples both tickets. It checks Gatekeeper and the mounted app, then uploads the DMG and its SHA-256 file to a GitHub draft. After verifying both uploads it publishes the release, downloads it again, and updates only the version and checksum in the [Homebrew cask](https://github.com/billycychan/homebrew-tap/blob/stable/Casks/chroma.rb).
+
+### Recover from an interruption
+
+- If notarization fails, use the printed submission ID with `asc notarization log --id ID`. Fix the problem before retrying.
+- If a draft exists, inspect its files and target on GitHub. The script refuses to replace a draft or tag. Resolve the draft before starting a new build.
+- If GitHub published the release but Homebrew failed, run `./Scripts/release.py --resume 1.0.1`. This verifies the latest public download and finishes the cask update without rebuilding. Add `--dry-run` to verify only. A newer cask or a different checksum for the same version stops the update.
 
 ## Local archive
 
