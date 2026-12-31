@@ -4,7 +4,7 @@ Use a [local archive](#local-archive) to inspect a build. For direct distributio
 
 ## Build and check
 
-Each push to `main` triggers the **Default** workflow in Xcode Cloud. It builds the **Chroma** scheme for macOS. A newer push leaves earlier builds running.
+Each push to `main` triggers the **Default** workflow in Xcode Cloud. It archives the **Chroma** scheme for macOS and distributes the build to **Chroma Internal** in TestFlight. A newer push leaves earlier builds running. The app target declares `ITSAppUsesNonExemptEncryption = NO` so App Store Connect can process each archive without a separate export-compliance answer. Revisit that declaration if the app or its dependencies begin using non-exempt encryption.
 
 - [ ] Record the commit, macOS version, Xcode version, and any skipped environments.
 - [ ] Run `./Scripts/check.sh` for lint, compilation, and tests. For compilation and lint alone, run `./Scripts/check.sh --build-only`.
